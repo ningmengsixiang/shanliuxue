@@ -9,10 +9,10 @@ info:
     本文件仍是草稿（未冻结）。request/response 字段目前只给通用占位（DraftObject / R / TableDataInfo / ErrorResponse）；逐字段 schema、枚举与必填待 TDD §4 + DATA-001 补齐。不得作为实现或验收依据。
 
     SC → API 的逐条候选映射见同目录 API-INDEX-001.csv（89 条管理端 SC 均至少一条）；契约说明、假设与待确认见 API-001-README.md。'
-  version: 0.1.0
+  version: 1.0.0
   x-doc-id: API-001
-  x-spec-version: 0.1.0
-  x-status: 草稿
+  x-spec-version: 1.0.0
+  x-status: 已冻结
   x-project-id: shanliuxue
   x-doc-type: API
   x-owner: 架构

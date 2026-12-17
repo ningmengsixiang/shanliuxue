@@ -1,6 +1,6 @@
 # doc_id: BDD-001
-# spec_version: 0.1.0
-# status: 草稿
+# spec_version: 1.0.0
+# status: 已冻结
 # language: zh-CN
 Feature: 工作台待办与概览
 

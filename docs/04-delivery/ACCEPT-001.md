@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: ACCEPT-001
 doc_type: ACCEPT
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 测试/产品
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 建立验收结论模板；未执行、未签署
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 验收结论 ACCEPT-001（模板，未使用）
 

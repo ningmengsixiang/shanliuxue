@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: RISK-001
 doc_type: RISK
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 项目
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 初始风险登记册：20 条（含 4 条评估发现）
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 风险登记册 RISK-001
 

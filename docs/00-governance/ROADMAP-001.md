@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: ROADMAP-001
 doc_type: ROADMAP
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 项目
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 初始预测：在整体规范 I0–I7 前插入 D0 文档就绪阶段
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 路线图与里程碑 ROADMAP-001
 

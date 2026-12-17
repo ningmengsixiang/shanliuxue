@@ -4,10 +4,10 @@
 
 ## 0. 当前状态（先看）
 
-- 文档体系版本：`0.1.0`，**全部为草稿，未冻结**。165 REQ / 174 SC / 194 TC / 194 行 MATRIX 文档已齐（`check_coverage.py --stage docs` PASS）；`--stage accept` FAIL（194 未执行、0 EVD）。
-- 就绪度：**文档覆盖已补齐，但仍不具备 AI 自主开发/自主验证条件**（见 `docs/00-governance/READINESS-002.md`，15.0/20；初评 READINESS-001=6.0/20）。
-- **禁止**：在用户确认冻结、补齐执行类缺口（CI、测试环境/数据、真实实现与 EVD）之前，进入功能实现或宣称验收通过。当前仍为草稿基线。
-- **禁止**：把 `status: 草稿` 改为 `已冻结`；AI 不得自行冻结、升 MAJOR 或开始自动合并。
+- 文档体系版本：**`1.0.0` 已冻结**（用户 2026-12-17 回复「继续」确认；见 `docs/00-governance/FREEZE-001.md`）。165 REQ / 174 SC / 194 TC / 194 行 MATRIX 文档已齐（`check_coverage.py --stage docs` PASS）；`--stage accept` FAIL（194 未执行、0 EVD）。工作产物仍 0.1.0 草稿。
+- 就绪度：**文档 1.0.0 已冻结，可开始 I1 实现；自主验证仍未就绪**（READINESS-002 15.0/20；无实现、无 EVD、无 CI）。
+- **允许**：文档 1.0.0 冻结后按 ROADMAP 开始 I1 实现（先补 CI/测试环境/数据）。**禁止**在补齐执行类缺口（实现、测试、EVD、CI）前宣称验收通过或自主验证通过。
+- 冻结后不得直接改基线文档：所有变更走 CR；AI 不得自行升 MAJOR 或开始自动合并。
 - 发现冲突或口径不明：停止，登记 `CLAR-REG-001`（CLAR-xxx），给出选项与影响，不自行臆断。
 
 ## 1. 必读顺序
@@ -21,7 +21,7 @@
 ## 2. 规格驱动开发规则（最短版）
 
 - **先有 ID 再动手**：任务必须回链 `REQ-ADM-###`（legacy `ADM-Mxx-yy`）与 `SC-###`；找不到 ID / 版本不一致 / 契约与场景不符 → 停止并提问。
-- **上下文包**：开发前至少要有 CONST + 冻结 PRD + 本任务 SC 全文 + 相关接口片段 + 任务 DoD（US/TK）+（有界面）对应 PDD/UI。逐 REQ 的 US-101–180 / US-APP-001–085 已建（US-002/US-003，待评审；未冻结前仍不得派发）。
+- **上下文包**：开发前至少要有 CONST + 冻结 PRD + 本任务 SC 全文 + 相关接口片段 + 任务 DoD（US/TK）+（有界面）对应 PDD/UI。逐 REQ 的 US-101–180 / US-APP-001–085 已建（US-002/US-003）；1.0.0 已冻结，可按切片派发。
 - **先契约后实现**：先改/确认 API-001/API-002、DATA-001/DATA-002、BDD/TC，再实现；不得先写代码后补测试。
 - **不得修改**：`@core` / `@effects` / 上游模板；不得新增未批准依赖/共享包；不得改已冻结的 BDD 场景/证据使其变绿。
 - **冲突优先级**：用户确认的冻结基线 > BDD 场景 > API 契约 > DATA schema > SDD > PDD/UI > PRD 正文；只用来定位该改哪份文档，不让 AI 自裁。
@@ -39,7 +39,7 @@
 
 ## 4. 文档 / 版本
 
-- 当前 `spec_version: 0.1.0`（全体系草稿）；所有新文档头必须含 `project_id/doc_id/doc_type/spec_version/status/owner/updated_at/changelog`。
+- 当前 `spec_version: 1.0.0`（基线已冻结）；所有新文档头必须含 `project_id/doc_id/doc_type/spec_version/status/owner/updated_at/changelog`。
 - 工作产物（PROFILE/PACKAGE/.../SELFCHECK/DIFF）独立版本，初始 0.1.0，不参与「所有基线文档同版」约束。
 - 修改文档须追加 `changelog` 行并更新 `updated_at`；重大变更走 CR（模板见 docs/00-governance/CR-REG-001.md）。
 - 原文与副本：根目录原稿是真源，`shanliuxue-admin/docs/` 是重复快照；不要再引用副本。
@@ -49,10 +49,11 @@
 - 当前文档总入口：`docs/README.md`
 - 治理：`docs/00-governance/` ｜ 需求：`docs/01-requirements/` ｜ 设计：`docs/02-design/` ｜ 质量：`docs/03-quality/` ｜ 交付：`docs/04-delivery/` ｜ 资产：`docs/99-assets/`
 - 管理端工程：`shanliuxue-admin/`（AGENTS、wiki、skills）；其技术与 UI 规则仍在其 wiki/AGENTS 有效，但选型以 SDD-001 与 D-01–D-12 为准。
-- 原始规格：`admin_spec/` 为 legacy 种子，`admin_spec/openapi_admin_v1.yaml`、旧 feature 不再作为完整契约真源（被 API-001 / BDD-001 的草稿替代待评审）。
+- 原始规格：`admin_spec/` 为 legacy 种子，`admin_spec/openapi_admin_v1.yaml`、旧 feature 不再作为完整契约真源（被 API-001 / BDD-001 的 1.0.0 冻结基线替代）。
 
 ## 6. 版本记录
 
 | 版本 | 日期 | 说明 |
 |---|---|---|
 | 0.1.0 | 2026-12-17 | 初次建立仓库根级 AI 指令：入口、当前状态、停止规则、闭环与提交约束 |
+| 1.0.0 | 2026-12-17 | 用户「继续」确认冻结；更新状态与规范版本 |

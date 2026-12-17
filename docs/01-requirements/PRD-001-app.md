@@ -2,14 +2,14 @@
 project_id: shanliuxue
 doc_id: PRD-001
 doc_type: PRD
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 产品
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 建立 App 产品需求统一入口；原文 PRD V1.2 仍为内容真源，尚无 REQ 编号
   - 0.1.0 | 2026-12-17 | 补齐：按 PRD V1.2 拆分 85 条 REQ-APP-001..085（含 21 模块追溯）
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # PRD-001 闪留学 App 产品需求基线
 

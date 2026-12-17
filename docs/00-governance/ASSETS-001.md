@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: ASSETS-001
 doc_type: ASSETS
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 设计/技术
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 初始资产登记：设计系统、模板、规格包、技能、证据与清单
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 资产清单 ASSETS-001
 

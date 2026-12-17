@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: CONST-001
 doc_type: CONST
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 产品
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 初始草稿：从 App PRD V1.2、管理端 PRD V1.1、整体规范 V1.0 提炼产品约束
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 产品约束 CONST-001
 

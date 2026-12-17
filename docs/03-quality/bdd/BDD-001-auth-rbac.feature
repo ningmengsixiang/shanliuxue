@@ -1,6 +1,6 @@
 # doc_id: BDD-001
-# spec_version: 0.1.0
-# status: 草稿
+# spec_version: 1.0.0
+# status: 已冻结
 # language: zh-CN
 # legacy-source: admin_spec/bdd/auth_rbac.feature
 Feature: 登录、权限与账号停用

@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: US-002
 doc_type: US_TK
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 产品/技术
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 新增 80 条逐 REQ 的 US 与 TK（US/TK-101..180），替代模块级候选作为矩阵 us_id
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 用户故事与任务 US-002（管理端逐 REQ，80 条）
 

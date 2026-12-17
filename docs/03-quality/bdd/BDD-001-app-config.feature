@@ -1,6 +1,6 @@
 # doc_id: BDD-001
-# spec_version: 0.1.0
-# status: 草稿
+# spec_version: 1.0.0
+# status: 已冻结
 # language: zh-CN
 # legacy-source: admin_spec/bdd/app_config.feature
 Feature: App 配置发布与回滚

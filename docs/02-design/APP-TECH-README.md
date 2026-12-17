@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: APP-TECH-README
 doc_type: README
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 架构
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | App 技术文档索引（SDD-002/API-002/DATA-002/API-INDEX-002）
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 # App 技术文档索引 APP-TECH-README（草稿）
 
 > 状态：草稿 / 未冻结 / 未实现。技术栈与仓库为建议假设（待用户确认），对应 CLAR-001 与 ADR-013。

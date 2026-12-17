@@ -2,14 +2,14 @@
 project_id: shanliuxue
 doc_id: MATRIX-001
 doc_type: MATRIX
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 测试
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 初建 51 行草稿（未执行）
   - 0.1.0 | 2026-12-17 | 补齐至 194 行：ADM 80 REQ + App 85 REQ 全覆盖，NFR 20 条；仍全部未执行、未冻结
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 验收矩阵 MATRIX-001
 

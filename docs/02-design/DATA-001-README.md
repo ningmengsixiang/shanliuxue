@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: DATA-001-README
 doc_type: DATA
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 架构/数据
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 新增 DATA-001 映射 CSV 的列说明、读法与文档级校验记录
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # DATA-001 映射阅读说明（草稿）
 

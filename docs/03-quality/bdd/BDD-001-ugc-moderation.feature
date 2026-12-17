@@ -1,6 +1,6 @@
 # doc_id: BDD-001
-# spec_version: 0.1.0
-# status: 草稿
+# spec_version: 1.0.0
+# status: 已冻结
 # language: zh-CN
 # legacy-source: admin_spec/bdd/ugc_moderation.feature
 Feature: 社区内容审核、举报与申诉

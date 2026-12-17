@@ -2,14 +2,14 @@
 project_id: shanliuxue
 doc_id: PRD-002
 doc_type: PRD
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 产品
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 建立管理端需求基线入口：REQ-ADM-001..080 映射、NFR-001..014 汇总
   - 0.1.0 | 2026-12-17 | 补齐 38 条缺失 BDD 引用与优先级；80/80 REQ 有场景
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # PRD-002 闪留学运营管理端产品需求基线（需求全表）
 

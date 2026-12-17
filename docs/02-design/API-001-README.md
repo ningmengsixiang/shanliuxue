@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: API-001-README
 doc_type: README
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 架构
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 新建：API-001 管理端契约的覆盖、假设、待确认与校验说明
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # API-001 管理端 API 契约说明（0.1.0 草稿）
 

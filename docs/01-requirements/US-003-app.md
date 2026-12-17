@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: US-003
 doc_type: US_TK
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 产品/技术
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 为 85 条 REQ-APP 生成逐条 US-APP-001..085 与 TK-APP-001..085（草稿）
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 用户故事与任务 US-003（App 逐 REQ，85 条）
 

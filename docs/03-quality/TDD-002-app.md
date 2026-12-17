@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: TDD-002
 doc_type: TDD
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 测试
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 新建 App 测试设计：85 SC、TC-104..188、NFR-APP 6 条；技术栈假设见 SDD-002/ADR-013
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 测试设计 TDD-002（App）
 

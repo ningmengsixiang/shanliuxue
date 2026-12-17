@@ -2,13 +2,13 @@
 project_id: shanliuxue
 doc_id: TC-001
 doc_type: TC
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 测试
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 初始 51 条验收用例草稿：由 BDD V1.1 §3 的 51 条场景机械迁移，不代替评审
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 验收用例 TC-001（管理端 89 条草稿）
 

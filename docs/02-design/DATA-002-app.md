@@ -2,14 +2,14 @@
 project_id: shanliuxue
 doc_id: DATA-002
 doc_type: DATA
-spec_version: 0.1.0
+spec_version: 1.0.0
 schema_version: 0.1.0
-status: 草稿
+status: 已冻结
 owner: 架构/数据
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 初始 App 数据模型草稿：App 对象、TDD 逻辑表关系、数据获取契约、缓存/清理、PII/保留与 TDD 缺表登记
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # App 数据模型 DATA-002（草稿）
 

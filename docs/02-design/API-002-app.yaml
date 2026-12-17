@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 闪留学 App 端 API（草稿）
-  version: 0.1.0-draft
+  version: 1.0.0
   summary: App 学生端 + 教育从业者端消费端 API 核心流程契约草稿（建议假设版）
   description: |-
     **状态：草稿，未冻结，未实现、未测试、未验收。** 本文件不是实现或验收依据。
@@ -14,8 +14,8 @@ info:
 
     **接口不是全量**：部分子流程未展开、接口与共享领域服务尚未对齐，详见 x-gaps；尚未做任何实现/联调。
   x-doc-id: API-002
-  x-spec-version: 0.1.0
-  x-status: 草稿
+  x-spec-version: 1.0.0
+  x-status: 已冻结
   x-owner: 架构
   x-updated-at: '2026-12-17'
   x-doc-type: API

@@ -2,14 +2,14 @@
 project_id: shanliuxue
 doc_id: DATA-001
 doc_type: DATA
-spec_version: 0.1.0
-status: 草稿
+spec_version: 1.0.0
+status: 已冻结
 owner: 架构/数据
 updated_at: 2026-12-17
 changelog:
   - 0.1.0 | 2026-12-17 | 初始数据模型入口：汇总 TDD V1.1 的 95 张逻辑表并登记物理映射缺口
   - 0.1.0 | 2026-12-17 | 补齐 95 行逻辑→物理映射（REUSE 10 / NEW_SLX 85）、系统表重名处置提案、schema_version 0.1.0 草稿、关键 PII/保留规则与 base/full 迁移回滚模板；未执行 DDL
----
+  - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
 
 # 数据模型与迁移 DATA-001
 
