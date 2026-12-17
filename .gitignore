@@ -16,6 +16,9 @@ target/
 .vscode/
 *.iml
 
+# 构建临时 user.home（AutoMapperProcessor 需要写入 .msp/incrementMark）
+.build-home/
+
 # Python
 __pycache__/
 *.pyc
