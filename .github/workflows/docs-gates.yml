@@ -1,0 +1,20 @@
+name: docs-gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  docs-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install validators
+        run: python3 -m pip install --quiet pyyaml openapi-spec-validator
+      - name: Run docs gates
+        run: bash scripts/ai-gates/run_all.sh
