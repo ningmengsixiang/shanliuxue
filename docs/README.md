@@ -1,6 +1,6 @@
 # 闪留学（shanliuxue）文档体系总入口
 
-- **project_id**：`shanliuxue` ｜ **上游仓库**：https://github.com/ningmengsixiang/shanliuxue
+- **project_id**：`shanliuxue` ｜ **上游仓库**：https://github.com/ningmengsixiang/shanliuxue ｜ **main 初始提交**：`65e579c`
 - **当前文档基线版本**：`0.1.0`（草稿，**未冻结**）
 - **版本记录**：0.1.0｜2026-12-17｜建立统一全链路文档体系（初版）；同日补齐到全需求覆盖（复评 READINESS-002）
 - **当前结论**：**文档覆盖已补齐（`check_coverage.py --stage docs` PASS）；AI 自主开发/验证仍未放行（15.0/20，仍低于 16 的试点阈值；未冻结、无实现、无 EVD）** → 先读 [READINESS-002](00-governance/READINESS-002.md)；初评见 [READINESS-001](00-governance/READINESS-001.md)
