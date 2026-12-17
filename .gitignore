@@ -1,0 +1,21 @@
+# 本地/构建产物
+node_modules/
+target/
+*.log
+*.tsbuildinfo
+**/.turbo/
+**/.eslintcache
+**/.stylelintcache
+**/.vite/
+**/dist/
+**/coverage/
+
+# 系统 / IDE
+**/.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Python
+__pycache__/
+*.pyc

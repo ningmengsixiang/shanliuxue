@@ -1,0 +1,90 @@
+bdd_id,req_id,sc_id,api_id,x-method,x-path,note
+BDD-ADM-001,REQ-ADM-075,SC-001,API-TEACHER-CERT-REVIEW,POST,/shlx/certifications/teachers/{id}/review,主映射按场景实际调用的教师入驻审核接口；40301 为所有受保护接口的通用服务端权限拒绝语义。
+BDD-ADM-002,REQ-ADM-003,SC-002,API-USER-LIST,GET,/shlx/users,主映射为列表；完整手机号需 X-Sensitive-Token，缺令牌 40103 由用户详情等敏感读取统一校验。
+BDD-ADM-003,REQ-ADM-008,SC-003,API-TEACHER-CERT-REVIEW,POST,/shlx/certifications/teachers/{id}/review,审核通过分支。
+BDD-ADM-004,REQ-ADM-008,SC-004,API-TEACHER-CERT-REVIEW,POST,/shlx/certifications/teachers/{id}/review,同接口驳回分支；重提由老师端发起。
+BDD-ADM-005,REQ-ADM-007,SC-005,API-STUDENT-CERT-REVIEW,POST,/shlx/certifications/students/{id}/review,
+BDD-ADM-006,REQ-ADM-009,SC-006,API-TEACHER-CHANGE-REVIEW,POST,/shlx/certifications/teacher-changes/{id}/review,
+BDD-ADM-007,REQ-ADM-010,SC-007,API-OFFER-REVIEW,POST,/shlx/offers/{id}/review,审核通过与下架共用 review 动作。
+BDD-ADM-008,REQ-ADM-023,SC-008,API-UNIVERSITY-PUBLISH,POST,/shlx/universities/{id}/publish,发布必填校验由 publish 返回 40002。
+BDD-ADM-009,REQ-ADM-012,SC-009,API-UNIVERSITY-RANKING-SAVE,PUT,/shlx/universities/{id}/rankings,查看详情用 API-UNIVERSITY-GET；三源排名可空。
+BDD-ADM-010,REQ-ADM-023,SC-010,API-UNIVERSITY-OFFLINE,POST,/shlx/universities/{id}/offline,下线令当前快照 is_current=0；App 访问 40401。
+BDD-ADM-011,REQ-ADM-016,SC-011,API-MAJOR-CAREERS-SAVE,PUT,/shlx/majors/{id}/careers,
+BDD-ADM-012,REQ-ADM-017,SC-012,API-RANKING-BOARD-ITEM-IMPORT,POST,/shlx/ranking-boards/{id}/items/import,含未匹配清单；与 API-UNIVERSITY-IMPORT 同受来源授权校验。
+BDD-ADM-013,REQ-ADM-018,SC-013,API-CASE-REVIEW,POST,/shlx/cases/{id}/review,
+BDD-ADM-014,REQ-ADM-019,SC-014,API-ENROLLMENT-PROJECT-GET,GET,/shlx/enrollment-projects/{id},机构客服二维码配置见 API-INSTITUTION-LIST / API-INSTITUTION-GET。
+BDD-ADM-015,REQ-ADM-024,SC-015,API-POST-MODERATE,POST,/shlx/posts/{id}/moderate,自动拦截图过滤结果进审核日志；人工下架由 moderate 完成。
+BDD-ADM-016,REQ-ADM-024,SC-016,API-POST-MODERATE,POST,/shlx/posts/{id}/moderate,
+BDD-ADM-017,REQ-ADM-027,SC-017,API-REPORT-HANDLE,POST,/shlx/reports/{id}/handle,举报成立并可联动下架，可选对用户处罚。
+BDD-ADM-018,REQ-ADM-028,SC-018,API-APPEAL-REVIEW,POST,/shlx/appeals/{id}/review,
+BDD-ADM-019,REQ-ADM-026,SC-019,API-SENSITIVE-WORD-CREATE,POST,/shlx/sensitive-words,主映射为新增敏感词；送审词命中的 App 发帖链路不在管理端。
+BDD-ADM-020,REQ-ADM-033,SC-020,API-RATE-RULE-VERSION-PUBLISH,POST,/shlx/rate-rules/versions/{id}/publish,
+BDD-ADM-021,REQ-ADM-032,SC-021,API-RATE-RULE-VERSION-PUBLISH,POST,/shlx/rate-rules/versions/{id}/publish,发布动作切换新规则版本；新测试记录使用新版本。
+BDD-ADM-022,REQ-ADM-033,SC-022,API-RATE-RULE-VERSION-SIMULATE,POST,/shlx/rate-rules/versions/{id}/simulate,不写 rate_test_record。
+BDD-ADM-023,REQ-ADM-035,SC-023,API-OTHER-TEST-PUBLISH,POST,/shlx/other-tests/{id}/publish,
+BDD-ADM-024,REQ-ADM-037,SC-024,API-AI-SESSION-GET,GET,/shlx/ai/sessions/{id},详情需脱敏并写敏感访问日志。
+BDD-ADM-025,REQ-ADM-041,SC-025,API-APPOINTMENT-LIST,GET,/shlx/appointments,超时标色看列表；催办见 API-APPOINTMENT-REMIND。
+BDD-ADM-026,REQ-ADM-040,SC-026,API-APPOINTMENT-REASSIGN,POST,/shlx/appointments/{id}/reassign,
+BDD-ADM-027,REQ-ADM-042,SC-027,API-LEAD-STATUS-UPDATE,POST,/shlx/leads/{id}/status,状态流转同时写跟进（API-LEAD-FOLLOW）。
+BDD-ADM-028,REQ-ADM-044,SC-028,API-GOODS-PUBLISH,POST,/shlx/goods/{id}/publish,上架校验失败 40002。
+BDD-ADM-029,REQ-ADM-046,SC-029,API-ORDER-GET,GET,/shlx/orders/{id},
+BDD-ADM-030,REQ-ADM-047,SC-030,API-ORDER-SHIP,POST,/shlx/orders/{id}/ship,
+BDD-ADM-031,REQ-ADM-048,SC-031,API-ORDER-CLOSE,POST,/shlx/orders/{id}/close,15 分钟自动取消属定时任务，无 HTTP operation；主映射 API-ORDER-CLOSE 是后台人工关闭同一状态机（TDD api_hint 为 XXL-Job orderTimeoutCancel），自动任务契约待补。
+BDD-ADM-032,REQ-ADM-051,SC-032,API-COUPON-GRANT,POST,/shlx/coupons/grant,门槛与限领由领券校验；模板配置见 API-COUPON-TEMPLATE-CREATE/UPDATE。
+BDD-ADM-033,REQ-ADM-054,SC-033,API-POINTS-ADJUSTMENT-DECISION,POST,/shlx/points/adjustments/{id}/decision,
+BDD-ADM-034,REQ-ADM-055,SC-034,API-POINTS-LEDGER-LIST,GET,/shlx/points/ledger,余额/冻结/可用还可在 API-USER-GET 查看。
+BDD-ADM-035,REQ-ADM-057,SC-035,API-REMITTANCE-REVIEW,POST,/shlx/remittances/{id}/review,
+BDD-ADM-036,REQ-ADM-057,SC-036,API-REMITTANCE-RECHECK,POST,/shlx/remittances/{id}/recheck,初审与复核须不同人（A 初审、B 复核）。
+BDD-ADM-037,REQ-ADM-057,SC-037,API-REMITTANCE-REVIEW,POST,/shlx/remittances/{id}/review,驳回后用户重新提交生成新记录。
+BDD-ADM-038,REQ-ADM-059,SC-038,API-MESSAGE-TEMPLATE-PUBLISH,POST,/shlx/message-templates/{id}/publish,
+BDD-ADM-039,REQ-ADM-060,SC-039,API-PUSH-TASK-CREATE,POST,/shlx/push-tasks,创建后发送见 API-PUSH-TASK-SEND；频控过滤在发送报告。
+BDD-ADM-040,REQ-ADM-064,SC-040,API-APP-CONFIG-HOME-UPDATE,PUT,/shlx/app-config/home/{identity},草稿保存不改变线上；发布见 API-APP-CONFIG-HOME-PUBLISH。
+BDD-ADM-041,REQ-ADM-069,SC-041,API-APP-CONFIG-HOME-ROLLBACK,POST,/shlx/app-config/home/{identity}/rollback,回滚生成新版本而非改历史。
+BDD-ADM-042,REQ-ADM-066,SC-042,API-APP-CONFIG-SWITCH-UPDATE,PUT,/shlx/app-config/switches,开关读取见 API-APP-CONFIG-SWITCH-GET；App 接口侧同步校验未列。
+BDD-ADM-043,REQ-ADM-078,SC-043,API-SYS-EXPORT-TASK-APPROVE,POST,/shlx/sys/export-tasks/{id}/approve,全链：创建（API-SYS-EXPORT-TASK-CREATE，扩展）→ 审批 → 下载 API-SYS-EXPORT-TASK-DOWNLOAD。
+BDD-ADM-044,REQ-ADM-077,SC-044,API-SYS-AUDIT-LOG-LIST,GET,/shlx/sys/audit-logs,日志无删除接口。
+BDD-ADM-045,REQ-ADM-075,SC-045,API-SYS-ROLE-PERMISSIONS-UPDATE,PUT,/shlx/sys/roles/{id}/permissions,
+BDD-ADM-046,REQ-ADM-074,SC-046,API-SYS-USER-DISABLE,POST,/shlx/sys/users/{id}/disable,停用后令牌立即失效。
+BDD-ADM-047,REQ-ADM-056,SC-047,API-REMITTANCE-ACCOUNT-APP-CONFIG-GET,GET,/shlx/remittance-accounts/app-config,App 汇款配置由扩展操作提供（x-extension）；无启用默认账户应 40401；账户管理见 API-REMITTANCE-ACCOUNT-LIST。
+BDD-ADM-048,REQ-ADM-011,SC-048,API-RANKING-BOARD-ITEM-IMPORT,POST,/shlx/ranking-boards/{id}/items/import,按 BDD 文本映射来源授权导入；另见 API-UNIVERSITY-IMPORT 的同等来源校验。
+BDD-ADM-049,REQ-ADM-078,SC-049,API-SYS-EXPORT-TASK-APPROVE,POST,/shlx/sys/export-tasks/{id}/approve,申请人不得自批，运营负责人本人申请由超级管理员审批。
+BDD-ADM-050,REQ-ADM-036,SC-050,API-AI-USAGE-DAILY-GET,GET,/shlx/ai/usage/daily,告警触达运营负责人/系统管理员；AI 总开关见 API-AI-CONFIG-UPDATE。
+BDD-ADM-051,REQ-ADM-057,SC-051,API-REMITTANCE-LIST,GET,/shlx/remittances,
+BDD-ADM-052,REQ-ADM-001,SC-052,API-DASHBOARD-TODOS,GET,/shlx/dashboard/todos,点击待办卡片跳对应列表；各列表接口提供待处理总数。
+BDD-ADM-053,REQ-ADM-002,SC-053,API-DASHBOARD-OVERVIEW,GET,/shlx/dashboard/overview,公告发布/关闭在 TDD §5.2 无接口（缺口）；主映射为概览。
+BDD-ADM-054,REQ-ADM-004,SC-054,API-USER-GET,GET,/shlx/users/{id},只读 360；页面不提供直接改积分入口。
+BDD-ADM-055,REQ-ADM-005,SC-055,API-USER-STATUS-UPDATE,POST,/shlx/users/{id}/status,状态变更日志用 API-USER-LOGS-LIST 查询。
+BDD-ADM-056,REQ-ADM-006,SC-056,API-USER-CANCELLATION-LIST,GET,/shlx/users/cancellations,TDD §5.2 无注销申请接口 → 扩展操作（x-extension）；冷静期登录自动撤销属 App 登录逻辑，无管理端 API。
+BDD-ADM-057,REQ-ADM-013,SC-057,API-UNIVERSITY-ADMISSION-SAVE,PUT,/shlx/universities/{id}/admissions/{stage},缺少来源或更新日期返回 40002；GET 版本为 API-UNIVERSITY-ADMISSION-GET。
+BDD-ADM-058,REQ-ADM-014,SC-058,API-UNIVERSITY-FACULTY-DELETE,DELETE,/shlx/universities/{id}/faculties/{facultyId},存在关联项目时 DELETE 拒绝，院系仍在。
+BDD-ADM-059,REQ-ADM-015,SC-059,API-LEAGUE-UPDATE,PUT,/shlx/leagues/{id},含联盟成员拖拽排序。
+BDD-ADM-060,REQ-ADM-020,SC-060,API-CREDIT-PROJECT-PUBLISH,POST,/shlx/credit-projects/{id}/publish,入口说明页见 API-CREDIT-INTRO-PAGE-UPDATE；上下线共用 publish/offline。
+BDD-ADM-061,REQ-ADM-021,SC-061,API-SERVICE-PLAN-LIST,GET,/shlx/service-plans,未上架时入口隐藏、直达接口 40401；上下架见 API-SERVICE-PLAN-PUBLISH / OFFLINE。
+BDD-ADM-062,REQ-ADM-022,SC-062,API-LECTURE-PUBLISH,POST,/shlx/lectures/{id}/publish,首期只录播。
+BDD-ADM-063,REQ-ADM-025,SC-063,API-COMMENT-MODERATE,POST,/shlx/comments/{id}/moderate,院校讨论对应 API-DISCUSSION-MODERATE 与 API-DISCUSSION-LIST。
+BDD-ADM-064,REQ-ADM-029,SC-064,API-POST-FEATURE,POST,/shlx/posts/{id}/feature,话题维护见 API-TOPIC-RECOMMEND。
+BDD-ADM-065,REQ-ADM-030,SC-065,API-CITY-CONFIG-UPDATE,PUT,/shlx/ugc/city-config,城市只影响圈子发现流，不影响院校与名师推荐。
+BDD-ADM-066,REQ-ADM-031,SC-066,API-RATE-RULE-BASE-CONFIG-UPDATE,PUT,/shlx/rate-rules/base-config,固定四字段，禁止增删；只改成绩类型/满分/预算区间。
+BDD-ADM-067,REQ-ADM-034,SC-067,API-RATE-TEST-RECORD-LIST,GET,/shlx/rate-tests/records,详情用 API-RATE-TEST-RECORD-GET；按版本筛选。
+BDD-ADM-068,REQ-ADM-038,SC-068,API-TRANSLATION-CONFIG-UPDATE,PUT,/shlx/translation/config,与 AI 共用每日成本统计/告警（API-AI-USAGE-DAILY-GET）。
+BDD-ADM-069,REQ-ADM-039,SC-069,API-APPOINTMENT-LIST,GET,/shlx/appointments,详情用 API-APPOINTMENT-GET。
+BDD-ADM-070,REQ-ADM-043,SC-070,API-GOODS-DELETE,DELETE,/shlx/goods/{id},价格均为 0/空时保存 40002；仅草稿可删走扩展 API-GOODS-DELETE（x-extension）。
+BDD-ADM-071,REQ-ADM-045,SC-071,API-ORDER-SHIP,POST,/shlx/orders/{id}/ship,交付方式与补发记录在 ship；异常待办与补发记录见订单详情。
+BDD-ADM-072,REQ-ADM-049,SC-072,API-AFTER-SALE-CREATE,POST,/shlx/after-sales,工单不改变订单金额与状态。
+BDD-ADM-073,REQ-ADM-050,SC-073,API-ORDER-RECONCILIATION-GET,GET,/shlx/orders/reconciliation,导出走导出中心（API-SYS-EXPORT-TASK-*）。
+BDD-ADM-074,REQ-ADM-052,SC-074,API-COUPON-GRANT,POST,/shlx/coupons/grant,定向发放 API-COUPON-GRANT，回收 API-COUPON-REVOKE。
+BDD-ADM-075,REQ-ADM-053,SC-075,API-POINTS-RULE-UPDATE,PUT,/shlx/points/rules,防刷与每日上限配置；异常频次写入风控日志（无独立接口）。
+BDD-ADM-076,REQ-ADM-058,SC-076,API-REMITTANCE-STATISTICS-GET,GET,/shlx/remittances/statistics,导出走导出中心；API-SYS-EXPORT-TASK-APPROVE。
+BDD-ADM-077,REQ-ADM-061,SC-077,API-MESSAGE-RECORD-LIST,GET,/shlx/message-records,筛选字段待补；站内信/推送已读状态返回。
+BDD-ADM-078,REQ-ADM-062,SC-078,API-CUSTOMER-SERVICE-CONFIG-UPDATE,PUT,/shlx/customer-service/config,机构级客服二维码见 API-INSTITUTION-*。
+BDD-ADM-079,REQ-ADM-063,SC-079,API-AGREEMENT-PUBLISH,POST,/shlx/agreements/{id}/publish,旧版归档只读。
+BDD-ADM-080,REQ-ADM-065,SC-080,API-APP-CONFIG-SEARCH-UPDATE,PUT,/shlx/app-config/search,热点配置见 API-UGC-HOT-SPOT-UPDATE；大家在测见 API-RATE-HOT-UNIVERSITY-UPDATE。
+BDD-ADM-081,REQ-ADM-067,SC-081,API-APP-CONFIG-INVITE-UPDATE,PUT,/shlx/app-config/invite,过期自动关闭属 App 读取侧逻辑。
+BDD-ADM-082,REQ-ADM-068,SC-082,API-APP-CONFIG-ABOUT-UPDATE,PUT,/shlx/app-config/about,协议版本见 API-AGREEMENT-LIST。
+BDD-ADM-083,REQ-ADM-070,SC-083,API-ANALYTICS-OVERVIEW-GET,GET,/shlx/analytics/overview,日期范围与环比查询参数待补。
+BDD-ADM-084,REQ-ADM-071,SC-084,API-DASHBOARD-FUNNEL,GET,/shlx/dashboard/funnel,六个阶段与筛选项待补；可追溯明细接口 TDD 未列。
+BDD-ADM-085,REQ-ADM-072,SC-085,API-ANALYTICS-USERS-GET,GET,/shlx/analytics/users,专题看板共 7 个 GET：users/content/appointments/trade/community/remittance/teachers，均为 API-ANALYTICS-*-GET。
+BDD-ADM-086,REQ-ADM-073,SC-086,API-METRIC-DEFINITION-LIST,GET,/shlx/analytics/metric-definitions,指标口径冻结/发布新版本的接口 TDD 未列（缺口）。
+BDD-ADM-087,REQ-ADM-076,SC-087,API-SYS-DICT-CREATE,POST,/shlx/sys/dicts,新增字典类型用 API-SYS-DICT-CREATE；字典项新增为扩展 API-SYS-DICT-ITEM-CREATE；停用/排序用 UPDATE。
+BDD-ADM-088,REQ-ADM-079,SC-088,API-SYS-APPROVAL-DECISION,POST,/shlx/sys/approvals/{id}/decision,申请人与审批人分离由服务端校验。
+BDD-ADM-089,REQ-ADM-080,SC-089,API-SYS-PARAM-UPDATE,PUT,/shlx/sys/params,保存后新预约按新阈值；旧预约不回溯；非权限账号拒绝。

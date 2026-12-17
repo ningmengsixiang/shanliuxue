@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "1.0.0",
+  "brand": "闪留学 (Shanliuxue)",
+  "components": [
+    {
+      "id": "slx-button",
+      "category": "general",
+      "description": "全胶囊按钮，支持主品牌黄、深色黑、描边、幽灵四种风格，含按压微缩放反馈。",
+      "dimensions": { "minHeight": 48, "bottomBarHeight": 44, "horizontalPadding": 20, "cornerRadius": "pill" },
+      "variants": ["PrimaryYellow", "PrimaryDark", "Outline", "Ghost"],
+      "platforms": {
+        "ios": { "symbol": "SLXButton", "file": "Sources/SLXComponents.swift" },
+        "android": { "symbol": "SLXButton", "file": "Android/components/SLXComponents.kt" },
+        "harmonyos": { "symbol": "SLXButton", "file": "HarmonyOS/components/SLXComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-card",
+      "category": "general",
+      "description": "通用卡片容器，支持柔和白底阴影、2pt黑框特征卡、深色功能卡、浅黄提示卡。",
+      "dimensions": { "defaultRadius": 16, "listRadius": 12, "signatureBorderWidth": 2 },
+      "variants": ["Elevated", "SignatureBordered", "DarkFeature", "SoftYellow"],
+      "platforms": {
+        "ios": { "symbol": "SLXCardView", "file": "Sources/SLXComponents.swift" },
+        "android": { "symbol": "SLXCard", "file": "Android/components/SLXComponents.kt" },
+        "harmonyos": { "symbol": "SLXCard", "file": "HarmonyOS/components/SLXComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-badge",
+      "category": "exclusive",
+      "description": "排名、录取梯度与身份标签徽章。",
+      "variants": ["WorldRank", "RegionRank", "SprintSchool", "CoreSchool", "SafeSchool", "MasterTag", "PlainTag"],
+      "platforms": {
+        "ios": { "symbol": "SLXBadgeLabel", "file": "Sources/SLXComponents.swift" },
+        "android": { "symbol": "SLXBadge", "file": "Android/components/SLXComponents.kt" },
+        "harmonyos": { "symbol": "SLXBadge", "file": "HarmonyOS/components/SLXComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-section-header",
+      "category": "exclusive",
+      "description": "带闪留学品牌黄色斜向高光笔刷的栏目标题与右侧操作入口。",
+      "dimensions": { "minHeight": 36, "brushSize": "26x7", "brushAngleDeg": -4 },
+      "platforms": {
+        "ios": { "symbol": "SLXSectionHeaderView", "file": "Sources/SLXComponents.swift" },
+        "android": { "symbol": "SLXSectionHeader", "file": "Android/components/SLXComponents.kt" },
+        "harmonyos": { "symbol": "SLXSectionHeader", "file": "HarmonyOS/components/SLXComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-search-bar",
+      "category": "exclusive",
+      "description": "灰底胶囊搜索栏与2pt纯黑描边带黄色圆形箭头发送按钮输入栏。",
+      "variants": ["SubtleGray", "SignatureInput"],
+      "dimensions": { "subtleGrayHeight": 40, "signatureInputHeight": 52, "sendButtonSize": 32 },
+      "platforms": {
+        "ios": { "symbol": "SLXSearchBarView", "file": "Sources/SLXComponents.swift" },
+        "android": { "symbol": "SLXSearchBar", "file": "Android/components/SLXComponents.kt" },
+        "harmonyos": { "symbol": "SLXSearchBar", "file": "HarmonyOS/components/SLXComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-navigation-bar",
+      "category": "general",
+      "description": "统一二级页面导航栏，支持透明渐变叠加态与纯白吸顶态。",
+      "dimensions": { "height": 44 },
+      "platforms": {
+        "ios": { "symbol": "SLXNavigationBar", "file": "Sources/SLXFormAndNavComponents.swift" },
+        "android": { "symbol": "SLXNavigationBar", "file": "Android/components/SLXExtendedComponents.kt" },
+        "harmonyos": { "symbol": "SLXNavigationBar", "file": "HarmonyOS/components/SLXExtendedComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-checkbox",
+      "category": "general",
+      "description": "20x20圆形单选/多选框，支持品牌黄黑勾（筛选）与语义橙白勾（购物车）。",
+      "variants": ["BrandYellow", "SemanticOrange"],
+      "platforms": {
+        "ios": { "symbol": "SLXCheckbox", "file": "Sources/SLXFormAndNavComponents.swift" },
+        "android": { "symbol": "SLXCheckbox", "file": "Android/components/SLXExtendedComponents.kt" },
+        "harmonyos": { "symbol": "SLXCheckbox", "file": "HarmonyOS/components/SLXExtendedComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-form-row",
+      "category": "general",
+      "description": "52pt高标准表单行，支持红色必填星号、右对齐值/占位文本与箭头。",
+      "platforms": {
+        "ios": { "symbol": "SLXFormRowView", "file": "Sources/SLXFormAndNavComponents.swift" },
+        "android": { "symbol": "SLXFormRow", "file": "Android/components/SLXExtendedComponents.kt" },
+        "harmonyos": { "symbol": "SLXFormRow", "file": "HarmonyOS/components/SLXExtendedComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-stepper",
+      "category": "general",
+      "description": "84x26商城数量步进器（− count +）。",
+      "platforms": {
+        "ios": { "symbol": "SLXStepperView", "file": "Sources/SLXFormAndNavComponents.swift" },
+        "android": { "symbol": "SLXStepper", "file": "Android/components/SLXExtendedComponents.kt" },
+        "harmonyos": { "symbol": "SLXStepper", "file": "HarmonyOS/components/SLXExtendedComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-segment-tab-bar",
+      "category": "exclusive",
+      "description": "带20x4品牌黄圆角短条指示器的横向分段Tab栏。",
+      "platforms": {
+        "ios": { "symbol": "SLXSegmentTabBar", "file": "Sources/SLXFormAndNavComponents.swift" },
+        "android": { "symbol": "SLXSegmentTabBar", "file": "Android/components/SLXExtendedComponents.kt" },
+        "harmonyos": { "symbol": "SLXSegmentTabBar", "file": "HarmonyOS/components/SLXExtendedComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-university-item",
+      "category": "exclusive",
+      "description": "院校库及AI推荐院校列表项（64pt圆形校徽 + 中英文校名 + 地区 + 世界/区域双排名）。",
+      "platforms": {
+        "ios": { "symbol": "SLXUniversityCell", "file": "Sources/SLXBusinessComponents.swift" },
+        "android": { "symbol": "SLXUniversityItem", "file": "Android/components/SLXBusinessComponents.kt" },
+        "harmonyos": { "symbol": "SLXUniversityItem", "file": "HarmonyOS/components/SLXBusinessComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-teacher-item",
+      "category": "exclusive",
+      "description": "资深名师列表项（80x88圆角头像 + 姓名城市 + 大神/能力标签 + 擅长国家/业务）。",
+      "platforms": {
+        "ios": { "symbol": "SLXTeacherCell", "file": "Sources/SLXBusinessComponents.swift" },
+        "android": { "symbol": "SLXTeacherItem", "file": "Android/components/SLXBusinessComponents.kt" },
+        "harmonyos": { "symbol": "SLXTeacherItem", "file": "HarmonyOS/components/SLXBusinessComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-waterfall-post",
+      "category": "exclusive",
+      "description": "圈子发现双列瀑布流内容卡片（0.87比例封面 + 2行标题 + 作者 + 点赞）。",
+      "platforms": {
+        "ios": { "symbol": "SLXWaterfallPostCell", "file": "Sources/SLXBusinessComponents.swift" },
+        "android": { "symbol": "SLXWaterfallPostCard", "file": "Android/components/SLXBusinessComponents.kt" },
+        "harmonyos": { "symbol": "SLXWaterfallPostCard", "file": "HarmonyOS/components/SLXBusinessComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-product-card",
+      "category": "exclusive",
+      "description": "积分商城双列商品卡片（1:1封面 + 橙色积分 + 删除线原价 + 圆形购物车按钮）。",
+      "platforms": {
+        "ios": { "symbol": "SLXProductCardCell", "file": "Sources/SLXBusinessComponents.swift" },
+        "android": { "symbol": "SLXProductCard", "file": "Android/components/SLXBusinessComponents.kt" },
+        "harmonyos": { "symbol": "SLXProductCard", "file": "HarmonyOS/components/SLXBusinessComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-chat-bubble",
+      "category": "exclusive",
+      "description": "AI小闪对话气泡（AI侧纯白投影，用户侧纯黑反白）。",
+      "platforms": {
+        "ios": { "symbol": "SLXChatBubbleView", "file": "Sources/SLXBusinessComponents.swift" },
+        "android": { "symbol": "SLXChatBubble", "file": "Android/components/SLXBusinessComponents.kt" },
+        "harmonyos": { "symbol": "SLXChatBubble", "file": "HarmonyOS/components/SLXBusinessComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-daily-task-row",
+      "category": "exclusive",
+      "description": "积分签到每日任务行（44pt浅黄圆形图标 + 积分奖励 + 灰/黄胶囊操作按钮）。",
+      "platforms": {
+        "ios": { "symbol": "SLXDailyTaskRow", "file": "Sources/SLXFormAndNavComponents.swift" },
+        "android": { "symbol": "SLXDailyTaskRow", "file": "Android/components/SLXExtendedComponents.kt" },
+        "harmonyos": { "symbol": "SLXDailyTaskRow", "file": "HarmonyOS/components/SLXExtendedComponents.ets" }
+      }
+    },
+    {
+      "id": "slx-pk-compare-row",
+      "category": "exclusive",
+      "description": "院校大PK红蓝双侧指标对比行（左红#E60044 + 中指标 + 右蓝#007AFF）。",
+      "platforms": {
+        "ios": { "symbol": "SLXPKCompareRow", "file": "Sources/SLXFormAndNavComponents.swift" },
+        "android": { "symbol": "SLXPKCompareRow", "file": "Android/components/SLXExtendedComponents.kt" },
+        "harmonyos": { "symbol": "SLXPKCompareRow", "file": "HarmonyOS/components/SLXExtendedComponents.ets" }
+      }
+    }
+  ]
+}

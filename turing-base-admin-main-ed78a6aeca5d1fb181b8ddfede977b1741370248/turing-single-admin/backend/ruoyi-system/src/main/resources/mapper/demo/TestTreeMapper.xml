@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.TestTreeMapper">
+
+	<resultMap type="TestTree" id="TestTreeResult">
+		<id     property="id"        column="id"         />
+		<result property="parentId"  column="parent_id"  />
+		<result property="deptId"    column="dept_id"    />
+		<result property="userId"    column="user_id"    />
+		<result property="treeName"  column="tree_name"  />
+		<result property="createBy"  column="create_by"  />
+		<result property="createTime" column="create_time" />
+		<result property="updateBy"  column="update_by"  />
+		<result property="updateTime" column="update_time" />
+	</resultMap>
+
+	<sql id="selectTestTreeVo">
+        select id, parent_id, dept_id, user_id, tree_name, create_by, create_time, update_by, update_time
+		from test_tree
+    </sql>
+
+	<select id="selectTestTreeList" parameterType="TestTree" resultMap="TestTreeResult">
+	    <include refid="selectTestTreeVo"/>
+		<where>
+			<if test="treeName != null and treeName != ''">
+				AND tree_name like concat('%', #{treeName}, '%')
+			</if>
+		</where>
+		order by id asc
+	</select>
+
+	<select id="selectTestTreeById" parameterType="Long" resultMap="TestTreeResult">
+		<include refid="selectTestTreeVo"/>
+		where id = #{id}
+	</select>
+
+	<insert id="insertTestTree" parameterType="TestTree" useGeneratedKeys="true" keyProperty="id">
+ 		insert into test_tree (parent_id, dept_id, user_id, tree_name, create_by, create_time)
+ 		values (#{parentId}, #{deptId}, #{userId}, #{treeName}, #{createBy}, sysdate())
+	</insert>
+
+	<update id="updateTestTree" parameterType="TestTree">
+ 		update test_tree
+ 		set parent_id = #{parentId}, dept_id = #{deptId}, user_id = #{userId},
+ 		    tree_name = #{treeName}, update_by = #{updateBy}, update_time = sysdate()
+ 		where id = #{id}
+	</update>
+
+	<delete id="deleteTestTreeByIds" parameterType="Long">
+ 		delete from test_tree where id in
+ 		<foreach collection="array" item="id" open="(" separator="," close=")">
+ 			#{id}
+        </foreach>
+ 	</delete>
+
+</mapper>

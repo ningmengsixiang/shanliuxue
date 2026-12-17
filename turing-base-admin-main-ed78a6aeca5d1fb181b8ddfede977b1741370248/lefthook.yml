@@ -1,0 +1,15 @@
+pre-commit:
+  parallel: true
+  commands:
+    single-lint:
+      glob: "turing-single-admin/frontend/**"
+      run: cd turing-single-admin/frontend && pnpm lint
+    single-typecheck:
+      glob: "turing-single-admin/frontend/**"
+      run: cd turing-single-admin/frontend && pnpm check:type
+    tenant-lint:
+      glob: "turing-tenant-admin/frontend/**"
+      run: cd turing-tenant-admin/frontend && pnpm lint
+    tenant-typecheck:
+      glob: "turing-tenant-admin/frontend/**"
+      run: cd turing-tenant-admin/frontend && pnpm check:type

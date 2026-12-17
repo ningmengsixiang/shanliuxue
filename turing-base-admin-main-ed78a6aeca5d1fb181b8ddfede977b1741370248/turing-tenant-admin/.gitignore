@@ -1,0 +1,11 @@
+# 本地工具与临时产物
+.qoder/
+.tmp-wf/
+frontend/.tmp-wf/
+.tmp-init/
+
+# 日志
+*.log
+
+# 内嵌仓库备份（backend 原 .git）
+backend/.git-bak/

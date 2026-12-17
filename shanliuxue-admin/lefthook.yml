@@ -1,0 +1,9 @@
+pre-commit:
+  parallel: true
+  commands:
+    admin-lint:
+      glob: "frontend/**"
+      run: cd frontend && pnpm lint
+    admin-typecheck:
+      glob: "frontend/**"
+      run: cd frontend && pnpm check:type

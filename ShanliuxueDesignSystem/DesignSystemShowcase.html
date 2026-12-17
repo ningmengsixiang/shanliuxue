@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>闪留学 (Shanliuxue) · Brand & Swift UIKit Design System</title>
+  <style>
+    :root {
+      --brand-yellow: #FFF202;
+      --brand-yellow-soft: #FFFDD6;
+      --brand-black: #000000;
+      --surface-dark: #1A1A1A;
+      --bg-primary: #FFFFFF;
+      --bg-page: #F7F7F7;
+      --bg-subtle: #F5F5F5;
+      --border-default: #E8E8E8;
+      --text-primary: #1A1A1A;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --orange: #FF682C;
+      --blue: #1677FF;
+      --teal: #2EC2C8;
+      --purple: #8946EA;
+      --green: #1FC742;
+      --red: #FF3B30;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+    .hero {
+      background: linear-gradient(180deg, var(--brand-yellow) 0%, var(--brand-yellow-soft) 70%, var(--bg-page) 100%);
+      padding: 48px 24px 36px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px 64px; }
+    .hero-inner { max-width: 1120px; margin: 0 auto; display: flex; align-items: center; gap: 20px; }
+    .app-icon {
+      width: 72px; height: 72px; border-radius: 18px; background: #000;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.16); flex-shrink: 0;
+    }
+    .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .hero p { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+    .pill-meta {
+      display: inline-block; margin-top: 10px; padding: 4px 12px;
+      border-radius: 999px; background: #000; color: #fff; font-size: 12px; font-weight: 600;
+    }
+    .section { margin-top: 40px; }
+    .section-title {
+      display: inline-block; position: relative; font-size: 20px; font-weight: 800; margin-bottom: 18px;
+    }
+    .section-title::after {
+      content: ""; position: absolute; right: -8px; bottom: 2px; width: 28px; height: 7px;
+      background: var(--brand-yellow); border-radius: 4px; transform: rotate(-4deg); z-index: -1;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .swatch {
+      background: #fff; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid var(--border-default);
+    }
+    .swatch-color { height: 74px; border-bottom: 1px solid var(--border-default); }
+    .swatch-body { padding: 12px; }
+    .swatch-name { font-size: 14px; font-weight: 700; }
+    .swatch-hex { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: var(--text-secondary); }
+    .swatch-desc { font-size: 12px; color: var(--text-tertiary); margin-top: 4px; }
+    .panel {
+      background: #fff; border-radius: 16px; padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .comp-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 20px; }
+    .btn {
+      border: none; border-radius: 999px; padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    .btn-yellow { background: var(--brand-yellow); color: #000; }
+    .btn-dark { background: var(--surface-dark); color: #fff; }
+    .btn-outline { background: #fff; color: #000; border: 1px solid var(--border-default); }
+    .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px; }
+    .badge-world { background: #000; color: #fff; }
+    .badge-region { background: var(--brand-yellow); color: #000; }
+    .badge-sprint { background: var(--orange); color: #fff; border-radius: 8px; padding: 5px 12px; }
+    .badge-core { background: var(--brand-yellow); color: #000; border-radius: 8px; padding: 5px 12px; }
+    .badge-safe { background: var(--bg-subtle); color: var(--text-secondary); border-radius: 8px; padding: 5px 12px; }
+    .cards-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .slx-card { border-radius: 16px; padding: 18px; }
+    .slx-card.bordered { background: #fff; border: 2px solid #000; }
+    .slx-card.dark { background: var(--surface-dark); color: #fff; }
+    .slx-card.elevated { background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .search-demo {
+      display: flex; align-items: center; justify-content: space-between;
+      border: 2px solid #000; border-radius: 999px; padding: 8px 10px 8px 18px; max-width: 420px;
+    }
+    .search-arrow {
+      width: 32px; height: 32px; border-radius: 50%; background: var(--brand-yellow);
+      display: flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-default); }
+    th { color: var(--text-secondary); font-weight: 600; }
+    code { font-family: ui-monospace, SFMono-Regular, monospace; background: var(--bg-subtle); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="app-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="#FFF202">
+          <path d="M13 2L4 14h6l-1 8 11-12h-6l-1-8z"/>
+        </svg>
+      </div>
+      <div>
+        <h1>闪留学 · Swift UIKit 品牌设计系统</h1>
+        <p>基于 160 张 UI 设计稿像素级提取 · 基准画布 375×812pt (@2x 750×1624px)</p>
+        <span class="pill-meta">SLXTokens.swift · SLXComponents.swift · iOS 15+</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="section">
+      <h2 class="section-title">01 品牌与语义色彩 (SLXColor)</h2>
+      <div class="grid">
+        <div class="swatch"><div class="swatch-color" style="background:#FFF202"></div><div class="swatch-body"><div class="swatch-name">brandYellow</div><div class="swatch-hex">#FFF202</div><div class="swatch-desc">主按钮、高亮、闪电品牌色</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FFFDD6"></div><div class="swatch-body"><div class="swatch-name">brandYellowSoft</div><div class="swatch-hex">#FFFDD6</div><div class="swatch-desc">顶部渐变浅黄、猜你想问底色</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#000000"></div><div class="swatch-body"><div class="swatch-name">brandBlack</div><div class="swatch-hex">#000000</div><div class="swatch-desc">2pt 品牌强描边、世界排名tag</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#1A1A1A"></div><div class="swatch-body"><div class="swatch-name">surfaceDark</div><div class="swatch-hex">#1A1A1A</div><div class="swatch-desc">学分转化卡片、名师咨询按钮</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F7F7F7"></div><div class="swatch-body"><div class="swatch-name">bgPage</div><div class="swatch-hex">#F7F7F7</div><div class="swatch-desc">页面灰底、默认胶囊搜索框</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FF682C"></div><div class="swatch-body"><div class="swatch-name">semanticOrange</div><div class="swatch-hex">#FF682C</div><div class="swatch-desc">冲刺院校、商城积分、大神标签</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#1677FF"></div><div class="swatch-body"><div class="swatch-name">semanticBlue</div><div class="swatch-hex">#1677FF</div><div class="swatch-desc">协议链接、蓝V认证、翻译图标</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:linear-gradient(135deg,#3F3492,#362771)"></div><div class="swatch-body"><div class="swatch-name">reportIndigo</div><div class="swatch-hex">#3F3492 → #362771</div><div class="swatch-desc">录取率测试报告页渐变背景</div></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">02 字体层级 (SLXFont)</h2>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Token</th><th>规格</th><th>示例</th><th>使用场景</th></tr></thead>
+          <tbody>
+            <tr><td><code>displayLarge</code></td><td>24pt Bold</td><td style="font-size:22px;font-weight:700">AI小闪问问</td><td>模块顶部大标题</td></tr>
+            <tr><td><code>sectionTitle</code></td><td>18pt Bold</td><td style="font-size:18px;font-weight:700">热门院校</td><td>带闪光笔刷的栏目标题</td></tr>
+            <tr><td><code>cardTitle</code></td><td>16pt Semibold</td><td style="font-size:16px;font-weight:600">范德堡大学</td><td>院校中文名、商品标题</td></tr>
+            <tr><td><code>body</code></td><td>14pt Regular</td><td style="font-size:14px">申请截止时间：9月12日–3月29日</td><td>正文、AI 对话、详情字段</td></tr>
+            <tr><td><code>caption</code></td><td>12pt Regular</td><td style="font-size:12px;color:#666">Vanderbilt University</td><td>英文校名、地区、副标题</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2 class="section-title">03 核心组件预览 (SLXComponents)</h2>
+      <div class="panel">
+        <div class="comp-row">
+          <button class="btn btn-yellow">本机号码一键登录</button>
+          <button class="btn btn-dark">名师咨询</button>
+          <button class="btn btn-outline">账号密码登录</button>
+        </div>
+        <div class="comp-row">
+          <span class="badge badge-world">世界</span>
+          <span class="badge badge-region">区域</span>
+          <span class="badge badge-sprint">冲刺院校</span>
+          <span class="badge badge-core">核心院校</span>
+          <span class="badge badge-safe">补充院校</span>
+        </div>
+        <div class="comp-row">
+          <div class="search-demo" style="width:100%">
+            <span style="color:#999;font-size:14px">点击输入聊天内容 / 翻译文字</span>
+            <div class="search-arrow">→</div>
+          </div>
+        </div>
+        <div class="cards-demo">
+          <div class="slx-card bordered">
+            <div style="font-weight:700;font-size:17px">院校库</div>
+            <div style="font-size:12px;color:#666;margin-top:4px">2pt 纯黑描边 · signatureBordered</div>
+          </div>
+          <div class="slx-card dark">
+            <div style="font-weight:700;font-size:17px">学分转化</div>
+            <div style="font-size:12px;color:#aaa;margin-top:4px">#1A1A1A 深色卡片 · darkFeature</div>
+          </div>
+          <div class="slx-card elevated">
+            <div style="font-weight:700;font-size:17px">热门院校</div>
+            <div style="font-size:12px;color:#666;margin-top:4px">柔和投影 · elevated (opacity 0.06)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

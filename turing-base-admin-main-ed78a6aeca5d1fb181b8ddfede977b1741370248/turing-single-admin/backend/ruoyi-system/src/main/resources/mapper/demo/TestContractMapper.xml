@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.TestContractMapper">
+
+	<resultMap type="TestContract" id="TestContractResult">
+		<id     property="id"                 column="id"                  />
+		<result property="contractNo"         column="contract_no"         />
+		<result property="contractName"       column="contract_name"       />
+		<result property="contractType"       column="contract_type"       />
+		<result property="contractStatus"     column="contract_status"     />
+		<result property="signDate"           column="sign_date"           />
+		<result property="effectiveDate"      column="effective_date"      />
+		<result property="expireDate"         column="expire_date"         />
+		<result property="signDeptId"         column="sign_dept_id"        />
+		<result property="signDeptName"       column="sign_dept_name"      />
+		<result property="signerUserId"       column="signer_user_id"      />
+		<result property="signerName"         column="signer_name"         />
+		<result property="contactPhone"       column="contact_phone"       />
+		<result property="partnerName"        column="partner_name"        />
+		<result property="partnerContact"     column="partner_contact"     />
+		<result property="partnerPhone"       column="partner_phone"       />
+		<result property="contractSource"     column="contract_source"     />
+		<result property="amount"             column="amount"              />
+		<result property="taxRate"            column="tax_rate"            />
+		<result property="taxAmount"          column="tax_amount"          />
+		<result property="paymentMethod"      column="payment_method"      />
+		<result property="paymentCycle"       column="payment_cycle"       />
+		<result property="firstPaymentRatio"  column="first_payment_ratio" />
+		<result property="warrantyRatio"      column="warranty_ratio"      />
+		<result property="invoiceType"        column="invoice_type"        />
+		<result property="performStatus"      column="perform_status"      />
+		<result property="performUserId"      column="perform_user_id"     />
+		<result property="performUserName"    column="perform_user_name"   />
+		<result property="projectName"        column="project_name"        />
+		<result property="acceptMethod"       column="accept_method"       />
+		<result property="riskLevel"          column="risk_level"          />
+		<result property="archiveNo"          column="archive_no"          />
+		<result property="archiveDate"        column="archive_date"        />
+		<result property="renewFlag"          column="renew_flag"          />
+		<result property="renewRemindDate"    column="renew_remind_date"   />
+		<result property="attachmentDesc"     column="attachment_desc"     />
+		<result property="remark"             column="remark"              />
+		<result property="createBy"           column="create_by"           />
+		<result property="createTime"         column="create_time"         />
+		<result property="updateBy"           column="update_by"           />
+		<result property="updateTime"         column="update_time"         />
+	</resultMap>
+
+	<sql id="selectTestContractVo">
+        select c.id, c.contract_no, c.contract_name, c.contract_type, c.contract_status,
+               c.sign_date, c.effective_date, c.expire_date,
+               c.sign_dept_id, d.dept_name as sign_dept_name,
+               c.signer_user_id, u1.nick_name as signer_name,
+               c.contact_phone, c.partner_name, c.partner_contact, c.partner_phone,
+               c.contract_source, c.amount, c.tax_rate, c.tax_amount,
+               c.payment_method, c.payment_cycle, c.first_payment_ratio, c.warranty_ratio,
+               c.invoice_type, c.perform_status,
+               c.perform_user_id, u2.nick_name as perform_user_name,
+               c.project_name, c.accept_method, c.risk_level,
+               c.archive_no, c.archive_date, c.renew_flag, c.renew_remind_date,
+               c.attachment_desc, c.remark,
+               c.create_by, c.create_time, c.update_by, c.update_time
+		from test_contract c
+		left join sys_dept d on d.dept_id = c.sign_dept_id
+		left join sys_user u1 on u1.user_id = c.signer_user_id
+		left join sys_user u2 on u2.user_id = c.perform_user_id
+    </sql>
+
+	<select id="selectTestContractList" parameterType="TestContract" resultMap="TestContractResult">
+	    <include refid="selectTestContractVo"/>
+		<where>
+			<if test="contractNo != null and contractNo != ''">
+				AND c.contract_no like concat('%', #{contractNo}, '%')
+			</if>
+			<if test="contractName != null and contractName != ''">
+				AND c.contract_name like concat('%', #{contractName}, '%')
+			</if>
+			<if test="contractType != null and contractType != ''">
+				AND c.contract_type = #{contractType}
+			</if>
+			<if test="contractStatus != null and contractStatus != ''">
+				AND c.contract_status = #{contractStatus}
+			</if>
+			<if test="partnerName != null and partnerName != ''">
+				AND c.partner_name like concat('%', #{partnerName}, '%')
+			</if>
+			<if test="signDeptId != null">
+				AND c.sign_dept_id = #{signDeptId}
+			</if>
+			<if test="performStatus != null and performStatus != ''">
+				AND c.perform_status = #{performStatus}
+			</if>
+			<if test="riskLevel != null and riskLevel != ''">
+				AND c.risk_level = #{riskLevel}
+			</if>
+			<if test="beginSignDate != null and beginSignDate != ''">
+				AND c.sign_date &gt;= #{beginSignDate}
+			</if>
+			<if test="endSignDate != null and endSignDate != ''">
+				AND c.sign_date &lt;= #{endSignDate}
+			</if>
+		</where>
+		order by c.id desc
+	</select>
+
+	<select id="selectTestContractById" parameterType="Long" resultMap="TestContractResult">
+		<include refid="selectTestContractVo"/>
+		where c.id = #{id}
+	</select>
+
+	<insert id="insertTestContract" parameterType="TestContract" useGeneratedKeys="true" keyProperty="id">
+ 		insert into test_contract (contract_no, contract_name, contract_type, contract_status,
+ 		                           sign_date, effective_date, expire_date, sign_dept_id, signer_user_id, contact_phone,
+ 		                           partner_name, partner_contact, partner_phone, contract_source,
+ 		                           amount, tax_rate, tax_amount, payment_method, payment_cycle,
+ 		                           first_payment_ratio, warranty_ratio, invoice_type,
+ 		                           perform_status, perform_user_id, project_name, accept_method, risk_level,
+ 		                           archive_no, archive_date, renew_flag, renew_remind_date, attachment_desc,
+ 		                           remark, create_by, create_time)
+ 		values (#{contractNo}, #{contractName}, #{contractType}, #{contractStatus},
+ 		        #{signDate}, #{effectiveDate}, #{expireDate}, #{signDeptId}, #{signerUserId}, #{contactPhone},
+ 		        #{partnerName}, #{partnerContact}, #{partnerPhone}, #{contractSource},
+ 		        #{amount}, #{taxRate}, #{taxAmount}, #{paymentMethod}, #{paymentCycle},
+ 		        #{firstPaymentRatio}, #{warrantyRatio}, #{invoiceType},
+ 		        #{performStatus}, #{performUserId}, #{projectName}, #{acceptMethod}, #{riskLevel},
+ 		        #{archiveNo}, #{archiveDate}, #{renewFlag}, #{renewRemindDate}, #{attachmentDesc},
+ 		        #{remark}, #{createBy}, sysdate())
+	</insert>
+
+	<update id="updateTestContract" parameterType="TestContract">
+ 		update test_contract
+ 		set contract_no = #{contractNo}, contract_name = #{contractName}, contract_type = #{contractType},
+ 		    contract_status = #{contractStatus}, sign_date = #{signDate}, effective_date = #{effectiveDate},
+ 		    expire_date = #{expireDate}, sign_dept_id = #{signDeptId}, signer_user_id = #{signerUserId},
+ 		    contact_phone = #{contactPhone}, partner_name = #{partnerName}, partner_contact = #{partnerContact},
+ 		    partner_phone = #{partnerPhone}, contract_source = #{contractSource},
+ 		    amount = #{amount}, tax_rate = #{taxRate}, tax_amount = #{taxAmount},
+ 		    payment_method = #{paymentMethod}, payment_cycle = #{paymentCycle},
+ 		    first_payment_ratio = #{firstPaymentRatio}, warranty_ratio = #{warrantyRatio},
+ 		    invoice_type = #{invoiceType}, perform_status = #{performStatus}, perform_user_id = #{performUserId},
+ 		    project_name = #{projectName}, accept_method = #{acceptMethod}, risk_level = #{riskLevel},
+ 		    archive_no = #{archiveNo}, archive_date = #{archiveDate}, renew_flag = #{renewFlag},
+ 		    renew_remind_date = #{renewRemindDate}, attachment_desc = #{attachmentDesc}, remark = #{remark},
+ 		    update_by = #{updateBy}, update_time = sysdate()
+ 		where id = #{id}
+	</update>
+
+	<delete id="deleteTestContractByIds" parameterType="Long">
+ 		delete from test_contract where id in
+ 		<foreach collection="array" item="id" open="(" separator="," close=")">
+ 			#{id}
+        </foreach>
+ 	</delete>
+
+</mapper>

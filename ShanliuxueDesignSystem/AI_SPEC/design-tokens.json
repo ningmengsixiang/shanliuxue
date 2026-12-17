@@ -1,0 +1,111 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "brand": "闪留学 (Shanliuxue)",
+    "version": "2.0.0",
+    "baselineCanvas": {
+      "designPixels": "750x1624px (@2x)",
+      "iosPoints": "375x812pt",
+      "androidDp": "375x812dp",
+      "harmonyVp": "375x812vp"
+    },
+    "platforms": {
+      "ios": "Sources/SLXTokens.swift",
+      "android": "Android/tokens/SLXTokens.kt",
+      "harmonyos": "HarmonyOS/tokens/SLXTokens.ets"
+    }
+  },
+  "color": {
+    "brand": {
+      "brandYellow": {
+        "$value": "#FFF202",
+        "$type": "color",
+        "$description": "主品牌电光黄：主CTA按钮、高亮标签、闪电图标、笔刷符号",
+        "tokens": { "ios": "SLXColor.brandYellow", "android": "SLXColor.BrandYellow", "harmonyos": "SLXColor.brandYellow" }
+      },
+      "brandYellowHover": {
+        "$value": "#FFE600",
+        "$type": "color",
+        "$description": "主按钮按下态",
+        "tokens": { "ios": "SLXColor.brandYellowHover", "android": "SLXColor.BrandYellowHover", "harmonyos": "SLXColor.brandYellowHover" }
+      },
+      "brandYellowSoft": {
+        "$value": "#FFFDD6",
+        "$type": "color",
+        "$description": "顶部渐变浅黄、猜你想问卡片底色、每日任务圆形图标底",
+        "tokens": { "ios": "SLXColor.brandYellowSoft", "android": "SLXColor.BrandYellowSoft", "harmonyos": "SLXColor.brandYellowSoft" }
+      },
+      "brandBlack": {
+        "$value": "#000000",
+        "$type": "color",
+        "$description": "2pt品牌强描边、AppIcon底色、世界排名标签、用户聊天气泡",
+        "tokens": { "ios": "SLXColor.brandBlack", "android": "SLXColor.BrandBlack", "harmonyos": "SLXColor.brandBlack" }
+      },
+      "surfaceDark": {
+        "$value": "#1A1A1A",
+        "$type": "color",
+        "$description": "深色功能卡片底色（学分转化、我的积分条、名师咨询按钮）",
+        "tokens": { "ios": "SLXColor.surfaceDark", "android": "SLXColor.SurfaceDark", "harmonyos": "SLXColor.surfaceDark" }
+      }
+    },
+    "neutral": {
+      "bgPrimary": { "$value": "#FFFFFF", "$type": "color", "$description": "卡片与内容区纯白背景", "tokens": { "ios": "SLXColor.bgPrimary", "android": "SLXColor.BgPrimary", "harmonyos": "SLXColor.bgPrimary" } },
+      "bgPage": { "$value": "#F7F7F7", "$type": "color", "$description": "页面基础灰底与胶囊搜索框底色", "tokens": { "ios": "SLXColor.bgPage", "android": "SLXColor.BgPage", "harmonyos": "SLXColor.bgPage" } },
+      "bgSubtle": { "$value": "#F5F5F5", "$type": "color", "$description": "弱化填充底色（补充院校、未完成任务按钮）", "tokens": { "ios": "SLXColor.bgSubtle", "android": "SLXColor.BgSubtle", "harmonyos": "SLXColor.bgSubtle" } },
+      "borderDefault": { "$value": "#E8E8E8", "$type": "color", "$description": "1px/0.5pt细分割线与弱边框", "tokens": { "ios": "SLXColor.borderDefault", "android": "SLXColor.BorderDefault", "harmonyos": "SLXColor.borderDefault" } },
+      "borderStrong": { "$value": "#000000", "$type": "color", "$description": "标志性2pt纯黑强描边", "tokens": { "ios": "SLXColor.borderStrong", "android": "SLXColor.BorderStrong", "harmonyos": "SLXColor.borderStrong" } },
+      "textPrimary": { "$value": "#1A1A1A", "$type": "color", "$description": "一级主文字", "tokens": { "ios": "SLXColor.textPrimary", "android": "SLXColor.TextPrimary", "harmonyos": "SLXColor.textPrimary" } },
+      "textSecondary": { "$value": "#666666", "$type": "color", "$description": "二级辅助文字", "tokens": { "ios": "SLXColor.textSecondary", "android": "SLXColor.TextSecondary", "harmonyos": "SLXColor.textSecondary" } },
+      "textTertiary": { "$value": "#999999", "$type": "color", "$description": "占位文字与时间戳", "tokens": { "ios": "SLXColor.textTertiary", "android": "SLXColor.TextTertiary", "harmonyos": "SLXColor.textTertiary" } },
+      "textOnDark": { "$value": "#FFFFFF", "$type": "color", "$description": "深色背景反白文字", "tokens": { "ios": "SLXColor.textOnDark", "android": "SLXColor.TextOnDark", "harmonyos": "SLXColor.textOnDark" } }
+    },
+    "semantic": {
+      "semanticOrange": { "$value": "#FF682C", "$type": "color", "$description": "冲刺院校、商城积分/价格、大神徽章、购物车按钮", "tokens": { "ios": "SLXColor.semanticOrange", "android": "SLXColor.SemanticOrange", "harmonyos": "SLXColor.semanticOrange" } },
+      "semanticBlue": { "$value": "#1677FF", "$type": "color", "$description": "协议超链接、认证蓝V、拍照翻译图标", "tokens": { "ios": "SLXColor.semanticBlue", "android": "SLXColor.SemanticBlue", "harmonyos": "SLXColor.semanticBlue" } },
+      "semanticTeal": { "$value": "#2EC2C8", "$type": "color", "$description": "图表申请数分布曲线", "tokens": { "ios": "SLXColor.semanticTeal", "android": "SLXColor.SemanticTeal", "harmonyos": "SLXColor.semanticTeal" } },
+      "semanticPurple": { "$value": "#8946EA", "$type": "color", "$description": "图表Offer分布曲线、专业库主题色", "tokens": { "ios": "SLXColor.semanticPurple", "android": "SLXColor.SemanticPurple", "harmonyos": "SLXColor.semanticPurple" } },
+      "semanticGreen": { "$value": "#1FC742", "$type": "color", "$description": "全球案例与成功状态", "tokens": { "ios": "SLXColor.semanticGreen", "android": "SLXColor.SemanticGreen", "harmonyos": "SLXColor.semanticGreen" } },
+      "semanticRed": { "$value": "#FF3B30", "$type": "color", "$description": "点赞红心、未读红点、表单必填星号", "tokens": { "ios": "SLXColor.semanticRed", "android": "SLXColor.SemanticRed", "harmonyos": "SLXColor.semanticRed" } },
+      "reportIndigoStart": { "$value": "#3F3492", "$type": "color", "$description": "录取率测试报告页渐变起点", "tokens": { "ios": "SLXColor.reportIndigoStart", "android": "SLXColor.ReportIndigoStart", "harmonyos": "SLXColor.reportIndigoStart" } },
+      "reportIndigoEnd": { "$value": "#362771", "$type": "color", "$description": "录取率测试报告页渐变终点", "tokens": { "ios": "SLXColor.reportIndigoEnd", "android": "SLXColor.ReportIndigoEnd", "harmonyos": "SLXColor.reportIndigoEnd" } }
+    }
+  },
+  "typography": {
+    "displayLarge": { "$value": { "size": 24, "lineHeight": 32, "weight": "Bold" }, "$type": "typography", "tokens": { "ios": "SLXFont.displayLarge", "android": "SLXTypography.DisplayLarge", "harmonyos": "SLXFont.displayLarge" } },
+    "navTitle": { "$value": { "size": 18, "lineHeight": 25, "weight": "Semibold" }, "$type": "typography", "tokens": { "ios": "SLXFont.navTitle", "android": "SLXTypography.NavTitle", "harmonyos": "SLXFont.navTitle" } },
+    "sectionTitle": { "$value": { "size": 18, "lineHeight": 25, "weight": "Bold" }, "$type": "typography", "tokens": { "ios": "SLXFont.sectionTitle", "android": "SLXTypography.SectionTitle", "harmonyos": "SLXFont.sectionTitle" } },
+    "cardTitle": { "$value": { "size": 16, "lineHeight": 22, "weight": "Semibold" }, "$type": "typography", "tokens": { "ios": "SLXFont.cardTitle", "android": "SLXTypography.CardTitle", "harmonyos": "SLXFont.cardTitle" } },
+    "body": { "$value": { "size": 14, "lineHeight": 21, "weight": "Regular" }, "$type": "typography", "tokens": { "ios": "SLXFont.body", "android": "SLXTypography.Body", "harmonyos": "SLXFont.body" } },
+    "bodyMedium": { "$value": { "size": 14, "lineHeight": 20, "weight": "Medium" }, "$type": "typography", "tokens": { "ios": "SLXFont.bodyMedium", "android": "SLXTypography.BodyMedium", "harmonyos": "SLXFont.bodyMedium" } },
+    "caption": { "$value": { "size": 12, "lineHeight": 17, "weight": "Regular" }, "$type": "typography", "tokens": { "ios": "SLXFont.caption", "android": "SLXTypography.Caption", "harmonyos": "SLXFont.caption" } },
+    "badge": { "$value": { "size": 11, "lineHeight": 14, "weight": "Medium" }, "$type": "typography", "tokens": { "ios": "SLXFont.badge", "android": "SLXTypography.Badge", "harmonyos": "SLXFont.badge" } },
+    "tabLabel": { "$value": { "size": 10, "lineHeight": 12, "weight": "Medium" }, "$type": "typography", "tokens": { "ios": "SLXFont.tabLabel", "android": "SLXTypography.TabLabel", "harmonyos": "SLXFont.tabLabel" } }
+  },
+  "spacing": {
+    "xxs": { "$value": 2, "$type": "dimension" },
+    "xs": { "$value": 4, "$type": "dimension" },
+    "sm": { "$value": 8, "$type": "dimension" },
+    "md": { "$value": 12, "$type": "dimension" },
+    "lg": { "$value": 16, "$type": "dimension" },
+    "xl": { "$value": 24, "$type": "dimension" },
+    "xxl": { "$value": 32, "$type": "dimension" },
+    "pageHorizontal": { "$value": 16, "$type": "dimension", "$description": "页面左右安全边距" },
+    "gridGutter": { "$value": 12, "$type": "dimension", "$description": "双列网格间距" }
+  },
+  "radius": {
+    "xs": { "$value": 4, "$type": "dimension" },
+    "sm": { "$value": 8, "$type": "dimension" },
+    "md": { "$value": 12, "$type": "dimension" },
+    "lg": { "$value": 16, "$type": "dimension" },
+    "xl": { "$value": 24, "$type": "dimension" },
+    "pill": { "$value": 999, "$type": "dimension" }
+  },
+  "border": {
+    "signatureWidth": { "$value": 2, "$type": "dimension", "$description": "闪留学标志性2pt纯黑描边" },
+    "hairlineWidth": { "$value": 0.5, "$type": "dimension", "$description": "标准细分割线" }
+  },
+  "shadow": {
+    "card": { "$value": { "color": "#000000", "opacity": 0.06, "offsetX": 0, "offsetY": 4, "radius": 12 }, "$type": "shadow" },
+    "elevated": { "$value": { "color": "#000000", "opacity": 0.10, "offsetX": 0, "offsetY": 8, "radius": 20 }, "$type": "shadow" }
+  }
+}

@@ -1,0 +1,546 @@
+openapi: 3.0.3
+info:
+  title: 闪留学运营管理端 API
+  version: 1.0.0
+  description: >-
+    运营管理端 API 契约种子文件，与《闪留学运营管理端 技术方案与开发规格（TDD）V1.0》第五章接口清单配套。
+    完整接口以 TDD 第五章为准，本文件先覆盖 P0 关键链路，后续按模块补充。
+servers:
+  - url: https://{host}/admin-api/v1
+    variables:
+      host:
+        default: api.example.com
+security:
+  - bearerAuth: []
+tags:
+  - name: auth
+  - name: dashboard
+  - name: users
+  - name: cert
+  - name: content
+  - name: ugc
+  - name: finance
+  - name: config
+  - name: trade
+  - name: growth
+  - name: system
+
+paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      security: []
+      summary: 账号密码登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string, format: password }
+                otpCode: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshToken
+      security: []
+      summary: 刷新令牌
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: getMe
+      summary: 当前账号与权限
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /auth/otp/send:
+    post:
+      tags: [auth]
+      operationId: sendOtp
+      summary: 发送敏感操作验证码
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scene, bizId]
+              properties:
+                scene: { type: string, example: cert_teacher_view }
+                bizId: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /auth/otp/verify:
+    post:
+      tags: [auth]
+      operationId: verifyOtp
+      summary: 校验验证码并返回敏感令牌
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scene, bizId, code]
+              properties:
+                scene: { type: string }
+                bizId: { type: string }
+                code: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /dashboard/todos:
+    get:
+      tags: [dashboard]
+      operationId: getDashboardTodos
+      summary: 角色化待办汇总
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /users:
+    get:
+      tags: [users]
+      operationId: listUsers
+      summary: 用户列表（手机号默认脱敏）
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: identity
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: keyword
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /users/{id}:
+    get:
+      tags: [users]
+      operationId: getUser
+      summary: 用户详情 360
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /certifications/teachers:
+    get:
+      tags: [cert]
+      operationId: listTeacherCertifications
+      summary: 教师入驻审核列表
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, approved, rejected] }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /certifications/teachers/{id}:
+    get:
+      tags: [cert]
+      operationId: getTeacherCertification
+      summary: 教师入驻审核详情（敏感影像需二次验证）
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /certifications/teachers/{id}/review:
+    post:
+      tags: [cert]
+      operationId: reviewTeacherCertification
+      summary: 教师入驻审核通过或驳回
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/SensitiveToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [APPROVE, REJECT] }
+                rejectCode: { type: string }
+                remark: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /content-sources:
+    get:
+      tags: [content]
+      operationId: listContentSources
+      summary: 数据源登记与授权列表
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+    post:
+      tags: [content]
+      operationId: createContentSource
+      summary: 新建数据源登记（授权确认后方可被批量导入引用）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, scope, authStatus]
+              properties:
+                name: { type: string }
+                scope: { type: string, enum: [university, ranking, major, salary] }
+                authStatus: { type: string, enum: [pending, confirmed, rejected] }
+                authProofFileId: { type: integer, format: int64 }
+                updateFrequency: { type: string }
+                ownerName: { type: string }
+                enabled: { type: boolean }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /ai/usage/daily:
+    get:
+      tags: [dashboard]
+      operationId: getAiUsageDaily
+      summary: AI 日成本统计与告警状态
+      parameters:
+        - name: date
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /remittance-accounts/app-config:
+    get:
+      tags: [finance]
+      operationId: getRemittanceAppConfig
+      summary: App 汇款入口配置（仅返回启用中的默认收款账户；无则 40401）
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /universities/{id}/publish:
+    post:
+      tags: [content]
+      operationId: publishUniversity
+      summary: 发布院校
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /universities/{id}/offline:
+    post:
+      tags: [content]
+      operationId: offlineUniversity
+      summary: 下线院校
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /posts/{id}/moderate:
+    post:
+      tags: [ugc]
+      operationId: moderatePost
+      summary: 帖子通过、下架或恢复
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [PASS, TAKE_DOWN, RESTORE] }
+                reasonCode: { type: string }
+                remark: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /remittances/{id}/review:
+    post:
+      tags: [finance]
+      operationId: reviewRemittance
+      summary: 汇款初审（通过或驳回）
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/SensitiveToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [APPROVE, REJECT] }
+                remark: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /remittances/{id}/recheck:
+    post:
+      tags: [finance]
+      operationId: recheckRemittance
+      summary: 汇款复核（金额达到阈值时）
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+        - $ref: '#/components/parameters/SensitiveToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [APPROVE, REJECT] }
+                remark: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /app-config/home/{identity}/publish:
+    post:
+      tags: [config]
+      operationId: publishHomeConfig
+      summary: 发布首页配置（立即或定时）
+      parameters:
+        - name: identity
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [versionId, publishMode]
+              properties:
+                versionId: { type: integer, format: int64 }
+                publishMode: { type: string, enum: [IMMEDIATE, SCHEDULED] }
+                effectiveAt: { type: string, format: date-time }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /app-config/home/{identity}/rollback:
+    post:
+      tags: [config]
+      operationId: rollbackHomeConfig
+      summary: 回滚首页配置到指定历史版本
+      parameters:
+        - name: identity
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetVersionNo]
+              properties:
+                targetVersionNo: { type: integer }
+                remark: { type: string }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /orders/{id}/ship:
+    post:
+      tags: [trade]
+      operationId: shipOrder
+      summary: 虚拟发货或补发
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /points/adjustments/{id}/decision:
+    post:
+      tags: [growth]
+      operationId: decidePointsAdjustment
+      summary: 积分调整审批（通过或驳回）
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [APPROVE, REJECT] }
+                remark: { type: string, maxLength: 255 }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /sys/export-tasks/{id}/approve:
+    post:
+      tags: [system]
+      operationId: approveExportTask
+      summary: 导出任务审批
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+  /sys/audit-logs:
+    get:
+      tags: [system]
+      operationId: listAuditLogs
+      summary: 操作日志查询
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+        - name: bizType
+          in: query
+          schema: { type: string }
+        - name: operatorId
+          in: query
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          $ref: '#/components/responses/EnvelopeResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    IdempotencyKey:
+      name: X-Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string }
+    SensitiveToken:
+      name: X-Sensitive-Token
+      in: header
+      required: false
+      description: 查看或操作敏感数据时必填，由 /auth/otp/verify 获取
+      schema: { type: string }
+  responses:
+    EnvelopeResponse:
+      description: 统一响应结构
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Envelope'
+  schemas:
+    Envelope:
+      type: object
+      required: [code, message, request_id]
+      properties:
+        code:
+          type: integer
+          description: 0 表示成功，其余见 TDD 5.4 错误码
+        message:
+          type: string
+        request_id:
+          type: string
+        data:
+          type: object
+    PageResult:
+      type: object
+      properties:
+        list:
+          type: array
+          items: { type: object }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }

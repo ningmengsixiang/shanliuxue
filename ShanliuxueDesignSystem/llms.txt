@@ -1,0 +1,18 @@
+# 闪留学 (Shanliuxue) Design System — AI Index (llms.txt)
+
+> 闪留学三端原生（iOS Swift UIKit / Android Kotlin Compose / HarmonyOS ArkTS ArkUI）品牌设计系统结构化索引。
+
+## 1. AI 结构化真值文档 (Machine-Readable Specs)
+- [AI_SPEC/design-tokens.json](AI_SPEC/design-tokens.json): W3C 标准设计 Token JSON（色彩、渐变、字体、间距、圆角、描边、阴影及三端映射名称）
+- [AI_SPEC/components-registry.json](AI_SPEC/components-registry.json): 17 个通用与专属组件的结构化 Schema、变体、尺寸及三端文件路径
+- [AI_SPEC/AI_CODING_RULES.md](AI_SPEC/AI_CODING_RULES.md): AI 编程助手强约束规则、各端导入模板与页面组装配方
+
+## 2. 人类与跨端对照文档
+- [README.md](README.md): 完整品牌视觉基因、Token 说明与组件交互状态规范
+- [CROSS_PLATFORM_SPEC.md](CROSS_PLATFORM_SPEC.md): iOS (`pt`) / Android (`dp`/`sp`) / HarmonyOS (`vp`/`fp`) 一对一对照表
+- [DesignSystemShowcase.html](DesignSystemShowcase.html): 浏览器可视化预览页
+
+## 3. 原生代码实现目录
+- **iOS (Swift UIKit)**: `Sources/SLXTokens.swift`, `Sources/SLXComponents.swift`, `Sources/SLXBusinessComponents.swift`, `Sources/SLXFormAndNavComponents.swift`, `Assets.xcassets/`
+- **Android (Kotlin Compose + XML)**: `Android/tokens/SLXTokens.kt`, `Android/tokens/colors.xml`, `Android/components/SLXComponents.kt`, `Android/components/SLXBusinessComponents.kt`, `Android/components/SLXExtendedComponents.kt`
+- **HarmonyOS (ArkTS ArkUI)**: `HarmonyOS/tokens/SLXTokens.ets`, `HarmonyOS/components/SLXComponents.ets`, `HarmonyOS/components/SLXBusinessComponents.ets`, `HarmonyOS/components/SLXExtendedComponents.ets`

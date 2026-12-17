@@ -1,0 +1,19 @@
+{
+  "auth": {
+    "login": "登录",
+    "register": "注册",
+    "codeLogin": "验证码登录",
+    "qrcodeLogin": "二维码登录",
+    "forgetPassword": "忘记密码",
+    "profile": "个人中心",
+    "brandName": "闪留学运营管理端",
+    "brandSlogan": "高能明快 · 轻新波普 · 让留学选择更简单",
+    "brandDesc": "闪留学运营管理端，面向运营、审核、财务与内容团队的一站式后台。",
+    "loginTitle": "欢迎登录",
+    "loginSubTitle": "闪留学运营管理端 · 工作台"
+  },
+  "dashboard": {
+    "title": "概览",
+    "workspace": "工作台"
+  }
+}

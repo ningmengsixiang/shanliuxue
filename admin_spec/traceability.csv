@@ -1,0 +1,52 @@
+﻿bdd_id,req_id,module,priority,api_hint,table_hint
+BDD-ADM-001,ADM-M15-02,系统,P0,PUT /sys/roles/{id}/permissions,sys_role_permission
+BDD-ADM-002,ADM-M02-01,用户,P0,GET /users,app_user
+BDD-ADM-003,ADM-M03-02,认证,P0,POST /certifications/teachers/{id}/review,"teacher_certification, teacher_profile"
+BDD-ADM-004,ADM-M03-02,认证,P0,POST /certifications/teachers/{id}/review,teacher_certification
+BDD-ADM-005,ADM-M03-01,认证,P0,POST /certifications/students/{id}/review,student_certification
+BDD-ADM-006,ADM-M03-03,认证,P1,POST /certifications/teacher-changes/{id}/review,teacher_profile_change
+BDD-ADM-007,ADM-M03-04,认证,P0,POST /offers/{id}/review,offer_wall_item
+BDD-ADM-008,ADM-M04-13,内容,P0,POST /universities/{id}/publish,"university, content_version"
+BDD-ADM-009,ADM-M04-02,内容,P0,PUT /universities/{id}/rankings,university_ranking
+BDD-ADM-010,ADM-M04-13,内容,P0,POST /universities/{id}/offline,"university, content_version"
+BDD-ADM-011,ADM-M04-06,内容,P1,PUT /majors/{id}/careers,major_career
+BDD-ADM-012,ADM-M04-07,内容,P1,POST /ranking-boards/{id}/items/import,ranking_board_item
+BDD-ADM-013,ADM-M04-08,内容,P0,POST /cases/{id}/review,global_case
+BDD-ADM-014,ADM-M04-09,内容,P1,GET /enrollment-projects/{id},"enrollment_project, institution"
+BDD-ADM-015,ADM-M05-01,社区,P0,POST /posts/{id}/moderate,"post, sensitive_word"
+BDD-ADM-016,ADM-M05-01,社区,P0,POST /posts/{id}/moderate,"post, post_review_log"
+BDD-ADM-017,ADM-M05-04,社区,P0,POST /reports/{id}/handle,"report, post"
+BDD-ADM-018,ADM-M05-05,社区,P0,POST /appeals/{id}/review,"appeal, post"
+BDD-ADM-019,ADM-M05-03,社区,P1,POST /sensitive-words,sensitive_word
+BDD-ADM-020,ADM-M06-03,测试,P0,POST /rate-rules/versions/{id}/publish,rate_rule_version
+BDD-ADM-021,ADM-M06-02,测试,P0,POST /rate-rules/versions/{id}/publish,rate_test_record
+BDD-ADM-022,ADM-M06-03,测试,P1,POST /rate-rules/versions/{id}/simulate,rate_rule_version
+BDD-ADM-023,ADM-M06-05,测试,P1,POST /other-tests/{id}/publish,other_test_result_band
+BDD-ADM-024,ADM-M06-07,测试,P1,GET /ai/sessions/{id},ai_message
+BDD-ADM-025,ADM-M07-03,预约,P0,GET /appointments,appointment
+BDD-ADM-026,ADM-M07-02,预约,P0,POST /appointments/{id}/reassign,"appointment, appointment_log"
+BDD-ADM-027,ADM-M07-04,预约,P1,POST /leads/{id}/status,"lead, lead_follow"
+BDD-ADM-028,ADM-M08-02,交易,P0,POST /goods/{id}/publish,goods
+BDD-ADM-029,ADM-M09-01,交易,P0,GET /orders/{id},"order, order_item"
+BDD-ADM-030,ADM-M09-02,交易,P0,POST /orders/{id}/ship,"order_delivery, order"
+BDD-ADM-031,ADM-M09-03,交易,P0,XXL-Job orderTimeoutCancel,order
+BDD-ADM-032,ADM-M10-01,增长,P1,POST /coupons/grant,"coupon_template, coupon_instance"
+BDD-ADM-033,ADM-M10-04,增长,P0,POST /points/adjustments/{id}/decision,"points_adjustment, points_ledger"
+BDD-ADM-034,ADM-M10-05,增长,P1,GET /points/ledger,"points_ledger, app_user"
+BDD-ADM-035,ADM-M11-02,财务,P0,POST /remittances/{id}/review,remittance_record
+BDD-ADM-036,ADM-M11-02,财务,P0,POST /remittances/{id}/recheck,"remittance_record, remittance_review_log"
+BDD-ADM-037,ADM-M11-02,财务,P0,POST /remittances/{id}/review,remittance_record
+BDD-ADM-038,ADM-M12-01,消息,P1,POST /message-templates/{id}/publish,"message_template, message_record"
+BDD-ADM-039,ADM-M12-02,消息,P1,POST /push-tasks,"push_task, push_send_log"
+BDD-ADM-040,ADM-M13-01,配置,P0,PUT /app-config/home/{identity},app_config_version
+BDD-ADM-041,ADM-M13-06,配置,P0,POST /app-config/home/{identity}/rollback,app_config_version
+BDD-ADM-042,ADM-M13-03,配置,P0,PUT /app-config/switches,feature_switch
+BDD-ADM-043,ADM-M15-05,系统,P0,POST /sys/export-tasks/{id}/approve,sys_export_task
+BDD-ADM-044,ADM-M15-04,系统,P0,GET /sys/audit-logs,sys_operation_log
+BDD-ADM-045,ADM-M15-02,系统,P1,PUT /sys/roles/{id}/permissions,sys_role_permission
+BDD-ADM-046,ADM-M15-01,系统,P0,POST /sys/users/{id}/disable,sys_admin_user
+BDD-ADM-047,ADM-M11-01,财务,P0,GET /remittance-accounts/app-config,remittance_account
+BDD-ADM-048,ADM-M04-01,内容,P0,POST /ranking-boards/{id}/items/import,"content_source, ranking_board_item"
+BDD-ADM-049,ADM-M15-05,系统,P1,POST /sys/export-tasks/{id}/approve,sys_export_task
+BDD-ADM-050,ADM-M06-06,测试,P1,GET /ai/usage/daily,ai_usage_daily
+BDD-ADM-051,ADM-M11-02,财务,P1,GET /remittances,remittance_record

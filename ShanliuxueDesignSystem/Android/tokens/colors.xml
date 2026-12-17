@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 品牌主色 (Brand Primary) -->
+    <color name="slx_brand_yellow">#FFF202</color>
+    <color name="slx_brand_yellow_hover">#FFE600</color>
+    <color name="slx_brand_yellow_soft">#FFFDD6</color>
+    <color name="slx_brand_black">#000000</color>
+    <color name="slx_surface_dark">#1A1A1A</color>
+
+    <!-- 中性色与层级 (Neutrals & Surfaces) -->
+    <color name="slx_bg_primary">#FFFFFF</color>
+    <color name="slx_bg_page">#F7F7F7</color>
+    <color name="slx_bg_subtle">#F5F5F5</color>
+    <color name="slx_border_default">#E8E8E8</color>
+    <color name="slx_border_strong">#000000</color>
+
+    <!-- 文字层级 (Text Hierarchy) -->
+    <color name="slx_text_primary">#1A1A1A</color>
+    <color name="slx_text_secondary">#666666</color>
+    <color name="slx_text_tertiary">#999999</color>
+    <color name="slx_text_on_dark">#FFFFFF</color>
+
+    <!-- 语义与模块辅助色 (Semantic & Module Accents) -->
+    <color name="slx_semantic_orange">#FF682C</color>
+    <color name="slx_semantic_blue">#1677FF</color>
+    <color name="slx_semantic_teal">#2EC2C8</color>
+    <color name="slx_semantic_purple">#8946EA</color>
+    <color name="slx_semantic_green">#1FC742</color>
+    <color name="slx_semantic_red">#FF3B30</color>
+    <color name="slx_report_indigo_start">#3F3492</color>
+    <color name="slx_report_indigo_end">#362771</color>
+</resources>

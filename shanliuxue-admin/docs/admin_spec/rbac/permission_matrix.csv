@@ -1,0 +1,36 @@
+﻿功能,权限码,超级管理员,运营负责人,内容运营,内容审核员,认证审核员,财务,客服,数据分析,系统管理员
+工作台,dashboard:view,全权,全权,全权,全权,全权,全权,全权,全权,只读
+用户查看,user:view,全权,全权,只读,只读,只读,只读,只读,只读,—
+禁言与临时封禁,user:status,全权,全权,—,全权,—,—,—,—,—
+永久封禁复核,user:status:review,全权,审核,—,—,—,—,—,—,—
+学生实名审核,cert:student:review,全权,审核,—,—,全权,—,—,—,—
+教师入驻审核,cert:teacher:review,全权,审核,—,—,全权,—,—,—,—
+教师资料变更审核,cert:change:review,全权,审核,—,—,全权,—,—,—,—
+offer 墙审核,cert:offer:review,全权,审核,—,—,全权,—,—,—,—
+内容编辑,content:*:edit,全权,全权,编辑,—,—,—,—,只读,—
+内容发布终审,content:*:publish,全权,全权,—,—,—,—,—,—,—
+社区内容审核,ugc:post:moderate,全权,审核,—,全权,—,—,—,只读,—
+举报处理,ugc:report:handle,全权,审核,—,全权,—,—,—,只读,—
+申诉复核,ugc:appeal:review,全权,审核,—,全权,—,—,—,只读,—
+敏感词库,ugc:sensitive:edit,全权,全权,—,全权,—,—,—,—,—
+规则配置与发布,exam:rule:publish,全权,审核,—,—,—,—,—,只读,—
+其他测试题库,exam:other:edit,全权,审核,编辑,—,—,—,—,只读,—
+AI 与翻译配置,exam:ai:edit,全权,全权,—,—,—,—,—,只读,—
+预约查看与改派,crm:appointment:update,全权,全权,—,—,—,—,全权,只读,—
+留资线索,crm:lead:update,全权,全权,—,—,—,—,全权,只读,—
+商品管理,trade:goods:edit,全权,全权,—,—,—,—,—,只读,—
+订单查看与补发,trade:order:ship,全权,全权,—,—,—,只读,全权,只读,—
+售后工单,trade:aftersale:edit,全权,全权,—,—,—,只读,全权,只读,—
+优惠券,growth:coupon:edit,全权,全权,—,—,—,—,—,只读,—
+积分调整发起,growth:points:adjust,全权,全权,—,—,—,—,全权,—,—
+积分调整审批,growth:points:approve,全权,审核,—,—,—,—,—,—,—
+汇款审核,finance:remittance:review,全权,—,—,—,—,全权,—,只读,—
+汇款复核,finance:remittance:recheck,全权,—,—,—,—,全权,—,只读,—
+消息模板与推送,message:push:edit,全权,全权,—,—,—,—,—,—,—
+App 配置编辑与发布,config:home:publish,全权,全权,—,—,—,—,—,—,—
+数据看板,analytics:view,全权,全权,只读,只读,只读,只读,只读,全权,—
+导出含敏感字段数据,sys:export:approve,全权,审核,—,—,—,编辑,—,编辑,—
+后台账号管理,sys:user:edit,全权,—,—,—,—,—,—,—,全权
+角色与权限,sys:role:edit,全权,—,—,—,—,—,—,—,编辑
+操作日志,sys:audit:view,全权,只读,—,—,—,—,—,只读,全权
+系统参数,sys:param:edit,全权,只读,—,—,—,—,—,—,全权
