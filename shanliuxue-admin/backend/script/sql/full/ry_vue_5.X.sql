@@ -3925,3 +3925,41 @@ UNLOCK TABLES;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+
+-- I1-01 预约提交 + 响应 SLA 快照（REQ-ADM-080 / SC-089；映射自 DATA-001-mapping slx_appointment）
+create table if not exists slx_appointment (
+  id bigint not null comment '主键',
+  tenant_id varchar(20) not null default '000000' comment '租户编号',
+  student_id bigint not null comment '学生用户ID',
+  teacher_id bigint not null comment '老师用户ID',
+  identity_type varchar(16) default null comment '学生/家长',
+  school_name varchar(100) default null,
+  grade varchar(50) default null,
+  language_score_text varchar(50) default null,
+  academic_score_text varchar(50) default null,
+  school_score decimal(6,2) default null,
+  target_countries json default null,
+  degree varchar(50) default null,
+  target_universities json default null,
+  major varchar(100) default null,
+  budget varchar(50) default null,
+  expected_time datetime default null,
+  expected_slot varchar(20) default null,
+  status varchar(16) not null default 'pending' comment 'pending/accepted/completed/rejected/cancelled/closed',
+  source varchar(20) default null,
+  submitted_at datetime not null comment '提交时间',
+  first_response_at datetime default null,
+  accepted_at datetime default null,
+  completed_at datetime default null,
+  reason varchar(255) default null,
+  reassign_count int not null default 0,
+  response_sla_hours int default null comment '提交时快照的响应 SLA 小时（不回溯）',
+  response_due_at datetime default null comment '提交时计算的应响应时间（不回溯）',
+  create_dept bigint default null, create_by bigint default null, create_time datetime default null,
+  update_by bigint default null, update_time datetime default null,
+  primary key (id),
+  key idx_slx_appt_teacher_status (teacher_id, status),
+  key idx_slx_appt_student_created (student_id, create_time),
+  key idx_slx_appt_status_submitted (status, submitted_at)
+) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_general_ci comment='闪留学-名师预约';
