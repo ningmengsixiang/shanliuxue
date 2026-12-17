@@ -713,6 +713,18 @@ insert into sys_config values(2, '000000', '用户管理-账号初始密码',   
 insert into sys_config values(3, '000000', '主框架页-侧边栏主题',          'sys.index.sideTheme',           'theme-dark',    'Y', 103, 1, sysdate(), null, null, '深色主题theme-dark，浅色主题theme-light' );
 insert into sys_config values(5, '000000', '账号自助-是否开启用户注册功能',  'sys.account.registerUser',      'false',         'Y', 103, 1, sysdate(), null, null, '是否开启注册用户功能（true开启，false关闭）');
 insert into sys_config values(11, '000000', 'OSS预览列表资源开关',         'sys.oss.previewListResource',   'true',          'Y', 103, 1, sysdate(), null, null, 'true:开启, false:关闭');
+insert into sys_config values(101, '000000', '预约响应时限（小时）', 'appointment_response_hours', '24', 'Y', 103, 1, sysdate(), null, null, '预约待处理需在 24 小时内响应（ADM-M15-07）');
+insert into sys_config values(102, '000000', '预约超时升级（小时）', 'appointment_escalate_hours', '48', 'Y', 103, 1, sysdate(), null, null, '超过 48 小时进入运营待办（ADM-M15-07）');
+insert into sys_config values(103, '000000', '订单支付超时（分钟）', 'order_pay_timeout_minutes', '15', 'Y', 103, 1, sysdate(), null, null, '待付款 15 分钟自动取消（ADM-M15-07）');
+insert into sys_config values(104, '000000', '订单自动确认收货（天）', 'order_auto_confirm_days', '7', 'Y', 103, 1, sysdate(), null, null, '自动确认收货期限（ADM-M15-07）');
+insert into sys_config values(105, '000000', '订单评价超时（天）', 'order_auto_review_days', '15', 'Y', 103, 1, sysdate(), null, null, '评价超时后订单完成（TDD 8.1）');
+insert into sys_config values(106, '000000', '每日推送上限（条）', 'push_daily_limit', '3', 'Y', 103, 1, sysdate(), null, null, '每用户每日营销推送上限（ADM-M15-07）');
+insert into sys_config values(107, '000000', '登录失败锁定次数', 'login_fail_lock_count', '5', 'Y', 103, 1, sysdate(), null, null, '连续失败 5 次锁定（ADM-M15-07）');
+insert into sys_config values(108, '000000', '登录失败锁定分钟', 'login_fail_lock_minutes', '15', 'Y', 103, 1, sysdate(), null, null, '锁定 15 分钟（ADM-M15-07）');
+insert into sys_config values(109, '000000', '导出单次上限（行）', 'export_max_rows', '50000', 'Y', 103, 1, sysdate(), null, null, '单次导出行数上限（ADM-M15-07）');
+insert into sys_config values(110, '000000', '汇款复核阈值（元）', 'remittance_recheck_threshold', '50000', 'Y', 103, 1, sysdate(), null, null, '≥50000 元须第二人复核（ADM-Q01）');
+insert into sys_config values(111, '000000', '汇款审核时限（工作日）', 'remittance_review_sla_workdays', '1', 'Y', 103, 1, sysdate(), null, null, '1 个工作日内完成审核（ADM-Q01）');
+insert into sys_config values(112, '000000', 'AI 日成本告警阈值', 'ai_daily_cost_alert', NULL, 'Y', 103, 1, sysdate(), null, null, '未给出默认金额；运营配置后生效，空=未配置不告警（ADM-M15-07/Q13）');
 
 
 -- ----------------------------

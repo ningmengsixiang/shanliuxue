@@ -7,6 +7,8 @@ echo '== coverage docs =='
 python3 docs/03-quality/check_coverage.py --stage docs
 echo '== docs structure =='
 python3 scripts/ai-gates/check_docs_structure.py
+echo '== I1-01 system config seeds =='
+python3 scripts/ai-gates/check_slx_config.py
 echo '== openapi =='
 python3 scripts/ai-gates/check_openapi.py
 echo 'ALL DOC GATES PASS'
