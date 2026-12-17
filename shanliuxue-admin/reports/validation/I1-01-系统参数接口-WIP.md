@@ -16,13 +16,16 @@
 ## 验证（本地本轮）
 
 - `mvn -q -DskipTests compile`（需 `-Duser.home=<workspace>/.build-home` 规避 AutoMapperProcessor 写 `~/.msp` 的沙箱限制）→ BUILD SUCCESS。
+- 本机 HTTP 冒烟（`java -jar ruoyi-admin.jar --server.port=8085`）：`GET /shlx/sys/params` 带 admin token 返回 200、12 项；`PUT {"appointment_response_hours":"12"}` → 200，GET 读回 12，再恢复 24；`PUT -1` → `{"code":500,"msg":"系统参数必须为非负整数..."}`；非超管账号 cook 的 GET/PUT → 403。
 - `mvn ... -DskipTests=false -Dtest=ShlxSystemParamServiceTest -Dsurefire.failIfNoSpecifiedTests=false test` → `Tests run: 5, Failures: 0, Errors: 0, Skipped: 0`，BUILD SUCCESS（surefire 报告 `ruoyi-admin/target/surefire-reports/org.dromara.test.ShlxSystemParamServiceTest.txt`）。
 - MySQL：`select config_key,config_value from sys_config where config_id between 101 and 112 order by config_id` → 12 行。
 - `python3 scripts/ai-gates/check_slx_config.py` → PASS。
 
 ## 未做（不能算验收通过）
 
-- 未验证 `GET/PUT /shlx/sys/params` 的 HTTP 端到端（需启动后端 + 登录/权限/验证码环境）；未验证权限负向（非有权限账号不能改）与完整审计。
+- 已验证 GET/PUT 的 admin HTTP 往返与 cook 的 403；但非超管权限负向只验证了 403，未覆盖“拥有 view 无 edit”的精确角色场景。
+- `@Log` 审计落库是否成功未查；无 EVD。
+- 未验证 `PUT` 请求后相关业务缓存/读取方同步（当前 get 每次 selectConfigByKey 直接读库）。
 - 未实现预约/订单/汇款等服务按新阈值读取参数；`SC-089` 要求的“新预约 SLA 按 12 小时、不回溯旧预约”未实现/未验证。
 - 没有写任何 `EVD`；MATRIX-089 仍 `未执行`。未完成角色权限、审计、导出审批等 I1 其它部分。
 
