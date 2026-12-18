@@ -5,9 +5,10 @@ doc_type: CR
 spec_version: 0.1.0
 status: 草稿
 owner: 文档治理
-updated_at: 2026-12-17
+updated_at: 2026-12-18
 changelog:
   - 0.1.0 | 2026-12-17 | 建立变更请求登记册模板；当前无 CR（未冻结，无变更）
+  - 0.1.1 | 2026-12-18 | 补登 CR-001、CR-002 待批（此前 CR-001 仅写入说明未入表）
 ---
 
 # 变更请求登记册 CR-REG-001
