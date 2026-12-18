@@ -38,4 +38,5 @@ changelog:
 
 - 2026-12-18：立本台账；完成 Auth+Dashboard 9 op 的字段级契约增补 001；`check_api_field_supplements.py` 报告 9/282；CR-002 待批。
 - 2026-12-18：登记 [DATA-001-DDL-001](../02-design/DATA-001-DDL-001.md)，记录已应用 slx_appointment 建表 + sys_role 扩列（仍待 CR-001 回写 DATA-001）；其余 84 张 NEW_SLX 待补。
+- 2026-12-18：汇总 [API-FIELDS-REVIEW-001](API-FIELDS-REVIEW-001.md)（RF-01..19）记录增补中的设计建议与 PRD↔TDD 缺口，未当冻结规则。
 - 2026-12-18：7 个批次完成字段级增补 002–008（用户/系统/认证、内容×2、考试/UGC、交易/增长/财务、消息/配置、CRM/分析），累计 **282/282**；`check_api_field_supplements.py` 改为强制全覆盖并逐一核对 API-001 的 method/path。
