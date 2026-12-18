@@ -36,6 +36,6 @@ artifacts:
 - 验收场景：SC-089（BDD-ADM-089）
 - 执行记录：见 [EVD-001-TC-089-verification.log](./EVD-001-TC-089-verification.log)
 - 被测提交：`4f08d645de1dd837a3ae2f83268d2cd9359cb43e`
-- 测试代码：[ShlxAppointmentIntegrationTest.java](/Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-admin/backend/ruoyi-admin/src/test/java/org/dromara/test/ShlxAppointmentIntegrationTest.java)
+- 测试代码：[ShlxAppointmentIntegrationTest.java](../../../shanliuxue-admin/backend/ruoyi-admin/src/test/java/org/dromara/test/ShlxAppointmentIntegrationTest.java)
 
 说明：本证据覆盖 TC-089 的三条然后（新预约 SLA 按 12、旧预约不回溯、非有权限账号不能修改）；不改变其它未执行 TC 的状态。
