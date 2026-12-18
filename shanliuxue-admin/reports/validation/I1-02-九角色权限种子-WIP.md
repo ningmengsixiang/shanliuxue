@@ -11,7 +11,8 @@
 3. 新增隐藏分组 menu_id=3000 和 35 个 F 型权限点 menu_id=3001–3035，permission code 严格来自 `permission_matrix.csv`（含通配符文案原样）。
 4. 新增 127 条 `sys_role_menu` 授权：按矩阵所有非「—」单元授予。各角色数：超级管理员35、运营负责人31、内容运营5、内容审核员8、认证审核员7、财务8、客服8、数据分析20、系统管理员5。
 5. `base` 与 `full` 追加相同 I1-02 块；空库导入 base 成功（9 builtin、36 menu 行含分组、127 grants、slx_appointment 0 行）。
-6. 新门禁 `scripts/ai-gates/check_slx_rbac.py`：校验 role/permission 与矩阵及 127 授权集合一致、base/full 同块；已接 run_all。
+6. 新门禁 `scripts/ai-gates/check_slx_rbac.py`：校验 role/permission 与矩阵及 127 授权集合一致、base/full 同块、tenant package 已带 3000–3035；已接 run_all。
+7. 补租户套餐同步：I1-02 SQL 块追加 `update sys_tenant_package set menu_ids = concat(menu_ids, ',3000…3035') ...`；本地库 `find_in_set=62/97`（含首尾），空库 full 导入验证通过。
 
 ## 未做 / 边界
 
@@ -25,5 +26,6 @@
 
 - `python3 scripts/ai-gates/check_slx_rbac.py` → PASS：9 roles / 35 permission points / 127 grants，base/full identical。
 - `PYTHONPATH=/tmp/slx-api-validation bash scripts/ai-gates/run_all.sh` → ALL DOC GATES PASS。
-- 空库导入 base SQL：exit 0；查询 9/36/127。
+- 空库导入 base SQL：exit 0；查询 9/36/127（套餐在 full 才有）。
+- 空库导入 full SQL：exit 0；套餐行已含 3000/3035；is_builtin=9。
 - MySQL 本地 `shanliuxue_admin`：is_builtin=1 有 9 行；3000–3035 有 36 行；3000–3035 关联 sys_role_menu 127 行。

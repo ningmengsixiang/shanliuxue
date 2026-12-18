@@ -4015,6 +4015,10 @@ insert into sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query
 (3033, '角色与权限', 3000, 33, '#', null, '', 1, 0, 'F', '0', '0', 'sys:role:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
 (3034, '操作日志', 3000, 34, '#', null, '', 1, 0, 'F', '0', '0', 'sys:audit:view', '#', 103, 1, sysdate(), 'I1-02 权限点'),
 (3035, '系统参数', 3000, 35, '#', null, '', 1, 0, 'F', '0', '0', 'sys:param:edit', '#', 103, 1, sysdate(), 'I1-02 权限点');
+update sys_tenant_package
+set menu_ids = concat(menu_ids, ',3000,3001,3002,3003,3004,3005,3006,3007,3008,3009,3010,3011,3012,3013,3014,3015,3016,3017,3018,3019,3020,3021,3022,3023,3024,3025,3026,3027,3028,3029,3030,3031,3032,3033,3034,3035')
+where find_in_set('3000', menu_ids) = 0;
+
 insert into sys_role_menu (role_id,menu_id) values
 (1, 3001),
 (101, 3001),

@@ -25,6 +25,7 @@ def main():
         for r in rows:
             if "'"+r['权限码']+"'" not in block: errs.append(f'{f}: missing perm {r["权限码"]}')
         if 'insert into sys_role_menu (role_id,menu_id) values' not in block: errs.append(f'{f}: missing role_menu insert')
+        if 'update sys_tenant_package' not in block or not all(str(i) in block for i in range(3000,3036)): errs.append(f'{f}: new permission menus not appended to sys_tenant_package.menu_ids')
         elif True:
             sec = block.split('insert into sys_role_menu (role_id,menu_id) values',1)[1]
             got = set(re.findall(r'\((\d+),\s*(\d+)\)', sec))
