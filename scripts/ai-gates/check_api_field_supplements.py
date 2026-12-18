@@ -20,6 +20,8 @@ def main():
             if x in seen: errs.append(f'{f.name}: duplicate {x}')
             seen.add(x)
         if '请求' not in t or '响应' not in t: errs.append(f'{f.name}: missing request/response field sections')
+    missing = ids - seen
+    if missing: errs.append(f'missing field-level schema for {len(missing)} operations: {sorted(missing)[:20]}')
     if errs: print('FAIL'); print('\n'.join(errs)); return 1
     print(f'PASS: {len(seen)} API-001 operations covered by field-level supplements ({len(seen)}/{len(ids)})')
     return 0
