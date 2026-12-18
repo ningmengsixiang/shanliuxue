@@ -9,6 +9,8 @@ echo '== docs structure =='
 python3 scripts/ai-gates/check_docs_structure.py
 echo '== I1-01 system config seeds =='
 python3 scripts/ai-gates/check_slx_config.py
+echo '== I1-02 RBAC seeds =='
+python3 scripts/ai-gates/check_slx_rbac.py
 echo '== openapi =='
 python3 scripts/ai-gates/check_openapi.py
 echo 'ALL DOC GATES PASS'
