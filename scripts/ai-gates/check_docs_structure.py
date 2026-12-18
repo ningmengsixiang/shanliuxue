@@ -5,7 +5,7 @@ import re, sys
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / 'docs'
-WORK_TYPES = {'PROFILE','PACKAGE','STANDARDS','INV','GAP','MIG','IDREG','SELFCHECK','READINESS','DIFF','CLAR','CR','FREEZE','EVD','API-FIELDS'}
+WORK_TYPES = {'PROFILE','PACKAGE','STANDARDS','INV','GAP','MIG','IDREG','SELFCHECK','READINESS','DIFF','CLAR','CR','FREEZE','EVD','API-FIELDS','DATA-DDL'}
 REQUIRED = ['project_id','doc_id','doc_type','spec_version','status','owner','updated_at','changelog']
 
 def main():
