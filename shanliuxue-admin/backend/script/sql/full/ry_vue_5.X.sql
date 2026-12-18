@@ -3929,7 +3929,7 @@ UNLOCK TABLES;
 
 -- I1-01 预约提交 + 响应 SLA 快照（REQ-ADM-080 / SC-089；映射自 DATA-001-mapping slx_appointment）
 create table if not exists slx_appointment (
-  id bigint not null comment '主键',
+  id bigint not null auto_increment comment '主键',
   tenant_id varchar(20) not null default '000000' comment '租户编号',
   student_id bigint not null comment '学生用户ID',
   teacher_id bigint not null comment '老师用户ID',
