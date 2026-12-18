@@ -3,7 +3,7 @@ project_id: shanliuxue
 doc_id: API-001-FIELDS-005
 doc_type: API-FIELDS
 spec_version: 1.0.0
-status: 草稿
+status: 已批准
 owner: 架构
 updated_at: 2026-12-18
 changelog:
