@@ -1,0 +1,26 @@
+EVD-001 TC-089 verification transcript (local, 2026-12-18 Asia/Shanghai)
+commit_under_test=4f08d645de1dd837a3ae2f83268d2cd9359cb43e
+utc=2026-12-18T02:20:13Z
+== 1. GET /shlx/sys/params as admin (before) ==
+code=200 msg=操作成功 total=12 value=24
+== 2. PUT /shlx/sys/params appointment_response_hours=12 as admin ==
+code=200 msg=操作成功 total=12 value=12
+== 3. GET after PUT (expect 12) ==
+code=200 msg=操作成功 total=12 value=12
+== 4. PUT same field as non-privileged cook (expect 403) ==
+{"code":403,"msg":"没有访问权限，请联系管理员授权","data":null}
+== 5. PUT invalid -1 as admin (expect rejected, value stays 12) ==
+{"code":500,"msg":"系统参数必须为非负整数：appointment_response_hours","data":null}
+== 6. PUT restore 24 as admin ==
+code=200 msg=操作成功 total=12 value=24
+== 7. GET after restore (expect 24) ==
+code=200 msg=操作成功 total=12 value=24
+
+== 8. Maven test run (commit under test) ==
+command: cd shanliuxue-admin/backend && mvn -o -q -Duser.home=... -Dmaven.repo.local=... -DskipTests=false -Dtest=ShlxAppointmentIntegrationTest,ShlxAppointmentServiceTest,ShlxAppointmentSlaServiceTest,ShlxSystemParamServiceTest -Dsurefire.failIfNoSpecifiedTests=false test
+exit=0
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.01 s -- in org.dromara.test.ShlxAppointmentIntegrationTest
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.080 s -- in org.dromara.test.ShlxAppointmentServiceTest
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.054 s -- in org.dromara.test.ShlxAppointmentSlaServiceTest
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.642 s -- in org.dromara.test.ShlxSystemParamServiceTest
+Integration test assertions: old appointment response_sla_hours=24 and response_due_at=submitted_at+24h retained; new appointment after PUT=12 has response_sla_hours=12 and response_due_at=submitted_at+12h; rows cleaned, param restored 24.
