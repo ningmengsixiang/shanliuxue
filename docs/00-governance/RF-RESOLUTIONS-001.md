@@ -18,7 +18,7 @@ changelog:
 |---|---|---|
 | RF-01 | 对外 ID 统一 **数字字符串**（pattern `^[0-9]+$`）；内部 DB BIGINT 不变。API-001 的 109 个 path-level int64 参数已改 string。 | 已实施（API-001 2026-12-20） |
 | RF-02 | 以 [CLAR-REG-001](CLAR-REG-001.md) 的 17 条已确认为唯一现行结论；字段级增补中的「CLAR-xxx 未决」按已确认改。其它 1.0.0 历史快照不改字句，以 CLAR 注册表与 READINESS 最新后记为准。 | 已实施（FIELDS 001–008 清理 5 处） |
-| RF-03 | 所有字段增补中标注「设计建议」的枚举值，**采纳为第一阶段枚举候选**；实现前必须集中入字典种子；未列候选的不得自行增加。 | 已裁决；枚举字典种子待开发前补 |
+| RF-03 | 所有字段增补中标注「设计建议」的枚举值，**采纳为第一阶段枚举候选**；实现前必须集中入字典种子；未列候选的不得自行增加。 | 已实施：ENUM-001（TDD 22 枚举 + 5 辅助枚举，来源可追） |
 | RF-04 | 状态变更类（POST/PUT/PATCH/DELETE）一律要求 `X-Idempotency-Key`；字段增补注明敏感访问的操作必须带 `X-Sensitive-Token`；`X-Request-Id` 可选。统一由拦截器校验。 | 已实施幂等头：148 个非 AUTH 写 operation 加 `x-required-headers` + `info.x-header-policy`，门禁强制；敏感头按字段正文标注 |
 | RF-05 | 用户 360 缺少的会话/关系表不在本轮造表：身份切换、收藏、选校、关注/粉丝先返回 [] 或 null 并在 API 标注「未实现」；登录设备只用 sys_login_log 派生。作为 P1 功能缺口登记。 | 已裁决；不阻塞 I1 |
 | RF-06 | 认证证件有效期、导出任务 rejected/progressPercent 等缺列：采纳增补字段 `idValidFrom/idValidUntil/rejected/progressPercent`，列入 DATA-001 下一版增补，不改 1.0.0 原文。 | 已裁决；待 1.2.0 数据增补 |
