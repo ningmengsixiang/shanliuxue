@@ -29,6 +29,11 @@ def main():
         d=o.get('x-field-contract-doc')
         if d != doc_by_api.get(x): errs.append(f'{x}: x-field-contract-doc={d} != {doc_by_api.get(x)}')
         if o.get('x-schema-status') != '已补充（见 x-field-contract-doc）': errs.append(f'{x}: x-schema-status={o.get("x-schema-status")}')
+    hp=api.get('info',{}).get('x-header-policy') or {}
+    if not hp.get('idempotency'): errs.append('missing info.x-header-policy.idempotency')
+    for x,(m,p,o) in ops.items():
+        if m in ('POST','PUT','PATCH','DELETE') and not x.startswith('API-AUTH-'):
+            if 'X-Idempotency-Key' not in (o.get('x-required-headers') or []): errs.append(f'{x}: missing x-required-headers X-Idempotency-Key')
     if MAP.exists():
         rows=list(csv.DictReader(MAP.open(encoding='utf-8')))
         mm={r['api_id']:r for r in rows}

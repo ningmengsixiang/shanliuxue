@@ -69,6 +69,10 @@ info:
     - doc_id: API-001-FIELDS-008
       path: docs/02-design/API-001-FIELDS-008.md
       operations: 20
+  x-header-policy:
+    idempotency: "非 GET 且非 API-AUTH-* 的 operation：x-required-headers 必含 X-Idempotency-Key（RF-04）"
+    sensitive: "字段级增补正文标注需二次验证/敏感查看的 operation 需 X-Sensitive-Token；未授权的敏感字段只回掩码或 40103"
+    requestId: "X-Request-Id 可选"
   x-assumptions:
   - id: ASM-API-01
     text: 路径：按 D-08 使用 servers.url=/api（前端代理前缀），每个 TDD §5.2 相对路径前加 /shlx 得到暂定物理路径（如 /api/shlx/universities/{id}）；本轮未再拆成 /shlx/<域>/<实体> 两级。x-tdd-path 保留 TDD 原路径。最终域段由架构确认。
@@ -479,6 +483,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /users/{id}/status
       requestBody:
@@ -606,6 +611,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /certifications/students/{id}/review
       requestBody:
@@ -698,6 +704,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /certifications/teachers/{id}/review
       requestBody:
@@ -761,6 +768,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /certifications/teacher-changes/{id}/review
       requestBody:
@@ -824,6 +832,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /offers/{id}/review
       requestBody:
@@ -878,6 +887,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /universities
       requestBody:
@@ -934,6 +944,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /universities/{id}
       requestBody:
@@ -970,6 +981,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /universities/{id}/publish
       requestBody:
@@ -1006,6 +1018,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /universities/{id}/offline
       requestBody:
@@ -1060,6 +1073,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /content-sources
       requestBody:
@@ -1116,6 +1130,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /content-sources/{id}
       requestBody:
@@ -1144,6 +1159,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /universities/import
       requestBody:
@@ -1172,6 +1188,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /universities/export
       requestBody:
@@ -1208,6 +1225,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /universities/{id}/rankings
       requestBody:
@@ -1264,6 +1282,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /universities/{id}/admissions
       requestBody:
@@ -1329,6 +1348,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /universities/{id}/admissions/{stage}
       requestBody:
@@ -1391,6 +1411,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /universities/{id}/faculties
       requestBody:
@@ -1434,6 +1455,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /universities/{id}/faculties/{facultyId}
       requestBody:
@@ -1461,6 +1483,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: DELETE
       x-tdd-path: /universities/{id}/faculties/{facultyId}
       requestBody:
@@ -1515,6 +1538,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /leagues
       requestBody:
@@ -1571,6 +1595,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /leagues/{id}
       requestBody:
@@ -1625,6 +1650,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /majors
       requestBody:
@@ -1681,6 +1707,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /majors/{id}
       requestBody:
@@ -1717,6 +1744,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /majors/{id}/careers
       requestBody:
@@ -1753,6 +1781,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /majors/{id}/publish
       requestBody:
@@ -1789,6 +1818,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /majors/{id}/offline
       requestBody:
@@ -1843,6 +1873,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /ranking-boards
       requestBody:
@@ -1899,6 +1930,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /ranking-boards/{id}
       requestBody:
@@ -1970,6 +2002,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /ranking-boards/{id}/items/import
       requestBody:
@@ -2006,6 +2039,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /ranking-boards/{id}/publish
       requestBody:
@@ -2060,6 +2094,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /cases
       requestBody:
@@ -2116,6 +2151,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /cases/{id}
       requestBody:
@@ -2152,6 +2188,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-003
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /cases/{id}/review
       requestBody:
@@ -2206,6 +2243,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /enrollment-projects
       requestBody:
@@ -2262,6 +2300,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /enrollment-projects/{id}
       requestBody:
@@ -2298,6 +2337,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /enrollment-projects/{id}/publish
       requestBody:
@@ -2334,6 +2374,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /enrollment-projects/{id}/offline
       requestBody:
@@ -2388,6 +2429,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /institutions
       requestBody:
@@ -2444,6 +2486,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /institutions/{id}
       requestBody:
@@ -2498,6 +2541,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /credit-projects
       requestBody:
@@ -2554,6 +2598,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /credit-projects/{id}
       requestBody:
@@ -2609,6 +2654,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /credit-intro-pages/{code}
       requestBody:
@@ -2645,6 +2691,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /credit-projects/{id}/publish
       requestBody:
@@ -2681,6 +2728,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /credit-projects/{id}/offline
       requestBody:
@@ -2735,6 +2783,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /service-plans
       requestBody:
@@ -2791,6 +2840,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /service-plans/{id}
       requestBody:
@@ -2827,6 +2877,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /service-plans/{id}/publish
       requestBody:
@@ -2863,6 +2914,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /service-plans/{id}/offline
       requestBody:
@@ -2917,6 +2969,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /lectures
       requestBody:
@@ -2973,6 +3026,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /lectures/{id}
       requestBody:
@@ -3009,6 +3063,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /lectures/{id}/publish
       requestBody:
@@ -3045,6 +3100,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /lectures/{id}/offline
       requestBody:
@@ -3099,6 +3155,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /topics
       requestBody:
@@ -3155,6 +3212,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /topics/{id}
       requestBody:
@@ -3191,6 +3249,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /topics/{id}/recommend
       requestBody:
@@ -3239,6 +3298,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /hot-searches
       requestBody:
@@ -3287,6 +3347,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /ugc-hot-spots
       requestBody:
@@ -3335,6 +3396,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /rate-hot-universities
       requestBody:
@@ -3363,6 +3425,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-004
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /files/upload-token
       requestBody:
@@ -3484,6 +3547,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /posts/{id}/moderate
       requestBody:
@@ -3512,6 +3576,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /posts/batch-moderate
       requestBody:
@@ -3548,6 +3613,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /posts/{id}/feature
       requestBody:
@@ -3611,6 +3677,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /comments/{id}/moderate
       requestBody:
@@ -3674,6 +3741,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /discussions/{id}/moderate
       requestBody:
@@ -3728,6 +3796,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sensitive-words
       requestBody:
@@ -3784,6 +3853,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /sensitive-words/{id}
       requestBody:
@@ -3811,6 +3881,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: DELETE
       x-tdd-path: /sensitive-words/{id}
       requestBody:
@@ -3839,6 +3910,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sensitive-words/import
       requestBody:
@@ -3931,6 +4003,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /reports/{id}/handle
       requestBody:
@@ -3994,6 +4067,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /appeals/{id}/review
       requestBody:
@@ -4022,6 +4096,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /ugc/city-config
       requestBody:
@@ -4076,6 +4151,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /rate-rules/versions
       requestBody:
@@ -4132,6 +4208,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /rate-rules/versions/{id}
       requestBody:
@@ -4168,6 +4245,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /rate-rules/versions/{id}/simulate
       requestBody:
@@ -4204,6 +4282,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /rate-rules/versions/{id}/regression
       requestBody:
@@ -4240,6 +4319,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /rate-rules/versions/{id}/publish
       requestBody:
@@ -4276,6 +4356,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /rate-rules/versions/{id}/rollback
       requestBody:
@@ -4324,6 +4405,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /rate-rules/base-config
       requestBody:
@@ -4434,6 +4516,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /other-tests
       requestBody:
@@ -4490,6 +4573,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /other-tests/{id}
       requestBody:
@@ -4546,6 +4630,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /other-tests/{id}/questions
       requestBody:
@@ -4602,6 +4687,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /other-tests/{id}/bands
       requestBody:
@@ -4638,6 +4724,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /other-tests/{id}/publish
       requestBody:
@@ -4686,6 +4773,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /ai/config
       requestBody:
@@ -4811,6 +4899,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-005
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /translation/config
       requestBody:
@@ -4903,6 +4992,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-008
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /appointments/{id}/reassign
       requestBody:
@@ -4939,6 +5029,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-008
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /appointments/{id}/close
       requestBody:
@@ -4975,6 +5066,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-008
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /appointments/{id}/remind
       requestBody:
@@ -5067,6 +5159,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-008
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /leads/{id}/assign
       requestBody:
@@ -5103,6 +5196,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-008
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /leads/{id}/follow
       requestBody:
@@ -5139,6 +5233,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-008
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /leads/{id}/status
       requestBody:
@@ -5193,6 +5288,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /goods
       requestBody:
@@ -5249,6 +5345,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /goods/{id}
       requestBody:
@@ -5276,6 +5373,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-extension: true
       x-extension-reason: PRD REQ-ADM-043 / BDD SC-070；TDD §5.2 未列删除接口
       requestBody:
@@ -5312,6 +5410,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /goods/{id}/publish
       requestBody:
@@ -5348,6 +5447,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /goods/{id}/offline
       requestBody:
@@ -5384,6 +5484,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /goods/{id}/sort
       requestBody:
@@ -5476,6 +5577,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /orders/{id}/ship
       requestBody:
@@ -5512,6 +5614,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /orders/{id}/close
       requestBody:
@@ -5548,6 +5651,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /orders/{id}/remark
       requestBody:
@@ -5602,6 +5706,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /after-sales
       requestBody:
@@ -5658,6 +5763,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /after-sales/{id}
       requestBody:
@@ -5733,6 +5839,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /coupon-templates
       requestBody:
@@ -5789,6 +5896,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /coupon-templates/{id}
       requestBody:
@@ -5825,6 +5933,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /coupon-templates/{id}/publish
       requestBody:
@@ -5861,6 +5970,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /coupon-templates/{id}/stop
       requestBody:
@@ -5889,6 +5999,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /coupons/grant
       requestBody:
@@ -5925,6 +6036,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /coupons/{id}/revoke
       requestBody:
@@ -5973,6 +6085,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /points/rules
       requestBody:
@@ -6028,6 +6141,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /points/adjustments
       requestBody:
@@ -6090,6 +6204,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /points/adjustments/{id}/decision
       requestBody:
@@ -6144,6 +6259,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /remittance-accounts
       requestBody:
@@ -6200,6 +6316,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /remittance-accounts/{id}
       requestBody:
@@ -6292,6 +6409,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /remittances/{id}/review
       requestBody:
@@ -6328,6 +6446,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-006
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /remittances/{id}/recheck
       requestBody:
@@ -6403,6 +6522,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /message-templates
       requestBody:
@@ -6459,6 +6579,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /message-templates/{id}
       requestBody:
@@ -6495,6 +6616,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /message-templates/{id}/publish
       requestBody:
@@ -6549,6 +6671,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /push-tasks
       requestBody:
@@ -6614,6 +6737,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /push-tasks/{id}/send
       requestBody:
@@ -6650,6 +6774,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /push-tasks/{id}/cancel
       requestBody:
@@ -6725,6 +6850,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /customer-service/config
       requestBody:
@@ -6779,6 +6905,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /agreements
       requestBody:
@@ -6815,6 +6942,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /agreements/{id}/publish
       requestBody:
@@ -6877,6 +7005,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /app-config/home/{identity}
       requestBody:
@@ -6919,6 +7048,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /app-config/home/{identity}/publish
       requestBody:
@@ -7002,6 +7132,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /app-config/home/{identity}/rollback
       requestBody:
@@ -7050,6 +7181,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /app-config/search
       requestBody:
@@ -7098,6 +7230,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /app-config/switches
       requestBody:
@@ -7146,6 +7279,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /app-config/invite
       requestBody:
@@ -7194,6 +7328,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-007
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /app-config/about
       requestBody:
@@ -7417,6 +7552,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-008
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /analytics/exports
       requestBody:
@@ -7471,6 +7607,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sys/users
       requestBody:
@@ -7527,6 +7664,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /sys/users/{id}
       requestBody:
@@ -7563,6 +7701,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sys/users/{id}/disable
       requestBody:
@@ -7599,6 +7738,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sys/users/{id}/reset-password
       requestBody:
@@ -7653,6 +7793,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sys/roles
       requestBody:
@@ -7709,6 +7850,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /sys/roles/{id}
       requestBody:
@@ -7745,6 +7887,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /sys/roles/{id}/permissions
       requestBody:
@@ -7826,6 +7969,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sys/dicts
       requestBody:
@@ -7882,6 +8026,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /sys/dicts/{id}
       requestBody:
@@ -7938,6 +8083,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /sys/dict-items/{id}
       requestBody:
@@ -8073,6 +8219,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-extension: true
       x-extension-reason: PRD REQ-ADM-078 / BDD SC-043 发起导出；TDD §5.2 仅有列表/审批/下载
       requestBody:
@@ -8138,6 +8285,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sys/export-tasks/{id}/approve
       requestBody:
@@ -8174,6 +8322,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sys/export-tasks/{id}/reject
       requestBody:
@@ -8237,6 +8386,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: POST
       x-tdd-path: /sys/approvals/{id}/decision
       requestBody:
@@ -8285,6 +8435,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-tdd-method: PUT
       x-tdd-path: /sys/params
       requestBody:
@@ -8340,6 +8491,7 @@ paths:
       x-login-required: true
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-002
+      x-required-headers: [X-Idempotency-Key]
       x-extension: true
       x-extension-reason: PRD REQ-ADM-076 / BDD SC-087 需新增字典项；TDD §5.2 未列
       requestBody:
