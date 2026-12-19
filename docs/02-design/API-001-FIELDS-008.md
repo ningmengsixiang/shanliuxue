@@ -18,7 +18,7 @@ changelog:
 
 ## 1. 通用约定（本批）
 
-- 响应包络沿用 API-001：单对象/动作使用 `R<T>`（`code`、`msg`、`data`，可选 `requestId`）；列表使用 `TableDataInfo`（`code`、`msg`、`rows`、`total`，可选 `requestId`）。成功 `code` 暂按 200（CLAR-009 未决），错误使用 `ErrorResponse` 与 TDD §5.4 错误码。
+- 响应包络沿用 API-001：单对象/动作使用 `R<T>`（`code`、`msg`、`data`，可选 `requestId`）；列表使用 `TableDataInfo`（`code`、`msg`、`rows`、`total`，可选 `requestId`）。成功 `code` 暂按 200（CLAR-009 已确认），错误使用 `ErrorResponse` 与 TDD §5.4 错误码。
 - JSON 字段 lowerCamelCase。ID 一律 string（内部 BIGINT/雪花 ID，TDD §4.1）；`date-time` 为带时区 ISO 8601 字符串（例 `2026-12-18T10:00:00+08:00`）；仅聚合到日的用 `date`（`YYYY-MM-DD`，Asia/Shanghai 日界）。
 - 金额为 `number`，单位人民币元（CNY，另在字段说明逐项注明），保留两位小数（TDD §4.1：DECIMAL(12,2)）；比率用 0–1 的 `number`，四位小数；计数为 integer≥0。枚举使用 TDD §4.13 的英文编码，中文仅作说明。
 - 「必填=是」表示成功响应必有该键 / 请求必传；标 `string\|null` 或说明“可空”的字段可能为 `null`。未列 `nullable` 的字段按 FIELDS-001 的约定可缺省或为 null。

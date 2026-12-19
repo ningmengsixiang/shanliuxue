@@ -17,7 +17,7 @@ changelog:
 
 ## 1. 通用约定（本批）
 
-- 响应包络沿用 API-001 的 `R<T>`：`code`（成功按 API-001 暂为 `200`，CLAR-009 未决）、`msg`、`data`；`data` 可为 `null`。列表 operation 沿用 API-001 `PageSuccess` → `TableDataInfo`：`{ code, msg, rows, total }`；下文列表的「响应 rows[]」指 `rows` 元素字段（不是 `R<T>.data`），`total` 为总条数。
+- 响应包络沿用 API-001 的 `R<T>`：`code`（成功按 API-001 暂为 `200`，CLAR-009 已确认）、`msg`、`data`；`data` 可为 `null`。列表 operation 沿用 API-001 `PageSuccess` → `TableDataInfo`：`{ code, msg, rows, total }`；下文列表的「响应 rows[]」指 `rows` 元素字段（不是 `R<T>.data`），`total` 为总条数。
 - JSON 字段使用 lowerCamelCase；时间用带时区的 ISO 8601 字符串（TDD §5.1）。ID 对外一律为 string（内部 int64）。可空字段为 `null`；必填列为「否」的请求字段可省略。
 - 本批 29 个 operation 均 `x-login-required: true`：请求头 `Authorization: Bearer <accessToken>`。各节标题括号内依次为 `x-permission` 与登录要求；权限码原样沿用 API-001（前缀问题见 CLAR-017）。
 - 状态变更类写接口（本批的 POST / PUT）带 `X-Idempotency-Key`（TDD §5.1、§3.2），可带 `X-Request-Id`。TDD §3.2 要求「修改关键配置」带 `X-Sensitive-Token`，但 API-001 未逐接口绑定；本批不把该头写成必填，待评审（见 §4）。

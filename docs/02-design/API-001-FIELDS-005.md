@@ -18,7 +18,7 @@ changelog:
 
 ## 1. 通用约定（本批）
 
-- 响应包络沿用 API-001：单对象/动作用 `R<T>`（`code`/`msg`/`data`，可带 `requestId`）；成功 `code` 暂按 API-001 的 200（CLAR-009 未决）。**列表用 API-001 `PageSuccess` → `TableDataInfo`（`code`/`msg`/`rows`/`total`），无 `data` 字段**；下文「响应 rows[]」即列表的字段表。
+- 响应包络沿用 API-001：单对象/动作用 `R<T>`（`code`/`msg`/`data`，可带 `requestId`）；成功 `code` 暂按 API-001 的 200（CLAR-009 已确认）。**列表用 API-001 `PageSuccess` → `TableDataInfo`（`code`/`msg`/`rows`/`total`），无 `data` 字段**；下文「响应 rows[]」即列表的字段表。
 - 分页/排序统一沿用 API-001 `PageQuery`（§2.1），不在每个列表重复展开；各列表只列本 operation 自己的筛选参数。
 - 类型：ID 用 string（内部 int64，FIELDS-001 §1 约定；路径 `{id}` 的 API-001 原参数仍声明 integer(int64)，本文不改冻结原文）。时间用带时区的 ISO 8601 date-time（Asia/Shanghai）；纯日期用 YYYY-MM-DD 的 date；金额 number 两位小数（TDD §4.1 DECIMAL(12,2)），占比 number 两位（DECIMAL(5,2)），字符数/积分为 integer。字段名一律 lowerCamelCase（TDD §5.1）。
 - 49 个 operation 的 `x-login-required=true`：需 `Authorization: Bearer <accessToken>`，并校验标题括号中的 `x-permission`（API-001 原值，未改前缀）；无权限 40301。状态变更写接口带 `X-Idempotency-Key`（TDD §5.1），可选带 `X-Request-Id`。

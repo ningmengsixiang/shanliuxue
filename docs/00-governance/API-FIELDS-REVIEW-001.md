@@ -3,7 +3,7 @@ project_id: shanliuxue
 doc_id: API-FIELDS-REVIEW-001
 doc_type: GAP
 spec_version: 0.1.0
-status: 草稿
+status: 已裁决
 owner: 架构
 updated_at: 2026-12-18
 changelog:
@@ -56,3 +56,6 @@ changelog:
 
 1. 将本清单登记/拆为 CR 与 CLAR：CR-002 只负责字段级契约并入；RF-01/03/04 等需单独决定口径后再改 API-001 1.1.0。
 2. 未决问题确认前，增补草案保持「草稿」，不修改冻结原文、不据此改 MATRIX 或宣称验收通过。
+
+
+> 2026-12-20 裁决：本清单已由 [RF-RESOLUTIONS-001](RF-RESOLUTIONS-001.md) 逐项处置；本文保留为问题原始记录。

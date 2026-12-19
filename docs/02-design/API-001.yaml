@@ -433,10 +433,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - user
@@ -462,10 +462,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - user
@@ -498,10 +498,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - user
@@ -560,10 +560,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - certification
@@ -589,10 +589,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - certification
@@ -652,10 +652,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - certification
@@ -681,10 +681,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - certification
@@ -744,10 +744,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - certification
@@ -807,10 +807,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - certification
@@ -897,10 +897,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -953,10 +953,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -989,10 +989,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -1079,10 +1079,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -1191,10 +1191,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     put:
       tags:
       - content
@@ -1227,10 +1227,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -1283,10 +1283,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     - name: stage
       in: path
       required: true
@@ -1348,10 +1348,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -1410,17 +1410,17 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     - name: facultyId
       in: path
       required: true
-      description: 主键（TDD 路径参数 {facultyId}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {facultyId}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     put:
       tags:
       - content
@@ -1534,10 +1534,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -1644,10 +1644,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -1700,10 +1700,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     put:
       tags:
       - content
@@ -1736,10 +1736,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -1772,10 +1772,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -1862,10 +1862,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -1918,10 +1918,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -1953,10 +1953,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -1989,10 +1989,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -2079,10 +2079,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -2135,10 +2135,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -2225,10 +2225,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -2281,10 +2281,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -2317,10 +2317,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -2407,10 +2407,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -2517,10 +2517,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -2628,10 +2628,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -2664,10 +2664,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -2754,10 +2754,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -2810,10 +2810,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -2846,10 +2846,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -2936,10 +2936,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -2992,10 +2992,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -3028,10 +3028,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -3118,10 +3118,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -3174,10 +3174,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - content
@@ -3382,10 +3382,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - content
@@ -3438,10 +3438,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - ugc
@@ -3467,10 +3467,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - ugc
@@ -3531,10 +3531,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - ugc
@@ -3594,10 +3594,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - ugc
@@ -3657,10 +3657,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - ugc
@@ -3747,10 +3747,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - ugc
@@ -3885,10 +3885,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - ugc
@@ -3914,10 +3914,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - ugc
@@ -3977,10 +3977,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - ugc
@@ -4095,10 +4095,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - exam
@@ -4151,10 +4151,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - exam
@@ -4187,10 +4187,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - exam
@@ -4223,10 +4223,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - exam
@@ -4259,10 +4259,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - exam
@@ -4370,10 +4370,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - exam
@@ -4453,10 +4453,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - exam
@@ -4509,10 +4509,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - exam
@@ -4565,10 +4565,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - exam
@@ -4621,10 +4621,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - exam
@@ -4753,10 +4753,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - exam
@@ -4857,10 +4857,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - crm
@@ -4886,10 +4886,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - crm
@@ -4922,10 +4922,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - crm
@@ -4958,10 +4958,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - crm
@@ -5021,10 +5021,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - crm
@@ -5050,10 +5050,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - crm
@@ -5086,10 +5086,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - crm
@@ -5122,10 +5122,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - crm
@@ -5212,10 +5212,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - trade
@@ -5295,10 +5295,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - trade
@@ -5331,10 +5331,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - trade
@@ -5367,10 +5367,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - trade
@@ -5430,10 +5430,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - trade
@@ -5459,10 +5459,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - trade
@@ -5495,10 +5495,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - trade
@@ -5531,10 +5531,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - trade
@@ -5621,10 +5621,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - trade
@@ -5752,10 +5752,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - growth
@@ -5808,10 +5808,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - growth
@@ -5844,10 +5844,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - growth
@@ -5908,10 +5908,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - growth
@@ -6073,10 +6073,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - growth
@@ -6163,10 +6163,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - finance
@@ -6246,10 +6246,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - finance
@@ -6275,10 +6275,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - finance
@@ -6311,10 +6311,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - finance
@@ -6422,10 +6422,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - message
@@ -6478,10 +6478,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - message
@@ -6568,10 +6568,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - message
@@ -6597,10 +6597,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - message
@@ -6633,10 +6633,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - message
@@ -6798,10 +6798,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - message
@@ -7490,10 +7490,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - system
@@ -7546,10 +7546,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - system
@@ -7582,10 +7582,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - system
@@ -7672,10 +7672,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - system
@@ -7728,10 +7728,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     put:
       tags:
       - system
@@ -7845,10 +7845,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - system
@@ -7901,10 +7901,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - system
@@ -8092,10 +8092,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     get:
       tags:
       - system
@@ -8121,10 +8121,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - system
@@ -8157,10 +8157,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - system
@@ -8220,10 +8220,10 @@ paths:
     - name: id
       in: path
       required: true
-      description: 主键（TDD 路径参数 {id}）；类型暂定 int64，以 DATA-001 为准
+      description: 主键（TDD 路径参数 {id}）；对外为数字字符串（RF-01 决议）
       schema:
-        type: integer
-        format: int64
+        type: string
+        pattern: '^[0-9]+$'
     post:
       tags:
       - system

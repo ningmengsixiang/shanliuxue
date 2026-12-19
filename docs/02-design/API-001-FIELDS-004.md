@@ -17,7 +17,7 @@ changelog:
 
 ## 1. 通用约定（本批）
 
-- 响应包络沿用 API-001：单对象/动作为 `R<T>{code,msg,data,requestId?}`；列表为 `TableDataInfo{code,msg,rows,total,requestId?}`（无 `data` 包络，`rows` 即列表数组，前端适配器映射为 items）。成功 `code` 暂按 200（CLAR-009 未决，沿用 API-001）。
+- 响应包络沿用 API-001：单对象/动作为 `R<T>{code,msg,data,requestId?}`；列表为 `TableDataInfo{code,msg,rows,total,requestId?}`（无 `data` 包络，`rows` 即列表数组，前端适配器映射为 items）。成功 `code` 暂按 200（CLAR-009 已确认，沿用 API-001）。
 - 43 个 operation 均需登录：`Authorization: Bearer <accessToken>`。标题括号里是 `x-permission`；`API-FILE-UPLOAD-TOKEN` 与 `API-FILE-PREVIEW` 的 `x-permission: null` 即“登录即可”，无额外权限码。
 - 状态变更类写操作（POST/PUT）须带 `X-Idempotency-Key`（TDD §3.2）；重复请求返回首次结果。`API-FILE-PREVIEW` 对 `isPrivate=1` 的敏感文件要求 `X-Sensitive-Token`（TDD §3.2），缺失返回 40103。
 - 路径参数：`{id}` 为 string（对外 ID 用字符串）；`{code}` 为 `credit_intro_page.code`（≤32，TDD §4.4）。

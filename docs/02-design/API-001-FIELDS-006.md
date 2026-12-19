@@ -20,7 +20,7 @@ changelog:
 
 ## 1. 通用约定（本批）
 
-- 响应包络沿用 API-001：单对象用 `R<T>`（`code`、`msg`、`data`），成功 `code` 暂按 API-001 的 200（CLAR-009 未决）；列表用 API-001 `PageSuccess` 的 `TableDataInfo { code, msg, rows, total }`。列表段落的「响应 data」字段表描述 `rows[]` 元素与 `rows/total` 分页外层。
+- 响应包络沿用 API-001：单对象用 `R<T>`（`code`、`msg`、`data`），成功 `code` 暂按 API-001 的 200（CLAR-009 已确认）；列表用 API-001 `PageSuccess` 的 `TableDataInfo { code, msg, rows, total }`。列表段落的「响应 data」字段表描述 `rows[]` 元素与 `rows/total` 分页外层。
 - JSON 字段 lowerCamelCase；ID 一律 string；`string(date-time)` 为带时区 ISO 8601；`string(date)` 为 `YYYY-MM-DD`；日期边界按 Asia/Shanghai。
 - `Money` = string：人民币元金额，固定 2 位小数的十进制字符串（例 `"98.00"`，避免浮点误差），对应 TDD §4.1 的 DECIMAL(10,2) / DECIMAL(12,2)。积分是 integer；比率用 0–1 的 number（说明中写明口径）。
 - 「必填」列：`是` = 必有该键/必传；`否` = 可选；`条件` = 由同行说明给条件。类型写 `string｜null`（全角竖线）表示可为 null。
