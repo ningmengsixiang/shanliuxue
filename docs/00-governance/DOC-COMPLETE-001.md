@@ -9,6 +9,7 @@ updated_at: 2026-12-18
 changelog:
   - 0.1.0 | 2026-12-18 | 用户明确「目标是完整的开发文档」：建立文档补齐进度台账与完成标准；API 字段级增补进行中
   - 0.1.1 | 2026-12-18 | 收尾：282/282 字段级增补、95 表 DDL 文档、RF 清单完成；CR-002 已批准，文档补齐目标完成
+  - 0.1.2 | 2026-12-19 | 按 CR-002 回写 API-001 1.1.0：282 op 指针 + FIELD-MAP + x-field-contracts；门禁加强
 ---
 
 # 完整开发文档补齐台账 DOC-COMPLETE-001
@@ -25,7 +26,7 @@ changelog:
 
 | # | 缺口 | 现状（2026-12-18） | 关闭标准 |
 |---|---|---|---|
-| 1 | API-001 字段级 request/response/query 字段、必填、类型、枚举 | **已形成 282/282 字段级增补草案**：`API-001-FIELDS-001..008.md`；每 op 有标题、方法/path 与权限、请求/query 与响应字段表；覆盖率与 method/path 全量比对通过。**API-001 原文的 887 处占位仍在**（未改冻结文件，待 CR-002 批准后并入） | 全 282 op 有字段级增补（草案，待 CR-002 批准后并入）；`check_api_field_supplements.py` 强制 282/282 且 x-api-id/路径/方法校验；draft 已挡在基线外 |
+| 1 | API-001 字段级 request/response/query 字段、必填、类型、枚举 | **已按 CR-002 合并到 API-001 1.1.0**：`API-001-FIELDS-001..008.md` 覆盖 282/282；每 op 有 `x-field-contract-doc`，`x-schema-status: 已补充（见 x-field-contract-doc）`；`API-001-FIELD-MAP.csv` 282 行；旧通用 schema 占位保留兼容。 | 全 282 op 有字段级增补（草案，待 CR-002 批准后并入）；`check_api_field_supplements.py` 强制 282/282 且 x-api-id/路径/方法校验；draft 已挡在基线外 |
 | 2 | 列表筛选/搜索参数、必带请求头（X-Idempotency-Key / X-Sensitive-Token）逐接口化 | 只有 page/pageSize/sortBy/sortOrder 和通用 components 参数，未逐接口绑定 | 字段级增补中逐 op 列出；状态变更类强制幂等键、敏感类强制 sensitive token 的规则可机器检查 |
 | 3 | 数据模型可执行 DDL 文档 | **已形成全量 95 表 DDL 文档草案**：DDL-001 已应用 `slx_appointment` + `sys_role`；DDL-002 覆盖剩余 84 NEW_SLX + 6 EXTEND（1327 列、138 索引；临时空库 84 CREATE 全成功，6 ALTER 中 config_value→JSON 的转数据问题已标明） | DDL-001/002 均为增补草案；待 CR-001/RF-20 评审后回写 DATA-001 与正式落库；不得当已执行 |
 | 4 | 文档内陈旧「0 EVD / 194 未执行」快照 | READINESS-002 / GAP-001 已有 12-18 的后记，但正文仍为 12-17 快照 | 阅读入口注明历史快照；当前数据以 MATRIX 和 DOC-COMPLETE 为准 |
@@ -33,7 +34,7 @@ changelog:
 ## 3. 明确不是本轮文档补齐的前置
 
 - 193 条未执行 TC 的 EVD、产品功能实现、App 工程、CI 产品测试、PIA/法务确认、设计稿补齐：属于执行/业务依赖，不能用「文档补齐」名义宣称通过。
-- 冻结基线原文不改；所有规范变更先登记 CR-REG-001，待批准后升版回写。
+- 冻结基线原文的变更必须走 CR-REG-001，批准后升版回写；未批准不得改。
 
 ## 4. 进度日志
 
@@ -49,3 +50,5 @@ changelog:
 - 关闭项 3：DDL-001 + DDL-002 覆盖 85 NEW_SLX + 7 EXTEND；空库语法验证通过；类型推断/13 类风险为待评审，未宣称已落库。
 - 关闭项 4：READINESS-002 / GAP-001 的 12-18 后记 + 本台账统一指向 MATRIX（1 条通过）。
 - 结论：**文档补齐目标达成**；执行阶段（193 条 unexecuted TC、EVD、产品实现、正式 DB 迁移）不在本轮结论内，不宣称实现验收或自主验证通过。
+
+- 2026-12-19：按 CR-002 回写 API-001 1.1.0：282 op `x-schema-status=已补充` 并加 `x-field-contract-doc`；新增 `API-001-FIELD-MAP.csv` 与 `info.x-field-contracts`；强化门禁校验指针与映射。

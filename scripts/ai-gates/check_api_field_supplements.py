@@ -1,28 +1,43 @@
 #!/usr/bin/env python3
-"""校验 API 字段级补充文档：覆盖的 x-api-id 存在且不重复，并报告覆盖数。"""
+"""校验 API 字段级补充文档及 API-001 指针：282/282，x-api-id 唯一，CSV 映射一致。"""
 from pathlib import Path
-import re, sys
+import csv, re, sys
 import yaml
 ROOT = Path(__file__).resolve().parents[2]
 API = ROOT / 'docs/02-design/API-001.yaml'
 SUPP = sorted((ROOT/'docs/02-design').glob('API-001-FIELDS-*.md'))
+MAP = ROOT / 'docs/02-design/API-001-FIELD-MAP.csv'
 
 def main():
     api = yaml.safe_load(API.read_text(encoding='utf-8'))
-    ids = {o['x-api-id'] for i in api['paths'].values() for o in i.values() if isinstance(o,dict) and 'x-api-id' in o}
-    seen = set(); errs = []
+    errs=[]; seen={}; doc_by_api={}
+    ops={o['x-api-id']: (m.upper(),p,o) for p,i in api['paths'].items() for m,o in i.items() if isinstance(o,dict) and 'x-api-id' in o}
     for f in SUPP:
         t = f.read_text(encoding='utf-8')
         hs = re.findall(r'^###\s+\d+\.\d+\s+`?(API-[A-Z0-9-]+)`?', t, re.M)
         if not hs: errs.append(f'{f.name}: no operation headings found')
         for x in hs:
-            if x not in ids: errs.append(f'{f.name}: unknown x-api-id {x}')
+            if x not in ops: errs.append(f'{f.name}: unknown x-api-id {x}')
             if x in seen: errs.append(f'{f.name}: duplicate {x}')
-            seen.add(x)
+            seen[x]=f.stem; doc_by_api[x]=f.stem
         if '请求' not in t or '响应' not in t: errs.append(f'{f.name}: missing request/response field sections')
-    missing = ids - seen
+    missing = set(ops) - set(seen)
     if missing: errs.append(f'missing field-level schema for {len(missing)} operations: {sorted(missing)[:20]}')
-    if errs: print('FAIL'); print('\n'.join(errs)); return 1
-    print(f'PASS: {len(seen)} API-001 operations covered by field-level supplements ({len(seen)}/{len(ids)})')
+    fc=api.get('info',{}).get('x-field-contracts') or {}
+    if fc.get('coverage')!=282: errs.append(f'x-field-contracts.coverage={fc.get("coverage")}')
+    for x,(m,p,o) in ops.items():
+        d=o.get('x-field-contract-doc')
+        if d != doc_by_api.get(x): errs.append(f'{x}: x-field-contract-doc={d} != {doc_by_api.get(x)}')
+        if o.get('x-schema-status') != '已补充（见 x-field-contract-doc）': errs.append(f'{x}: x-schema-status={o.get("x-schema-status")}')
+    if MAP.exists():
+        rows=list(csv.DictReader(MAP.open(encoding='utf-8')))
+        mm={r['api_id']:r for r in rows}
+        if len(rows)!=282 or set(mm)!=set(ops): errs.append(f'FIELD-MAP rows {len(rows)} != 282 or mismatch')
+        for x,r in mm.items():
+            if r['field_doc_id']!=doc_by_api.get(x): errs.append(f'FIELD-MAP {x}: doc mismatch')
+            if r['method']!=ops[x][0] or r['path']!=ops[x][1]: errs.append(f'FIELD-MAP {x}: method/path mismatch')
+    else: errs.append('missing API-001-FIELD-MAP.csv')
+    if errs: print('FAIL'); print('\n'.join(errs[:30])); return 1
+    print(f'PASS: {len(seen)} API-001 operations covered by field-level supplements ({len(seen)}/{len(ops)}), pointers + FIELD-MAP verified')
     return 0
 if __name__ == '__main__': sys.exit(main())
