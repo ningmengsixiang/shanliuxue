@@ -64,7 +64,7 @@ const shapes = computed(() => {
 
     let typeName = '';
     if (rules && !isString(rules)) {
-      typeName = rules._def.typeName;
+      typeName = (rules as any)._zod?.def?.type ?? '';
     }
 
     const baseRules = getBaseRules(rules) as ZodTypeAny;
@@ -72,7 +72,7 @@ const shapes = computed(() => {
     resultShapes.push({
       default: getDefaultValueInZodStack(rules),
       fieldName,
-      required: !['ZodNullable', 'ZodOptional'].includes(typeName),
+      required: !['nullable', 'optional'].includes(typeName),
       rules: baseRules,
     });
   });
