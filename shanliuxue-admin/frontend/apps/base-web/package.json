@@ -53,8 +53,7 @@
     "jsencrypt": "catalog:",
     "pinia": "catalog:",
     "vue": "catalog:",
-    "vue-router": "catalog:",
-    "xlsx": "catalog:"
+    "vue-router": "catalog:"
   },
   "devDependencies": {
     "@types/crypto-js": "catalog:"
