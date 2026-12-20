@@ -55,3 +55,10 @@ changelog:
 ## 6. 当前判断
 
 CI/质量门禁和依赖治理已完成一大轮：**critical 依赖清零，Dependabot 剩 1 high (zod)，前端类型检查/309 单测与后端 compile+3 单测、CodeQL 检查全绿**。但由于 zod high 与 CodeQL 4 warning 尚未闭合，**仍不能把当前仓库判为“全仓质量通过/可交付”**；下一阶段需安全负责人确认或完成 zod4/密码学改造后再复评。
+
+## 7. 后续：zod 收口完成（2026-12-20）
+
+- PR #28（commit `84f1635`）完成 zod 4 兼容改造并合并：zod 4.6.7、zod-defaults 0.2.3；form-ui 4 文件 zod4 internals/类型迁移；`required_error`→`error`；修复前轮 audit-fix 引入的 cross-spawn 8.0.0 ESM 回归（exact pin 7.1.2）。
+- 本地验证：`pnpm audit` 0 vulnerabilities；`pnpm lint` 0 warnings/0 errors；`pnpm check:type` 通过；35 files / 309 tests 通过；PR checks 全绿。
+- GitHub Dependabot open = **0**（合并后已自动关闭 zod alert）。
+- 剩余：CodeQL 4 warning（活跃 crypto.ts 2 + 旧模板2）、Java/Kotlin 未进入 CodeQL。
