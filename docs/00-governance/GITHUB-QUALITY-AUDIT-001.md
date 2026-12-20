@@ -8,9 +8,12 @@ owner: 文档治理
 updated_at: 2026-12-20
 changelog:
   - 0.1.0 | 2026-12-20 | 用 GitHub Actions/CodeQL/Dependabot/Branch protection 实测审查；新增质量门禁 PR #1 已合并，但依赖漏洞/CodeQL 告警未清，不能判定可交付
+  - 0.1.1 | 2026-12-20 | 初版数字为未全量同步快照；后续整改与最新数字见 GITHUB-QUALITY-REMEDIATION-001.md
 ---
 
 # GitHub 代码质量审查 GITHUB-QUALITY-AUDIT-001
+
+> **后被整改更新**：本页 113 是初启用时未全量同步的数字；全量 604 → 最新 open=1 high 见 [GITHUB-QUALITY-REMEDIATION-001.md](GITHUB-QUALITY-REMEDIATION-001.md)。
 
 > 触发：用户要求使用已连接的 GitHub 免费代码检测能力审查当前代码质量、判断能否提交，并通过 GitHub 检查流程提交。开发仍按前令暂停（仅 CI/质量门禁，无产品功能变更）。
 
