@@ -1,0 +1,63 @@
+name: code-quality
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  backend-compile-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Compile backend
+        working-directory: shanliuxue-admin/backend
+        run: mvn -B -ntp -DskipTests compile
+      - name: Unit tests for I1 slices
+        working-directory: shanliuxue-admin/backend
+        run: mvn -B -ntp -DskipTests=false -Dtest=ShlxSystemParamServiceTest,ShlxAppointmentSlaServiceTest,ShlxAppointmentServiceTest -Dsurefire.failIfNoSpecifiedTests=false test
+
+  frontend-typecheck-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NODE_OPTIONS: --max-old-space-size=8192
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: shanliuxue-admin/frontend/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        working-directory: shanliuxue-admin/frontend
+        run: pnpm install --frozen-lockfile
+      - name: Type check
+        working-directory: shanliuxue-admin/frontend
+        run: pnpm check:type
+      - name: Unit tests
+        working-directory: shanliuxue-admin/frontend
+        run: pnpm test:unit
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
