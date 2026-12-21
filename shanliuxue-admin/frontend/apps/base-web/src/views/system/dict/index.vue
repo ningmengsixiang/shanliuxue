@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormProps } from '#/adapter/form';
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { SysDictData, SysDictType } from '#/api/system-admin';
+import type { DictItemDetail, DictTypeItem } from '#/api/system-admin';
 
 import { reactive, ref } from 'vue';
 
@@ -18,19 +18,47 @@ import {
   Table,
   Textarea,
 } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
 import {
-  addDictDataApi,
+  addDictItemApi,
   addDictTypeApi,
-  deleteDictDataApi,
-  deleteDictTypeApi,
-  getDictDataListApi,
+  getDictTypeDetailApi,
   getDictTypeListApi,
-  updateDictDataApi,
+  updateDictItemApi,
   updateDictTypeApi,
 } from '#/api/system-admin';
 
 defineOptions({ name: 'SystemDict' });
+
+const STATUS_OPTIONS = [
+  { label: '启用', value: 'enabled' },
+  { label: '停用', value: 'disabled' },
+];
+
+function statusText(status?: string) {
+  return (
+    STATUS_OPTIONS.find((item) => item.value === status)?.label ?? status ?? '-'
+  );
+}
+
+function statusTone(status?: string) {
+  return status === 'enabled' ? 'green' : undefined;
+}
+
+function displayText(value: unknown) {
+  return value === null || value === undefined || value === ''
+    ? '-'
+    : String(value);
+}
+
+function formatDateTime(value: unknown) {
+  if (value === null || value === undefined || value === '') {
+    return '-';
+  }
+  const date = dayjs(value as string);
+  return date.isValid() ? date.format('YYYY-MM-DD HH:mm:ss') : String(value);
+}
 
 const refreshKey = ref(0);
 const saving = ref(false);
@@ -40,24 +68,15 @@ const formOptions: VbenFormProps = {
   schema: [
     {
       component: 'Input',
-      componentProps: { placeholder: '请输入字典名称' },
-      fieldName: 'dictName',
-      label: '字典名称',
-    },
-    {
-      component: 'Input',
-      componentProps: { placeholder: '请输入字典类型' },
-      fieldName: 'dictType',
-      label: '字典类型',
+      componentProps: { placeholder: '请输入字典名称或字典类型' },
+      fieldName: 'keyword',
+      label: '关键字',
     },
     {
       component: 'Select',
       componentProps: {
         allowClear: true,
-        options: [
-          { label: '正常', value: '0' },
-          { label: '停用', value: '1' },
-        ],
+        options: STATUS_OPTIONS,
         placeholder: '请选择状态',
       },
       fieldName: 'status',
@@ -71,30 +90,60 @@ const formOptions: VbenFormProps = {
 const gridOptions: VxeTableGridOptions = {
   columns: [
     { title: '序号', type: 'seq', width: 60 },
-    { field: 'dictName', minWidth: 160, title: '字典名称' },
-    { field: 'dictType', minWidth: 220, title: '字典类型' },
+    {
+      field: 'name',
+      formatter: ({ cellValue }: any) => displayText(cellValue),
+      minWidth: 160,
+      sortable: true,
+      title: '字典名称',
+    },
+    {
+      field: 'code',
+      formatter: ({ cellValue }: any) => displayText(cellValue),
+      minWidth: 220,
+      sortable: true,
+      title: '字典类型',
+    },
     { field: 'status', slots: { default: 'status' }, title: '状态', width: 90 },
-    { field: 'remark', minWidth: 160, title: '备注' },
-    { field: 'createTime', title: '创建时间', width: 170 },
-    { fixed: 'right', slots: { default: 'action' }, title: '操作', width: 190 },
+    {
+      field: 'remark',
+      formatter: ({ cellValue }: any) => displayText(cellValue),
+      minWidth: 160,
+      title: '备注',
+    },
+    {
+      field: 'createdAt',
+      formatter: ({ cellValue }: any) => formatDateTime(cellValue),
+      sortable: true,
+      title: '创建时间',
+      width: 170,
+    },
+    { fixed: 'right', slots: { default: 'action' }, title: '操作', width: 150 },
   ],
   height: 'auto',
   keepSource: true,
   pagerConfig: {},
   proxyConfig: {
     ajax: {
-      query: async ({ page }, formValues) =>
-        await getDictTypeListApi(page, formValues ?? {}),
+      query: async ({ page, sort }, formValues) =>
+        await getDictTypeListApi(
+          {
+            ...page,
+            sortBy: sort?.sortBy || undefined,
+            sortOrder: sort?.order || undefined,
+          },
+          formValues ?? {},
+        ),
     },
   },
   toolbarConfig: { custom: true, refresh: true, zoom: true },
 };
 
 const typeModalOpen = ref(false);
-const editingTypeId = ref<null | number>(null);
+const editingTypeId = ref<null | string>(null);
 
 function blankTypeForm() {
-  return { dictName: '', dictType: '', status: '0', remark: '' };
+  return { code: '', name: '', status: 'enabled', remark: '' };
 }
 
 const typeForm = reactive(blankTypeForm());
@@ -105,38 +154,42 @@ function openCreateType() {
   typeModalOpen.value = true;
 }
 
-function openEditType(row: SysDictType) {
+function openEditType(row: DictTypeItem) {
   editingTypeId.value = row.dictId;
   Object.assign(typeForm, {
-    dictName: row.dictName ?? '',
-    dictType: row.dictType,
-    status: row.status || '0',
+    code: row.code ?? '',
+    name: row.name ?? '',
+    status: row.status || 'enabled',
     remark: row.remark ?? '',
   });
   typeModalOpen.value = true;
 }
 
 async function saveType() {
-  if (!typeForm.dictName.trim() || !typeForm.dictType.trim()) {
-    message.warning('请填写字典名称和字典类型');
+  const editingId = editingTypeId.value;
+  const isEditing = editingId !== null;
+  if (!typeForm.name.trim() || (!isEditing && !typeForm.code.trim())) {
+    message.warning(isEditing ? '请填写字典名称' : '请填写字典名称和字典类型');
     return;
   }
-  if (!/^[a-z][a-z0-9_]*$/.test(typeForm.dictType.trim())) {
+  if (!isEditing && !/^[a-z][a-z0-9_]*$/.test(typeForm.code.trim())) {
     message.warning('字典类型需以小写字母开头,只能包含小写字母、数字和下划线');
     return;
   }
   saving.value = true;
   try {
-    const payload = {
-      dictName: typeForm.dictName.trim(),
-      dictType: typeForm.dictType.trim(),
-      status: typeForm.status,
-      remark: typeForm.remark,
-      ...(editingTypeId.value ? { dictId: editingTypeId.value } : {}),
-    };
-    await (editingTypeId.value
-      ? updateDictTypeApi(payload)
-      : addDictTypeApi(payload));
+    await (isEditing
+      ? updateDictTypeApi(editingId, {
+          name: typeForm.name.trim(),
+          status: typeForm.status,
+          remark: typeForm.remark,
+        })
+      : addDictTypeApi({
+          code: typeForm.code.trim(),
+          name: typeForm.name.trim(),
+          status: typeForm.status,
+          remark: typeForm.remark,
+        }));
     message.success('保存成功');
     typeModalOpen.value = false;
     refreshKey.value++;
@@ -145,42 +198,29 @@ async function saveType() {
   }
 }
 
-function removeType(row: SysDictType) {
-  Modal.confirm({
-    content: `确认删除字典「${row.dictName}」?其下字典数据将一并删除`,
-    okText: '删除',
-    okType: 'danger',
-    onOk: async () => {
-      await deleteDictTypeApi(row.dictId);
-      message.success('已删除');
-      refreshKey.value++;
-    },
-    title: '删除字典',
-  });
-}
-
 const dataListOpen = ref(false);
-const currentType = ref<SysDictType>();
+const currentType = ref<DictTypeItem>();
 const dataLoading = ref(false);
-const dataRows = ref<SysDictData[]>([]);
+const dataRows = ref<DictItemDetail[]>([]);
 
 async function loadDictData() {
-  if (!currentType.value) {
+  const type = currentType.value;
+  if (!type) {
     return;
   }
   dataLoading.value = true;
   try {
-    const { items } = await getDictDataListApi(
-      { currentPage: 1, pageSize: 500 },
-      { dictType: currentType.value.dictType },
-    );
-    dataRows.value = items;
+    const detail = await getDictTypeDetailApi(type.dictId);
+    dataRows.value = detail?.items ?? [];
+    if (detail) {
+      currentType.value = { ...type, ...detail };
+    }
   } finally {
     dataLoading.value = false;
   }
 }
 
-function openData(row: SysDictType) {
+function openData(row: DictTypeItem) {
   currentType.value = row;
   dataRows.value = [];
   dataListOpen.value = true;
@@ -188,87 +228,111 @@ function openData(row: SysDictType) {
 }
 
 const dataColumns = [
-  { dataIndex: 'dictLabel', key: 'dictLabel', title: '字典标签', width: 160 },
-  { dataIndex: 'dictValue', key: 'dictValue', title: '字典键值', width: 140 },
-  { dataIndex: 'dictSort', key: 'dictSort', title: '排序', width: 70 },
+  {
+    customRender: ({ text }: any) => displayText(text),
+    dataIndex: 'itemValue',
+    key: 'itemValue',
+    title: '字典标签',
+    width: 160,
+  },
+  {
+    customRender: ({ text }: any) => displayText(text),
+    dataIndex: 'itemKey',
+    key: 'itemKey',
+    title: '字典键值',
+    width: 140,
+  },
+  {
+    customRender: ({ text }: any) => displayText(text),
+    dataIndex: 'sort',
+    key: 'sort',
+    title: '排序',
+    width: 70,
+  },
   { key: 'status', title: '状态', width: 90 },
-  { key: 'action', title: '操作', width: 130 },
+  { key: 'action', title: '操作', width: 90 },
 ];
 
 const dataModalOpen = ref(false);
-const editingCode = ref<null | number>(null);
+const editingItemId = ref<null | string>(null);
 
 function blankDataForm() {
   return {
-    dictLabel: '',
-    dictValue: '',
-    dictSort: 0,
-    status: '0',
-    remark: '',
+    extJson: '',
+    itemKey: '',
+    itemValue: '',
+    sort: 0,
+    status: 'enabled',
   };
 }
 
 const dataForm = reactive(blankDataForm());
 
 function openCreateData() {
-  editingCode.value = null;
+  editingItemId.value = null;
   Object.assign(dataForm, blankDataForm(), {
-    dictSort: dataRows.value.length,
+    sort: dataRows.value.length,
   });
   dataModalOpen.value = true;
 }
 
-function openEditData(row: SysDictData) {
-  editingCode.value = row.dictCode;
+function openEditData(row: DictItemDetail) {
+  editingItemId.value = row.dictItemId;
   Object.assign(dataForm, {
-    dictLabel: row.dictLabel,
-    dictValue: row.dictValue,
-    dictSort: row.dictSort ?? 0,
-    status: row.status || '0',
-    remark: row.remark ?? '',
+    extJson: row.extJson ? JSON.stringify(row.extJson, null, 2) : '',
+    itemKey: row.itemKey ?? '',
+    itemValue: row.itemValue ?? '',
+    sort: row.sort ?? 0,
+    status: row.status || 'enabled',
   });
   dataModalOpen.value = true;
 }
 
 async function saveData() {
-  if (!dataForm.dictLabel.trim() || !dataForm.dictValue.trim()) {
+  if (!dataForm.itemValue.trim() || !dataForm.itemKey.trim()) {
     message.warning('请填写字典标签和字典键值');
     return;
+  }
+  let extJson: Record<string, unknown> | undefined;
+  const extJsonText = dataForm.extJson.trim();
+  if (extJsonText) {
+    try {
+      const parsed: unknown = JSON.parse(extJsonText);
+      if (
+        parsed === null ||
+        typeof parsed !== 'object' ||
+        Array.isArray(parsed)
+      ) {
+        message.warning('扩展 JSON 必须为 JSON 对象');
+        return;
+      }
+      extJson = parsed as Record<string, unknown>;
+    } catch {
+      message.warning('扩展 JSON 格式不正确');
+      return;
+    }
   }
   saving.value = true;
   try {
     const payload = {
-      dictType: currentType.value?.dictType,
-      dictLabel: dataForm.dictLabel.trim(),
-      dictValue: dataForm.dictValue.trim(),
-      dictSort: dataForm.dictSort,
+      itemKey: dataForm.itemKey.trim(),
+      itemValue: dataForm.itemValue.trim(),
+      sort: dataForm.sort,
       status: dataForm.status,
-      remark: dataForm.remark,
-      ...(editingCode.value ? { dictCode: editingCode.value } : {}),
+      ...(extJson === undefined ? {} : { extJson }),
     };
-    await (editingCode.value
-      ? updateDictDataApi(payload)
-      : addDictDataApi(payload));
+    const editingId = editingItemId.value;
+    if (editingId !== null) {
+      await updateDictItemApi(editingId, payload);
+    } else if (currentType.value?.dictId) {
+      await addDictItemApi({ ...payload, dictId: currentType.value.dictId });
+    }
     message.success('保存成功');
     dataModalOpen.value = false;
     await loadDictData();
   } finally {
     saving.value = false;
   }
-}
-
-function removeData(row: SysDictData) {
-  Modal.confirm({
-    content: `确认删除字典数据「${row.dictLabel}」?`,
-    okText: '删除',
-    okType: 'danger',
-    onOk: async () => {
-      await deleteDictDataApi(row.dictCode);
-      message.success('已删除');
-      await loadDictData();
-    },
-    title: '删除字典数据',
-  });
 }
 </script>
 
@@ -283,16 +347,13 @@ function removeData(row: SysDictData) {
     </template>
     <template #status="{ row }">
       <BaseStatusTag
-        :text="row.status === '0' ? '正常' : '停用'"
-        :tone="row.status === '0' ? 'green' : undefined"
+        :text="statusText(row.status)"
+        :tone="statusTone(row.status)"
       />
     </template>
     <template #action="{ row }">
       <Button size="small" type="link" @click="openData(row)">数据</Button>
       <Button size="small" type="link" @click="openEditType(row)">编辑</Button>
-      <Button danger size="small" type="link" @click="removeType(row)">
-        删除
-      </Button>
     </template>
   </BaseSearchTablePage>
 
@@ -300,31 +361,31 @@ function removeData(row: SysDictData) {
     v-model:open="typeModalOpen"
     :confirm-loading="saving"
     ok-text="保存"
-    :title="editingTypeId ? '编辑字典' : '新增字典'"
+    :title="editingTypeId !== null ? '编辑字典' : '新增字典'"
     wrap-class-name="base-modal-sm"
     @ok="saveType"
   >
     <Form layout="vertical">
       <FormItem label="字典名称" required>
-        <Input v-model:value="typeForm.dictName" placeholder="如:用户性别" />
+        <Input
+          v-model:value="typeForm.name"
+          :maxlength="100"
+          placeholder="如:用户性别"
+        />
       </FormItem>
       <FormItem label="字典类型" required>
         <Input
-          v-model:value="typeForm.dictType"
+          v-model:value="typeForm.code"
+          :disabled="editingTypeId !== null"
+          :maxlength="50"
           placeholder="如:sys_user_sex"
         />
       </FormItem>
       <FormItem label="状态">
-        <Select
-          v-model:value="typeForm.status"
-          :options="[
-            { label: '正常', value: '0' },
-            { label: '停用', value: '1' },
-          ]"
-        />
+        <Select v-model:value="typeForm.status" :options="STATUS_OPTIONS" />
       </FormItem>
       <FormItem label="备注">
-        <Textarea v-model:value="typeForm.remark" :rows="3" />
+        <Textarea v-model:value="typeForm.remark" :maxlength="255" :rows="3" />
       </FormItem>
     </Form>
   </Modal>
@@ -332,12 +393,12 @@ function removeData(row: SysDictData) {
   <Modal
     v-model:open="dataListOpen"
     :footer="null"
-    :title="`字典数据 - ${currentType?.dictName ?? ''}`"
+    :title="`字典数据 - ${currentType?.name || currentType?.code || '-'}`"
     wrap-class-name="base-modal-lg"
   >
     <div class="mb-3 flex items-center justify-between">
       <span class="text-sm text-gray-500">
-        字典类型:{{ currentType?.dictType }}
+        字典类型:{{ displayText(currentType?.code) }}
       </span>
       <Button type="primary" @click="openCreateData">新增数据</Button>
     </div>
@@ -346,32 +407,24 @@ function removeData(row: SysDictData) {
       :data-source="dataRows"
       :loading="dataLoading"
       :pagination="false"
-      :row-key="(row: SysDictData) => row.dictCode"
+      :row-key="(row: DictItemDetail) => row.dictItemId"
       size="small"
       :scroll="{ y: 460 }"
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'status'">
           <BaseStatusTag
-            :text="record.status === '0' ? '正常' : '停用'"
-            :tone="record.status === '0' ? 'green' : undefined"
+            :text="statusText(record.status)"
+            :tone="statusTone(record.status)"
           />
         </template>
         <template v-else-if="column.key === 'action'">
           <Button
             size="small"
             type="link"
-            @click="openEditData(record as SysDictData)"
+            @click="openEditData(record as DictItemDetail)"
           >
             编辑
-          </Button>
-          <Button
-            danger
-            size="small"
-            type="link"
-            @click="removeData(record as SysDictData)"
-          >
-            删除
           </Button>
         </template>
       </template>
@@ -381,33 +434,39 @@ function removeData(row: SysDictData) {
   <Modal
     v-model:open="dataModalOpen"
     :confirm-loading="saving"
-    :title="editingCode ? '编辑字典数据' : '新增字典数据'"
+    :title="editingItemId !== null ? '编辑字典数据' : '新增字典数据'"
     wrap-class-name="base-modal-sm"
     @ok="saveData"
   >
     <Form layout="vertical" class="mt-4">
       <div class="base-form-grid-1">
         <FormItem label="字典标签" required>
-          <Input v-model:value="dataForm.dictLabel" placeholder="如:男" />
-        </FormItem>
-        <FormItem label="字典键值" required>
-          <Input v-model:value="dataForm.dictValue" placeholder="如:0" />
-        </FormItem>
-        <FormItem label="排序">
-          <InputNumber v-model:value="dataForm.dictSort" :min="0" />
-        </FormItem>
-        <FormItem label="状态">
-          <Select
-            v-model:value="dataForm.status"
-            :options="[
-              { label: '正常', value: '0' },
-              { label: '停用', value: '1' },
-            ]"
+          <Input
+            v-model:value="dataForm.itemValue"
+            :maxlength="100"
+            placeholder="如:男"
           />
         </FormItem>
+        <FormItem label="字典键值" required>
+          <Input
+            v-model:value="dataForm.itemKey"
+            :maxlength="50"
+            placeholder="如:0"
+          />
+        </FormItem>
+        <FormItem label="排序">
+          <InputNumber v-model:value="dataForm.sort" :min="0" />
+        </FormItem>
+        <FormItem label="状态">
+          <Select v-model:value="dataForm.status" :options="STATUS_OPTIONS" />
+        </FormItem>
       </div>
-      <FormItem label="备注">
-        <Textarea v-model:value="dataForm.remark" :rows="2" />
+      <FormItem label="扩展 JSON">
+        <Textarea
+          v-model:value="dataForm.extJson"
+          placeholder="可选，需为 JSON 对象"
+          :rows="2"
+        />
       </FormItem>
     </Form>
   </Modal>

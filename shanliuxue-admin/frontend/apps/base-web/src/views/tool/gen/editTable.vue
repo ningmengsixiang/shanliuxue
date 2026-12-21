@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { SysDictType } from '#/api/system-admin';
+import type { DictTypeItem } from '#/api/system-admin';
 import type { GenTable, GenTableColumn } from '#/api/tool/gen';
 
 import { computed, onMounted, ref } from 'vue';
@@ -25,7 +25,7 @@ import {
 } from 'ant-design-vue';
 
 import {
-  getDictTypeOptionselectApi,
+  getDictTypeOptionsApi,
   getMenuTreeselectApi,
 } from '#/api/system-admin';
 import {
@@ -46,7 +46,7 @@ const activeTab = ref('basic');
 const info = ref<GenTable>({} as GenTable);
 const columns = ref<GenTableColumn[]>([]);
 const allTables = ref<GenTable[]>([]);
-const dictTypes = ref<SysDictType[]>([]);
+const dictTypes = ref<DictTypeItem[]>([]);
 const menuTree = ref<any[]>([]);
 const subColumns = ref<GenTableColumn[]>([]);
 
@@ -90,7 +90,7 @@ const columnNameOptions = computed(() =>
 );
 
 const dictTypeOptions = computed(() =>
-  dictTypes.value.map((d) => ({ label: d.dictName, value: d.dictType })),
+  dictTypes.value.map((d) => ({ label: d.name || d.code, value: d.code })),
 );
 
 const subTableOptions = computed(() =>
@@ -119,7 +119,7 @@ onMounted(async () => {
   try {
     const [detail, dicts, menus] = await Promise.all([
       getGenDetailApi(tableId),
-      getDictTypeOptionselectApi(),
+      getDictTypeOptionsApi(),
       getMenuTreeselectApi(),
     ]);
     info.value = detail.info;

@@ -10,6 +10,8 @@ interface PlusListResult<T> {
 interface PageQuery {
   currentPage: number;
   pageSize: number;
+  sortBy?: string;
+  sortOrder?: string;
 }
 
 export interface MenuTreeNode {
@@ -73,40 +75,68 @@ export function deleteMenuApi(menuId: number) {
   return requestClient.delete(`/system/menu/${menuId}`);
 }
 
-export interface SysDictType {
-  createTime?: string;
-  dictId: number;
-  dictName?: string;
-  dictType: string;
+export interface DictTypeItem {
+  code: string;
+  createdAt?: null | string;
+  dictId: string;
+  itemCount?: null | number;
+  name: string;
+  remark?: null | string;
+  status?: string;
+  updatedAt?: null | string;
+}
+
+export interface DictItemDetail {
+  createdAt?: null | string;
+  dictCode?: string;
+  dictId: string;
+  dictItemId: string;
+  dictName?: null | string;
+  extJson?: null | Record<string, unknown>;
+  itemKey: string;
+  itemValue: string;
+  sort?: null | number;
+  status?: string;
+  updatedAt?: null | string;
+}
+
+export interface DictTypeDetail extends DictTypeItem {
+  items: DictItemDetail[];
+}
+
+export interface DictTypeCreatePayload {
+  code: string;
+  name: string;
   remark?: string;
   status?: string;
 }
 
-export interface SysDictData {
-  cssClass?: string;
-  dictCode: number;
-  dictLabel: string;
-  dictSort?: number;
-  dictType?: string;
-  dictValue: string;
-  isDefault?: string;
-  listClass?: string;
-  remark?: string;
+export type DictTypeUpdatePayload = Omit<DictTypeCreatePayload, 'code'>;
+
+export interface DictItemCreatePayload {
+  dictId: string;
+  extJson?: Record<string, unknown>;
+  itemKey: string;
+  itemValue: string;
+  sort?: number;
   status?: string;
 }
+
+export type DictItemUpdatePayload = Omit<DictItemCreatePayload, 'dictId'>;
 
 export async function getDictTypeListApi(
   page: PageQuery,
   formValues: Record<string, any>,
 ) {
-  const res = await requestClient.get<PlusListResult<SysDictType>>(
-    '/system/dict/type/list',
+  const res = await requestClient.get<PlusListResult<DictTypeItem>>(
+    '/shlx/sys/dicts',
     {
       params: {
-        pageNum: page.currentPage,
+        page: page.currentPage,
         pageSize: page.pageSize,
-        dictName: formValues?.dictName || undefined,
-        dictType: formValues?.dictType || undefined,
+        sortBy: page.sortBy || undefined,
+        sortOrder: page.sortOrder || undefined,
+        keyword: formValues?.keyword || undefined,
         status: formValues?.status || undefined,
       },
     },
@@ -114,69 +144,53 @@ export async function getDictTypeListApi(
   return { items: res.rows ?? [], total: res.total ?? 0 };
 }
 
-export async function getDictTypeDetailApi(dictId: number) {
-  const res = await requestClient.get<{ data?: SysDictType }>(
-    `/system/dict/type/${dictId}`,
+export async function getDictTypeDetailApi(dictId: string) {
+  const res = await requestClient.get<{ data?: DictTypeDetail }>(
+    `/shlx/sys/dicts/${dictId}`,
   );
   return res.data;
 }
 
-export function addDictTypeApi(data: Record<string, any>) {
-  return requestClient.post('/system/dict/type', data);
+export function addDictTypeApi(data: DictTypeCreatePayload) {
+  return requestClient.post('/shlx/sys/dicts', data);
 }
 
-export function updateDictTypeApi(data: Record<string, any>) {
-  return requestClient.put('/system/dict/type', data);
+export function updateDictTypeApi(dictId: string, data: DictTypeUpdatePayload) {
+  return requestClient.put(`/shlx/sys/dicts/${dictId}`, data);
 }
 
-export function deleteDictTypeApi(dictId: number) {
-  return requestClient.delete(`/system/dict/type/${dictId}`);
+export async function getDictItemDetailApi(dictItemId: string) {
+  const res = await requestClient.get<{ data?: DictItemDetail }>(
+    `/shlx/sys/dict-items/${dictItemId}`,
+  );
+  return res.data;
 }
 
-export async function getDictDataListApi(
-  page: PageQuery,
-  formValues: Record<string, any>,
+export function addDictItemApi(data: DictItemCreatePayload) {
+  return requestClient.post('/shlx/sys/dict-items', data);
+}
+
+export function updateDictItemApi(
+  dictItemId: string,
+  data: DictItemUpdatePayload,
 ) {
-  const res = await requestClient.get<PlusListResult<SysDictData>>(
-    '/system/dict/data/list',
-    {
-      params: {
-        pageNum: page.currentPage,
-        pageSize: page.pageSize,
-        dictType: formValues?.dictType || undefined,
-        dictLabel: formValues?.dictLabel || undefined,
-        status: formValues?.status || undefined,
-      },
-    },
-  );
-  return { items: res.rows ?? [], total: res.total ?? 0 };
+  return requestClient.put(`/shlx/sys/dict-items/${dictItemId}`, data);
 }
 
-export async function getDictDataDetailApi(dictCode: number) {
-  const res = await requestClient.get<{ data?: SysDictData }>(
-    `/system/dict/data/${dictCode}`,
-  );
-  return res.data;
-}
-
-export function addDictDataApi(data: Record<string, any>) {
-  return requestClient.post('/system/dict/data', data);
-}
-
-export function updateDictDataApi(data: Record<string, any>) {
-  return requestClient.put('/system/dict/data', data);
-}
-
-export function deleteDictDataApi(dictCode: number) {
-  return requestClient.delete(`/system/dict/data/${dictCode}`);
-}
-
-/** 字典类型下拉 GET /system/dict/type/optionselect */
-export async function getDictTypeOptionselectApi() {
-  const res = await requestClient.get<{ data?: SysDictType[] }>(
-    '/system/dict/type/optionselect',
-  );
-  return res.data ?? [];
+/** 字典类型下拉：新接口无 optionselect，从 GET /shlx/sys/dicts 分页拉全量 */
+export async function getDictTypeOptionsApi() {
+  const pageSize = 100;
+  const list: DictTypeItem[] = [];
+  for (let page = 1; ; page += 1) {
+    const res = await requestClient.get<PlusListResult<DictTypeItem>>(
+      '/shlx/sys/dicts',
+      { params: { page, pageSize } },
+    );
+    const rows = res.rows ?? [];
+    list.push(...rows);
+    if (rows.length < pageSize || list.length >= (res.total ?? 0)) break;
+  }
+  return list;
 }
 
 export interface SysConfig {
