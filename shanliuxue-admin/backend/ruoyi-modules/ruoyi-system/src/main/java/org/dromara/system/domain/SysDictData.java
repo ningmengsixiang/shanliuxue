@@ -64,6 +64,16 @@ public class SysDictData extends TenantEntity {
      */
     private String remark;
 
+    /**
+     * 状态：enabled / disabled（I1-03；存量 NULL 按 enabled 兼容读取）
+     */
+    private String status;
+
+    /**
+     * 扩展 JSON（I1-03；对应 sys_dict_data.ext_json）
+     */
+    private String extJson;
+
     public boolean getDefault() {
         return SystemConstants.YES.equals(this.isDefault);
     }
