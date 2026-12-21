@@ -38,4 +38,9 @@ public class SysDictType extends TenantEntity {
      */
     private String remark;
 
+    /**
+     * 状态：enabled / disabled（I1-03；存量 NULL 按 enabled 兼容读取）
+     */
+    private String status;
+
 }
