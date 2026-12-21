@@ -47,12 +47,18 @@ jobs:
       - name: Install frontend dependencies
         working-directory: shanliuxue-admin/frontend
         run: pnpm install --frozen-lockfile
+      - name: Lint
+        working-directory: shanliuxue-admin/frontend
+        run: pnpm lint
       - name: Type check
         working-directory: shanliuxue-admin/frontend
         run: pnpm check:type
       - name: Unit tests
         working-directory: shanliuxue-admin/frontend
         run: pnpm test:unit
+      - name: Dependency audit (high and above)
+        working-directory: shanliuxue-admin/frontend
+        run: pnpm audit --audit-level=high --registry=https://registry.npmjs.org
 
   dependency-review:
     if: github.event_name == 'pull_request'
