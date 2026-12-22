@@ -1,0 +1,62 @@
+EVD-002 TC-087 verification transcript (local, 2026-12-22 Asia/Shanghai)
+tested_commit: 8b70b2ea4db22d99050e34e78fc54b9405774b88
+environment: local macOS; OpenJDK 17; MySQL shanliuxue_admin; Redis db2; API http://localhost:8085
+command: node /tmp/tc087_verify.mjs (password/captcha login flow via /auth/code + encrypted /auth/login first)
+
+=== HTTP FLOW ===
+CASE code=tc087_mxy5xcgf
+HTTP POST /shlx/sys/dicts -> 200 code= 200 msg= 操作成功 len= 266
+PASS create dict type
+DICT_ID=2135220578896879618
+HTTP GET /shlx/sys/dicts?keyword=tc087_mxy5xcgf&status=enabled&page=1&pageSize=10 -> 200 code= 200 msg= 查询成功 len= 270
+PASS list keyword+status enabled finds new type
+HTTP GET /shlx/sys/dicts?keyword=tc087_mxy5xcgf&status=disabled&page=1&pageSize=10 -> 200 code= 200 msg= 查询成功 len= 45
+PASS status disabled filter excludes enabled type
+HTTP POST /shlx/sys/dict-items -> 200 code= 200 msg= 操作成功 len= 338
+PASS create item beta
+HTTP POST /shlx/sys/dict-items -> 200 code= 200 msg= 操作成功 len= 328
+PASS create item alpha
+HTTP POST /shlx/sys/dict-items -> 200 code= 200 msg= 操作成功 len= 329
+PASS create item gamma
+HTTP GET /shlx/sys/dicts/2135220578896879618 -> 200 code= 200 msg= 操作成功 len= 1143
+PASS detail items sorted by sort ascending
+HTTP GET /system/dict/data/type/tc087_mxy5xcgf -> 200 code= 200 msg= 操作成功 len= 670
+PASS option lookup before disable includes enabled items
+HTTP PUT /shlx/sys/dict-items/2135220579114983425 -> 200 code= 200 msg= 操作成功 len= 330
+PASS update item sort 10->35
+HTTP GET /shlx/sys/dicts/2135220578896879618 -> 200 code= 200 msg= 操作成功 len= 1143
+PASS sort adjustment reflected in item order
+HTTP PUT /shlx/sys/dict-items/2135220579245006850 -> 200 code= 200 msg= 操作成功 len= 322
+PASS disable item gamma
+HTTP GET /shlx/sys/dicts/2135220578896879618 -> 200 code= 200 msg= 操作成功 len= 1144
+PASS disabled item remains readable by detail
+PASS new-option eligible items exclude disabled
+HTTP GET /system/dict/data/type/tc087_mxy5xcgf -> 200 code= 200 msg= 操作成功 len= 457
+PASS option lookup excludes disabled item after cache evict
+HTTP GET /system/dict/data/list?dictType=tc087_mxy5xcgf&pageNum=1&pageSize=10 -> 200 code= 200 msg= 查询成功 len= 680
+PASS management data list still shows disabled item (existing data readable)
+HTTP GET /shlx/sys/dicts?keyword=tc087_mxy5xcgf&status=enabled&page=1&pageSize=10 -> 200 code= 200 msg= 查询成功 len= 270
+PASS list still returns type after item disable
+HTTP PUT /shlx/sys/dicts/2135220578896879618 -> 200 code= 200 msg= 操作成功 len= 259
+PASS disable dict type
+HTTP GET /shlx/sys/dicts?keyword=tc087_mxy5xcgf&status=enabled&page=1&pageSize=10 -> 200 code= 200 msg= 查询成功 len= 45
+PASS disabled type excluded from enabled list
+HTTP GET /shlx/sys/dicts?keyword=tc087_mxy5xcgf&status=disabled&page=1&pageSize=10 -> 200 code= 200 msg= 查询成功 len= 271
+PASS disabled type appears in disabled list
+HTTP GET /shlx/sys/dicts/2135220578896879618 -> 200 code= 200 msg= 操作成功 len= 1145
+PASS disabled type remains readable by detail
+HTTP PUT /shlx/sys/dicts/2135220578896879618 -> 200 code= 200 msg= 操作成功 len= 258
+PASS restore type enabled
+RESULT PASS fails=0
+
+=== DB EVIDENCE AND CLEANUP ===
+DB type: ((2135220578896879618, 'tc087_mxy5xcgf', 'TC087 数据字典 mxy5xcgf', 'enabled'),)
+DB items: (('alpha', '首选', 20, 'enabled', None), ('gamma', '将停用', 30, 'disabled', None), ('beta', '次选', 35, 'enabled', '{"tone": "blue"}'))
+operlog rows (title like 字典): 25
+cleanup codes: ['tc087_mxy5i82a', 'tc087_mxy5m2pr', 'tc087_mxy5xcgf']
+types after cleanup: 0
+items after cleanup: 0
+
+=== TEST SUMMARY ===
+ShlxSysDictIntegrationTest: Tests run 5, Failures 0, Errors 0, Skipped 0; BUILD SUCCESS
+ShlxSysDictContractTest (previous run): 1 passed
