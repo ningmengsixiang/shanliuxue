@@ -75,7 +75,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   client.addResponseInterceptor({
     fulfilled: async (response) => {
       const code = (response?.data as any)?.code;
-      if (code === 401 || code === 40101 || code === 40102) {
+      if (code === 401 || code === 40_101 || code === 40_102) {
         await doReAuthenticate();
         throw new Error((response.data as any)?.msg || '认证失败');
       }
