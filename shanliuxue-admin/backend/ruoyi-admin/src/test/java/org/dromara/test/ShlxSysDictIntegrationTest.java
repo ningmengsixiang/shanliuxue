@@ -309,10 +309,10 @@ class ShlxSysDictIntegrationTest {
             ShlxDictTypeVo detail = dictService.getDict(Long.valueOf(dict.getDictId()));
             assertTrue(detail.getItems().stream().anyMatch(
                 v -> item.getDictItemId().equals(v.getDictItemId()) && "disabled".equals(v.getStatus())));
-            // 模板字典标签读取仍包含停用项（已有数据仍可读取）
+            // 新选项不得再提供停用项；已有业务数据的标签仍可读取
             List<SysDictDataVo> templateRows = templateDictTypeService.selectDictDataByType(code);
-            assertNotNull(templateRows);
-            assertTrue(templateRows.stream().anyMatch(v -> "st_key".equals(v.getDictValue())));
+            assertTrue(templateRows == null || templateRows.stream().noneMatch(v -> "st_key".equals(v.getDictValue())));
+            assertEquals("停用项", templateDictDataService.selectDictLabel(code, "st_key"));
 
             // 停用字典类型：status 过滤排除，但按 id 详情可读
             ShlxDictTypeUpdateBo typeUb = new ShlxDictTypeUpdateBo();

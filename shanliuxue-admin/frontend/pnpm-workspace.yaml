@@ -94,6 +94,7 @@ overrides:
   node-forge@<=1.4.2: '>=1.4.3'
   node-forge@<=1.4.3: '>=1.4.4'
   node-forge@>=0.1.2 <=1.4.2: '>=1.4.3'
+  parse5: 8.1.1
   pinia: 'catalog:'
   postcss: 8.5.35
   postcss-selector-parser: 7.2.1

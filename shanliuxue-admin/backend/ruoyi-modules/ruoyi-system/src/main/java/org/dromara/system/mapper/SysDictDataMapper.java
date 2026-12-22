@@ -24,6 +24,8 @@ public interface SysDictDataMapper extends BaseMapperPlus<SysDictData, SysDictDa
         return selectVoList(
             new LambdaQueryWrapper<SysDictData>()
                 .eq(SysDictData::getDictType, dictType)
+                .and(w -> w.eq(SysDictData::getStatus, "enabled")
+                    .or().isNull(SysDictData::getStatus))
                 .orderByAsc(SysDictData::getDictSort));
     }
 }
