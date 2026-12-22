@@ -26,7 +26,7 @@ changelog:
 - API-001 v1.1.0：282/282 operation 字段增补指针 + FIELD-MAP + x-required-headers（148 写 operation）；API-002 155 op；OpenAPI 门禁 PASS。
 - 数据 DDL 文档：DDL-001（已应用 slx_appointment/sys_role）+ DDL-002（剩余 84 NEW_SLX + 6 EXTEND 草案）；全 95 表映射；尚无完整正式迁移。
 - 治理：`scripts/ai-gates/run_all.sh` ALL DOC GATES PASS；CI docs-gates success。
-- 已通过验收：TC-089 / EVD-001 仅 1 条；193 条未执行（必须开发后实测，不属于前置）。
+- 已通过验收：TC-089 / EVD-001、TC-087 / EVD-002 共 2 条；192 条未执行（必须开发后实测，不属于前置）。
 - 新增前置文档：DDL-REVIEW-001、CLAR-CORRIGENDA-001、DESIGN-TOKEN-DECISION-001、PERMISSION-MAP-001、TEST-DATA-001、PIA-001、DESIGN-TRACE-001、RELEASE-READINESS-001、CONTRACT-GAPS-001。
 
 ## 3. 尚未关闭（恢复开发前必须处理）
