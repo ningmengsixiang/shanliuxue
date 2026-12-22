@@ -26,7 +26,7 @@ jobs:
         run: mvn -B -ntp -DskipTests compile
       - name: Unit tests for I1 slices
         working-directory: shanliuxue-admin/backend
-        run: mvn -B -ntp -DskipTests=false -Dtest=ShlxSystemParamServiceTest,ShlxAppointmentSlaServiceTest,ShlxAppointmentServiceTest,ShlxSysDictContractTest -Dsurefire.failIfNoSpecifiedTests=false test
+        run: mvn -B -ntp -DskipTests=false -Dtest=ShlxSystemParamServiceTest,ShlxAppointmentSlaServiceTest,ShlxAppointmentServiceTest,ShlxSysDictContractTest,ShlxSysUserContractTest -Dsurefire.failIfNoSpecifiedTests=false test
 
   frontend-typecheck-unit-tests:
     runs-on: ubuntu-latest
