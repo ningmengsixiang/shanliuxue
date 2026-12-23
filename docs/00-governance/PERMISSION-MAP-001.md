@@ -2,21 +2,35 @@
 project_id: shanliuxue
 doc_id: PERMISSION-MAP-001
 doc_type: GAP
-spec_version: 0.1.0
+spec_version: 0.2.0
 status: 草稿
 owner: 安全设计（架构/后端）
-updated_at: 2026-12-20
+updated_at: 2026-12-23
 changelog:
+  - 0.2.0 | 2026-12-23 | 用户批准 A3/A4/A5（CR 授权）：role_key 采用已落库 canonical 9 码并作废旧 PRD 码；130 个 x-permission 全建 F 点并按功能域授权（导出拆分后 131 个 F、381 条 role_menu、10 M/55 C 隐藏菜单）；biz_data_scope 9 角色落库（A5）；sys:role:edit 超管/系统管理员可编辑+服务层硬校验规则；新增 final_perm/final_menu/final_grant CSV 记录、幂等差额 DDL 与 MySQL 验证；§8 逐条标注拍板
   - 0.1.0 | 2026-12-20 | 按 PRE-05 建立 9 角色×35 功能级 seed→130 个 x-permission→282 operation/菜单候选→负向用例候选的权限地图；逐项标明只读冲突、通配符、孤码、API-only 与待确认
 ---
 
 # 权限映射 PERMISSION-MAP-001（PRE-05）
 
-> 对应 [PRE-DEV-001](PRE-DEV-001.md) PRE-05，[GAP-001](GAP-001.md) GAP-001-20。**0.1.0 草稿；候选；未落库；未实现；未执行。** 只新增本文与机读配套 [PERMISSION-MAP-001.csv](PERMISSION-MAP-001.csv)，不改任何冻结/既有文档，不新增 EVD。
+> 对应 [PRE-DEV-001](PRE-DEV-001.md) PRE-05，[GAP-001](GAP-001.md) GAP-001-20。**0.2.0：A3/A4/A5 已经 2026-12-23 批准并回写种子/文档（见 §10）；但服务层鉴权、字段级授权与 TC/EVD 仍未实现/未执行，本文不代表验收通过。** 0.1.0 的推导与待确认项作为历史依据保留。
 
 > ⚠️ **不得把 35 条功能级权限（或本文的 130 个接口权限码）说成“已全部按钮级实现”。** 本文能提供的是文档级权限地图与待确认缺口；不是实现、不是授权已经生效、不是验收通过。
 
+> ✅ **2026-12-23 已批准回写（A3/A4/A5，视为 CR 授权）**：canonical 角色码、131 个 F 权限点与 381 条授权、9 个 `biz_data_scope` 已在 base/full SQL 与本地/临时库验证（见 §10）。**但服务层 `@SaCheckPermission` 硬校验、`sys:role:edit` 超管保护、字段级授权与 TC/EVD 仍属后续切片，本版不等于验收通过。**
+
 ## 0. 先读结论
+
+> **1.2.0 回写结论（2026-12-23 用户批准 A3/A4/A5；详见 §10）**
+>
+> - **角色码（A3）**：9 个角色 canonical `role_key` 采用已落库值——`superadmin / operation_lead / content_operator / content_auditor / certification_auditor / finance / customer_service / data_analyst / system_admin`；PRD V1.1 旧码（`super_admin / ops_lead / content_editor / moderator / cert_reviewer / support / analyst / sys_admin`，`finance` 同名）作废，PRD-002 v1.1.0 已回写映射。
+> - **权限点（A4）**：API-001 非空 `x-permission` 去重 **130** 个；导出申请/审批拆分新增 `sys:export:apply`，最终建 **131** 个 F 点（`menu_id 3001–3131`），并按 PERMISSION-MAP 候选建 **10 个 M（3200–3209）+55 个 C（3210–3264）** 隐藏菜单（前端组件未实现，`visible=1/component=null/perms=''`）。6 个非 GET `x-permission:null` 写接口按例外不建码。
+> - **授权（A4）**：`sys_role_menu` 共 **381** 条（超管 131、运营负责人 119、内容运营 33、内容审核 15、认证审核 11、财务 12、客服 14、数据分析 34、系统管理员 12）；18 处只读冲突已改 view 码，数据分析无任何写码（仅 `analytics:export`、`sys:export:apply` 自助例外）；原 I1-02 的 127 条语义保留/扩展（`user:status:review` 因无 API 挂点不建点）。
+> - **数据范围（A5）**：`sys_role` 新增 `biz_data_scope`，9 角色赋值 `ALL / ALL（不含系统账号）/ CONTENT / COMMUNITY / CERT / FINANCE / ASSIGNED / ALL_READONLY / SYSTEM`；列 `varchar(32)` 带枚举注释，幂等差额脚本 `reports/validation/RBAC-biz-data-scope-DDL.sql`。
+> - **角色编辑规则**：`sys:role:edit` 超管与系统管理员均可编辑；**服务层硬校验“只有超管能改动超管角色/授予超管角色”**（实现归后续切片）。
+> - **验证**：本地 `shanliuxue_admin` 与临时库 fresh import base/full 均为 131 F / 10 M / 55 C / 381 授权 / 9 scope，种子块与差额脚本二次执行幂等；`check_slx_rbac.py` 与 `run_all.sh` 全绿。MySQL 执行明细见 §10.7。
+>
+> 以下 0.1.0 历史推导（130 码、18 冲突、79 API-only、通配展开等）保留作为依据；其“待确认”状态已在 §8.1 逐条标注。
 
 **已实算的硬事实（2026-12-20，从源文件抽取，不是实现探测）**
 
@@ -59,8 +73,8 @@ changelog:
 | 107 | 数据分析 | `data_analyst` | `analyst` | 20 | 聚合数据，只读 |
 | 108 | 系统管理员 | `system_admin` | `sys_admin` | 5 | 系统配置，不含业务敏感数据 |
 
-- **角色码冲突（未擅改）**：9 个中只有 `finance` 两套一致；其余 8 个不同（如 PRD `ops_lead` vs I1-02 `operation_lead`、`content_editor` vs `content_operator`、`moderator` vs `content_auditor`）。两个来源都有原文，本文不放 AI 自定改名；CSV 同时保存 `role_key_sql`/`role_key_prd`。本表 join 用 role_id / role_name（PM-OPEN-01）。
-- **数据范围未落**：I1-02 给 101–108 的 `data_scope` 均写 `1`（模板值），`biz_data_scope` 全 NULL；PRD §3.1 的逐角色默认范围在上表，但未写成种子（PM-OPEN-07）。DATA-001 还记 Q-04 未裁。
+- **角色码已裁决（A3，2026-12-23）**：canonical 采用已落库 `role_key`（见上表第 3 列）；PRD V1.1 §3.1 旧码（第 4 列）作废，仅保留为历史映射。CSV `role_key_sql`/`role_key_prd` 两列继续保留以便追溯；PRD-002-admin v1.1.0 已新增 canonical 映射小节。
+- **数据范围已落（A5，2026-12-23）**：`sys_role.biz_data_scope` 已按 PRD §3.1 赋值（见 §10.4）；运营负责人 `ALL` 注释明确“不含系统账号”，系统账号可见性由 `sys:user:view` 等功能权限与服务层过滤共同控制，不另设枚举。`data_scope` 仍为 RuoYi 模板值，不与业务范围混用；DATA-001 Q-04 若仍需调整由 DDL/数据代理线处理。
 - **多角色并集/职责分离**：PRD §3.1 注“一人可兼多角色，权限取并集”，且同一业务申请人与审批人不得同一账号。后者不是权限码可解决（SC-088）；不可用“给了审批码”代替业务校验。
 
 ## 3. 权限层次与不可越过的口径
@@ -185,14 +199,18 @@ API-001 x-permission（130 码；273/282 个 op 非空）      ← 接口级契�
 
 类型：`EXACT` 32 个（seed 原码可在 API 找到）；`WILDCARD` 2 个（19 个具体 API 码）；`NO_API` 1 个。**对账不是授权**：对应 seed 等级（§4.1/CSV role_grant）仍有语义冲突 §4.5。
 
-### 4.3 2 个通配符的 19 个展开（待确认，不是 x-permission）
+### 4.3 2 个通配符的 19 个展开（A4 已裁决：展开为具体码）
+
+> **2026-12-23 拍板（PM-OPEN-04）**：`content:*:edit`、`content:*:publish` 不保留通配 `perms`，按下列 19 个具体码建 F 点并授权；通配字符串不得作为运行时权限值。
 
 - `content:*:edit` → 12 个：`content:case:edit`、`content:credit:edit`、`content:faculty:edit`、`content:hot:edit`、`content:league:edit`、`content:lecture:edit`、`content:major:edit`、`content:plan:edit`、`content:project:edit`、`content:ranking:edit`、`content:source:edit`、`content:university:edit`
 - `content:*:publish` → 7 个：`content:credit:publish`、`content:lecture:publish`、`content:major:publish`、`content:plan:publish`、`content:project:publish`、`content:ranking:publish`、`content:university:publish`
 - 通配符字符串不是 API-001 里的任何 x-permission 值，不能在运行时直接匹配；若直接用现有 sys_menu.perms，则 ops-lead 等内容角色得不到相应权限。建议改为上述具体码（需改 seed/菜单授权的 CR）；另外 `content:university:import`、`content:university:export` 等并不属于两条通配符，仍为 API-only。
 - 1 个没有 API 挂点的 seed：`user:status:review`（0 个 operation 的 x-permission）。`API-USER-STATUS-UPDATE` 只要求 `user:status`（禁言/封禁/解除共用）。“永久封禁复核”无独立后端挂点，不能落地为权限（PM-OPEN-05）。
 
-### 4.4 API-only：79 个 x-permission 在 35 seed 中无对应行
+### 4.4 API-only：79 个 x-permission 在 35 seed 中无对应行（A4 已裁决：全量建点+按域授权）
+
+> **2026-12-23 拍板（PM-OPEN-03/12）**：130 个 API 码（导出拆分后 131）全部建 F 点；原 79 个 API-only 码按 PRD §3.1 角色功能域、§8.1/§8.2 菜单与 Q11 审批口径补授权（机读结果 `record_type=final_grant`，汇总见 §10.3）。字段级敏感授权（PM-OPEN-13）仍不在本次范围。
 
 这些码在 API-001 是有效契约（有 operation 使用），但 `permission_matrix.csv` 没有角色级依据。**未授给任何角色、也没有默认拒绝之外的所有权判断**；需用户/架构逐域确认（PM-OPEN-03）。其中 PRD V1.1 §8.2 还有 3 个 seed 没有的“系统权限”功能（数据字典、导出中心、审批中心），对应的 5 个码是 `sys:dict:view`、`sys:dict:edit`、`sys:export:view`、`sys:approval:view`、`sys:approval:approve`；其余 74 个也待确认。
 
@@ -281,7 +299,9 @@ ugc:topic:view
 ```
 </details>
 
-### 4.5 「只读」等种子等级不能直接当 API 授权：18 个冲突
+### 4.5 「只读」等种子等级不能直接当 API 授权：18 个冲突（A4 已裁决：只读改 view）
+
+> **2026-12-23 拍板（PM-OPEN-02）**：18 处只读单元统一授予对应 view 码；只读角色（尤其数据分析 107）不得持有任何写码，门禁 `check_slx_rbac.py` 强制该不变式（仅放行 `analytics:export` 与 `sys:export:apply` 两个自助动作）。下表保留作为替换依据。
 
 `permission_matrix.csv` 有等级，但 I1-02 的 `sys_role_menu` 只按“非—即授码”落库。若之后拿这些确切 `sys_menu.perms` 给 `@SaCheckPermission` 判：**17 个只读单元的 exact seed 码**在 API-001 上存在写 op（另 1 个 `content:*:edit` 的只读格展开成 12 个写码）会冲突。下表是候选 view 替代（API-001 中现成存在，待确认；确认后才可回写种子/CR）。
 
@@ -329,6 +349,7 @@ ugc:topic:view
 - 以上 273 个受保护 op 全在 10 个一级菜单内；此外有 9 个 null op（认证/文件/App 汇款配置），在 CSV 中 `menu_l1` 为 `—（非菜单）` 或标候选，不计入上表。
 - **PRD §4.1 未单列的候选二级页（7 个 API 码）**：`content:faculty:view/edit` → 内容中心 / 院校库（院系）；`content:source:view/edit` → 内容中心 / 院校库（数据源登记）；`finance:account:view/edit` → 交易中心 / 汇款审核（收款账户）；`message:record:view` → 触达与配置 / 消息记录。均标 `menu_basis=候选（PRD V1.1 §4.1 未单列）`，不得当已批准菜单。
 - 现有 `sys_menu` 只有：3000 隐藏分组（`闪留学权限点`）+ 3001–3035 的 35 个 F 型行；没有实际页面 M/C。故「角色→权限码→菜单→接口」的菜单段仍是候选，不可冒称已落库（PM-OPEN-11/12）。
+- **2026-12-23 已落库（A4，PM-OPEN-11/12）**：旧 3000–3035 区段整体重写为 10 个 M（3200–3209）+55 个 C（3210–3264）+131 个 F（3001–3131）；M/C 依据本章候选菜单生成，因前端组件/路由未实现，统一 `visible='1'`（隐藏）、`component=NULL`、`perms=''`，仅 F 携带精确权限码。菜单名与父子关系机读见 `record_type=final_menu`。
 - 全量 130 码的 `api_ids`、`op_count`、`write_count`、`menu_*` 在 CSV `record_type=api_perm`；全量 282 个接口在 `record_type=api_op`（`path` 为 API-001 的 path，不含 server 前缀 `/api`）。
 
 ## 6. 样本关键端点（明确到 method/path/permission/负向）
@@ -372,21 +393,21 @@ ugc:topic:view
 
 | ID | 待确认 | 证据 | 建议确认人 |
 | --- | --- | --- | --- |
-| PM-OPEN-01 | 角色码冲突：PRD §3.1 与 I1-02 的 role_key 9 中仅 finance 相同（8 个不同） | §2；CSV role_key_sql / role_key_prd 两列都保留 | 架构 / 用户；先选 canonical 再改种子 |
-| PM-OPEN-02 | 等级语义 + 18 个只读冲突：不能把 18 个只读格直接当 API 授权；17 exact 冲突 + 1 通配只读 | §4.5 候选 view 替代表；CSV semantic_conflict_readonly_as_write | 用户 / 产品 / 架构；批准 view 替换后才可回写 seed |
-| PM-OPEN-03 | 79 个 API-only x-permission 无角色归属（含 view/export/审批等）；PRD §8.2 只补充了 5 个系统权限码 | §4.4 全清单；CSV api_only_unseeded | 用户 / 架构逐域决定；未定前默认拒绝 |
-| PM-OPEN-04 | 2 个 seed 通配符不是 x-permission，展开 19 个具体码；30 个等价码未进 sys_menu.perms | §4.3；CSV wildcard_pending | 架构 / 用户：明确用具体 19 码替换通配符 |
-| PM-OPEN-05 | user:status:review 在 API 无挂点；API-USER-STATUS-UPDATE 仅 user:status | §4.3；CSV no_api_match | 用户 / 架构：新增复核端点和权限，或并入流程 |
-| PM-OPEN-06 | SC-045 Given 与 seed 冲突：内容运营在 seed 的 content:*:publish=—，无“提交发布”接口 | §6 第 3 行；BDD-001 / TC-001；seed 第 11 行 | 产品 / 测试：重定前置或补提交发布设计 |
-| PM-OPEN-07 | 数据范围未落：biz_data_scope 全 NULL、data_scope=1；PRD §3.1 的默认数据范围（全部/内容线/…）未种 | §2；DATA-001 Q-04；I1-02 报告 | 产品 / 架构：确认逐角色 biz_data_scope 后落种子 |
-| PM-OPEN-08 | sys:role:edit 口径三处不同：PRD §3.3 写仅超管；§8.2 系统管理员◐；seed 系统管理员=编辑。“不可授超管”需业务校验 | §6 第 3 行；PRD §8.2；seed sys:role:edit | 用户 / 产品：选定；权限码不能替代限制 |
-| PM-OPEN-09 | sys:export:approve 是审批/驳回码，但 seed 以编辑授给财务、数据分析；同码难分申请人与审批人 | §6 第 8 行；CSV sys:export:approve 的 role_grant notes | 财务 / 产品 / 架构：拆申请与审批码或加业务校验 |
-| PM-OPEN-10 | 6 个非 GET 的 x-permission:null（2 公开 + 4 仅登录）是否接受；“每个写接口有权限码”字面为 147/153 | §3.2；CSV contract_login_only / contract_public | 架构 / 安全：接受 ASM-API-04 例外，或升版补码 |
-| PM-OPEN-11 | 菜单只是候选：无 M/C 页面菜单；7 个码在 PRD §4.1 未单列（院系/数据源/收款账户/消息记录） | §5；CSV menu_basis=候选（…未单列） | 架构：确定菜单、component 与 menu_id |
-| PM-OPEN-12 | 现有 sys_menu 只有 35 个 F 点；130 个 x-permission 未成 sys_menu.perms：79 API-only、19 通配展开、仅 32 exact 命名 | §3.1、§4.2；I1-02 SQL；CSV api_perm | 架构 / 后端：建 130 权限点并入角色授权（需 CR） |
-| PM-OPEN-13 | S2–S4 字段级/未成年人合规：谁可看完整手机号、证件、银行卡、导出；缺逐角色字段白名单 | PRD §3.2/§9.2；PRE-07；本表只有功能权限 | 法务 / 安全：确认字段级授权、X-Sensitive-Token、保留/导出 |
-| PM-OPEN-14 | CLAR-016 的后台管理员名单、角色分配、各审批人名单未给（上线前置，不阻断本文） | PRD-002 / CLAR-REG-001 CLAR-016 | 用户 / 业务负责人 |
-| PM-OPEN-15 | 零实现/零 EVD：MATRIX 194 行中仅既有 TC-089 通过（EVD-001）；本文不改 MATRIX、无新增执行 | MATRIX.csv；§7；本文为候选 | 测试 / 实现：实现后再逐条执行 |
+| PM-OPEN-01 | 角色码冲突：PRD §3.1 与 I1-02 的 role_key 9 中仅 finance 相同（8 个不同） | §2；CSV role_key_sql / role_key_prd 两列都保留 | 架构 / 用户；先选 canonical 再改种子 <br>**【2026-12-23 已拍板 A3】** canonical role_key 用已落库 9 码；PRD V1.1 旧码作废，PRD-002 v1.1.0 已回写。 |
+| PM-OPEN-02 | 等级语义 + 18 个只读冲突：不能把 18 个只读格直接当 API 授权；17 exact 冲突 + 1 通配只读 | §4.5 候选 view 替代表；CSV semantic_conflict_readonly_as_write | 用户 / 产品 / 架构；批准 view 替换后才可回写 seed <br>**【2026-12-23 已拍板 A4】** 18 处只读冲突改 view 码；只读角色不持写码（门禁强制）。 |
+| PM-OPEN-03 | 79 个 API-only x-permission 无角色归属（含 view/export/审批等）；PRD §8.2 只补充了 5 个系统权限码 | §4.4 全清单；CSV api_only_unseeded | 用户 / 架构逐域决定；未定前默认拒绝 <br>**【2026-12-23 已拍板 A4】** 131 个 F 点全建，79 个 API-only 按功能域/PRD §8/Q11 补授权（final_grant）。字段级 PM-OPEN-13 仍开放。 |
+| PM-OPEN-04 | 2 个 seed 通配符不是 x-permission，展开 19 个具体码；30 个等价码未进 sys_menu.perms | §4.3；CSV wildcard_pending | 架构 / 用户：明确用具体 19 码替换通配符 <br>**【2026-12-23 已拍板 A4】** 2 个通配按 19 个具体码展开，不保留通配 perms。 |
+| PM-OPEN-05 | user:status:review 在 API 无挂点；API-USER-STATUS-UPDATE 仅 user:status | §4.3；CSV no_api_match | 用户 / 架构：新增复核端点和权限，或并入流程 <br>**【仍开放】** 无 API 挂点，本版不建 `user:status:review` F 点；待新增独立复核端点/权限或并入现有 `user:status` 流程（实现切片再裁）。 |
+| PM-OPEN-06 | SC-045 Given 与 seed 冲突：内容运营在 seed 的 content:*:publish=—，无“提交发布”接口 | §6 第 3 行；BDD-001 / TC-001；seed 第 11 行 | 产品 / 测试：重定前置或补提交发布设计 <br>**【仍开放】** SC-045 Given 与“提交发布”接口缺失的冲突未在本版解决；不改冻结 BDD/TC/MATRIX，待产品/测试重定前置。`sys:role:edit` 的角色编辑规则已由 PM-OPEN-08 单独拍板。 |
+| PM-OPEN-07 | 数据范围未落：biz_data_scope 全 NULL、data_scope=1；PRD §3.1 的默认数据范围（全部/内容线/…）未种 | §2；DATA-001 Q-04；I1-02 报告 | 产品 / 架构：确认逐角色 biz_data_scope 后落种子 <br>**【2026-12-23 已拍板 A5】** 9 角色 `biz_data_scope` 落库（§10.4），运营 ALL 不含系统账号以列注释+服务层过滤体现。 |
+| PM-OPEN-08 | sys:role:edit 口径三处不同：PRD §3.3 写仅超管；§8.2 系统管理员◐；seed 系统管理员=编辑。“不可授超管”需业务校验 | §6 第 3 行；PRD §8.2；seed sys:role:edit | 用户 / 产品：选定；权限码不能替代限制 <br>**【2026-12-23 已拍板】** 超管与系统管理员均可编辑角色（`sys:role:edit`）；**服务层硬校验：只有超管能改动超管角色、授予超管角色**。种子/文档已落，服务层实现归后续切片（SC-045 等仍按既有 BDD 执行）。 |
+| PM-OPEN-09 | sys:export:approve 是审批/驳回码，但 seed 以编辑授给财务、数据分析；同码难分申请人与审批人 | §6 第 8 行；CSV sys:export:approve 的 role_grant notes | 财务 / 产品 / 架构：拆申请与审批码或加业务校验 <br>**【2026-12-23 已拍板 A4】** 导出拆 `sys:export:apply`（创建申请）与 `sys:export:approve`（审批），`sys:export:view` 仅保留 GET 查询；按 Q11，财务/数据分析不再持 `sys:export:approve`，改为 apply+view，运营负责人审批、运营自申请转超管。 |
+| PM-OPEN-10 | 6 个非 GET 的 x-permission:null（2 公开 + 4 仅登录）是否接受；“每个写接口有权限码”字面为 147/153 | §3.2；CSV contract_login_only / contract_public | 架构 / 安全：接受 ASM-API-04 例外，或升版补码 <br>**【2026-12-23 已拍板 A4】** 接受 6 个非 GET `x-permission:null` 写接口的契约例外（login/refresh/logout/otp-send/otp-verify/upload-token），不建权限点；安全评审仍可在后续切片补强。 |
+| PM-OPEN-11 | 菜单只是候选：无 M/C 页面菜单；7 个码在 PRD §4.1 未单列（院系/数据源/收款账户/消息记录） | §5；CSV menu_basis=候选（…未单列） | 架构：确定菜单、component 与 menu_id <br>**【2026-12-23 已拍板 A4】** 按 PERMISSION-MAP 候选建 10 M+55 C 菜单；前端组件未实现前隐藏（visible=1/component=null），路由与页面实现归后续切片。 |
+| PM-OPEN-12 | 现有 sys_menu 只有 35 个 F 点；130 个 x-permission 未成 sys_menu.perms：79 API-only、19 通配展开、仅 32 exact 命名 | §3.1、§4.2；I1-02 SQL；CSV api_perm | 架构 / 后端：建 130 权限点并入角色授权（需 CR） <br>**【2026-12-23 已拍板 A4】** 130 个 API 码 + 导出 apply = 131 个 F 点全部建 `sys_menu` 并完成角色授权（381 条）；机读 `final_perm/final_menu/final_grant`。 |
+| PM-OPEN-13 | S2–S4 字段级/未成年人合规：谁可看完整手机号、证件、银行卡、导出；缺逐角色字段白名单 | PRD §3.2/§9.2；PRE-07；本表只有功能权限 | 法务 / 安全：确认字段级授权、X-Sensitive-Token、保留/导出 <br>**【仍开放】** 字段级/未成年人合规与逐字段白名单、X-Sensitive-Token 策略，需法务/安全确认，不在本权限点回写范围。 |
+| PM-OPEN-14 | CLAR-016 的后台管理员名单、角色分配、各审批人名单未给（上线前置，不阻断本文） | PRD-002 / CLAR-REG-001 CLAR-016 | 用户 / 业务负责人 <br>**【仍开放】** 上线前管理员/审批人名单（CLAR-016）未给，不阻断本版种子。 |
+| PM-OPEN-15 | 零实现/零 EVD：MATRIX 194 行中仅既有 TC-089 通过（EVD-001）；本文不改 MATRIX、无新增执行 | MATRIX.csv；§7；本文为候选 | 测试 / 实现：实现后再逐条执行 <br>**【仍开放】** 零实现/零 EVD：本版仅种子、文档与门禁；TC/BDD/MATRIX 未改，未执行验收，不得宣称验收通过。 |
 
 **最优先（用户/法务一侧）**：PM-OPEN-13 需法务确认；PM-OPEN-01、02、04、06、08 需用户/产品裁决。其余由架构实现；任何确认前都不得把候选写成已定。
 
@@ -401,11 +422,261 @@ ugc:topic:view
 | role_grant | 315 | 9×35 全部格：role_name+seed_perm_code→seed_level 原值；mapping_status / notes；包含 — 格 |
 | api_perm | 130 | 每个 x-permission：api_ids、op_count/write_count、菜单候选、来源、代表负向用例、mapping_status |
 | api_op | 282 | 每个 operation：api_id、method、path、summary、x-permission、api_perm_code、menu_*、负向用例（NEG-<api-id>） |
+| final_perm | 131 | **1.2.0 最终 F 权限码**：130 个 API 非空去重码 + `sys:export:apply`；`record_id=FP-###` |
+| final_menu | 65 | **1.2.0 菜单**：10 M +55 C（`record_id=MENU-<menu_id>`，含 parent/type/visible） |
+| final_grant | 381 | **1.2.0 角色授权**：9 角色×最终码；`record_id=FG-####`，含 role_id/api_perm_code/menu_id/grant_source |
 
 常用列：`record_id`（唯一）、`api_perm_code`（API-001 的 x-permission 原码）、`api_id`（x-api-id）、`seed_perm_code`、`api_perm_codes`/`api_ids`（竖线 `|` 分隔）、`op_count`/`write_count`、`menu_l1`/`menu_l2`/`menu_basis`、`neg_case_id`/`neg_rule`/`neg_case`、`existing_trace`（SC/TC 竖线）、`mapping_status`、`notes`。
 
 只读过滤例：`record_type = api_op AND mapping_status = contract_protected` → 273 个受保护 op；再看 `write` 列得 147。`record_type = api_perm AND mapping_status = api_only_unseeded` → 79。`record_type = role_grant AND mapping_status = semantic_conflict_readonly_as_write` → 18。`record_type = api_op` 中每个 `neg_case_id` 唯一，共 282。
 
-**复算/验证**：`python3 scripts/ai-gates/check_slx_rbac.py` → PASS：9 角色、35 权限点、127 role_menu（base/full 相同）。`python3 scripts/ai-gates/check_docs_structure.py` → 文档 frontmatter/相对链接 PASS（本文件写完后复跑）。这两条只证明 seed 与文档结构，**不证明** API 权限映射已在运行时生效。
+**复算/验证（1.2.0）**：`PYTHONPATH=<pydeps> python3 scripts/ai-gates/check_slx_rbac.py` → PASS：9 角色 canonical+scope、131 F perms（130 API+export:apply）、10 M/55 C、381 role_menu（各角色点数见 §10.3）、数据分析只读不变式、租户套餐同步、base/full 块一致。`bash scripts/ai-gates/run_all.sh` 全绿（详见 §10.8）。
 
-改动限制：本文件只新增两个文件：[PERMISSION-MAP-001.md](PERMISSION-MAP-001.md) 与 [PERMISSION-MAP-001.csv](PERMISSION-MAP-001.csv)。未改 `permission_matrix.csv`、API-001、BDD、TC、MATRIX、SQL 或 README；未 git commit。**下一轮若采纳 §4.5 的 view 替换或 §4.4 的 79 码归属，必须走 CR / 版本回写，不可直接改冻结原文来“让测试变绿”。**
+改动限制（1.2.0 已获 2026-12-23 CR 授权）：本版按 A3/A4/A5 仅改 [PERMISSION-MAP-001.md](PERMISSION-MAP-001.md)/[.csv](PERMISSION-MAP-001.csv)、`scripts/ai-gates/check_slx_rbac.py`、base/full `ry_vue_5.X.sql` 的 SHLX RBAC 种子区、PRD-002-admin，并新增幂等差额脚本；未改 API-001（contract agent 线）、CR-REG-001/READINESS-003/README/AGENTS/DATA-*/PRD-001/TC/BDD/MATRIX/API-002。`permission_matrix.csv` 保留为 0.1.0 历史依据，不回改；旧 35 F/127 授权的语义由 final_* 记录承接。
+
+
+## 10. 1.2.0 回写落地（A3/A4/A5，2026-12-23 用户批准）
+
+> 本节是 0.2.0 的落地记录。机读明细：CSV `final_perm`（131）、`final_menu`（65）、`final_grant`（381）；SQL：base/full `ry_vue_5.X.sql` 尾部 `-- SLX RBAC 1.2.0` 块（两文件逐字节一致）；差额 DDL：[RBAC-biz-data-scope-DDL.sql](../../shanliuxue-admin/reports/validation/RBAC-biz-data-scope-DDL.sql)。
+
+### 10.1 范围与版本
+
+- 授权依据：用户 2026-12-23 拍板 A3（canonical 角色码）、A4（130 权限点/只读 view/通配展开/导出拆分/sys:role:edit/6 个 null 例外/候选菜单）、A5（biz_data_scope）。
+- 文档版本：PERMISSION-MAP-001 0.1.0→**0.2.0**；PRD-002-admin 1.0.0→**1.1.0**（status 保持“已冻结”，变更走本次已授权 CR；PRD 旧角色码作废以 canonical 映射回写）。
+- 不包含：API-001.yaml 本体（contract agent 同步导出拆分）、DATA-* 与业务新表 DDL（ddl agent）、sys_oper_log/sys_user 块（PR #36/#41）、TC/BDD/MATRIX/PRD-001/API-002。
+
+### 10.2 最终权限码集合：130 基线 + 导出申请 = 131
+
+从当前 API-001.yaml 静态抽取非空 `x-permission`：282 operation 中 273 个非空、去重 **130** 个；9 个 `null`（3 公开 + 6 仅登录）。套用 A4：
+
+1. **18 处只读冲突改 view**：候选 view 码均已在 130 集合内（`sys:user:view`、`sys:param:view`、`trade:order:view` 等），不新增码。
+2. **2 个通配展开**：`content:*:edit`→12、`content:*:publish`→7，共 19 个具体码，均在 130 内，不保留通配。
+3. **导出拆分新增 1 码**：原 `sys:export:view` 同时挂 GET 查询与 POST 创建导出申请；按 A4 拆为 `sys:export:apply`（POST 创建申请）与 `sys:export:approve`（审批），`sys:export:view` 仅保留 GET。**因此最终 F 点为 131（130 + `sys:export:apply`），而非恰好 130。**
+   - contract agent 会在 API-001 同步把 POST `/sys/export-tasks` 的 `x-permission` 改为 `sys:export:apply`；合并后 API 非空去重将变为 131，门禁以“API 130 + 规则增量 apply”推导，二者一致、不重复计数。
+4. **6 个 null 写接口不建码**：`auth/login`、`auth/refresh`（公开）与 `auth/logout`、`auth/otp/send`、`auth/otp/verify`、`files/upload-token`（仅登录）。
+5. `user:status:review` 无 API 挂点（PM-OPEN-05 仍开放），本版不建 F 点。
+
+<details><summary>最终 131 个 F 权限码（点击展开；与 CSV final_perm 一致）</summary>
+
+- `analytics:export`
+- `analytics:view`
+- `cert:change:review`
+- `cert:change:view`
+- `cert:offer:review`
+- `cert:offer:view`
+- `cert:student:review`
+- `cert:student:view`
+- `cert:teacher:review`
+- `cert:teacher:view`
+- `config:about:edit`
+- `config:about:view`
+- `config:home:edit`
+- `config:home:publish`
+- `config:home:view`
+- `config:invite:edit`
+- `config:invite:view`
+- `config:search:edit`
+- `config:search:view`
+- `config:switch:edit`
+- `config:switch:view`
+- `content:case:edit`
+- `content:case:review`
+- `content:case:view`
+- `content:credit:edit`
+- `content:credit:publish`
+- `content:credit:view`
+- `content:faculty:edit`
+- `content:faculty:view`
+- `content:hot:edit`
+- `content:hot:view`
+- `content:league:edit`
+- `content:league:view`
+- `content:lecture:edit`
+- `content:lecture:publish`
+- `content:lecture:view`
+- `content:major:edit`
+- `content:major:publish`
+- `content:major:view`
+- `content:plan:edit`
+- `content:plan:publish`
+- `content:plan:view`
+- `content:project:edit`
+- `content:project:publish`
+- `content:project:view`
+- `content:ranking:edit`
+- `content:ranking:publish`
+- `content:ranking:view`
+- `content:source:edit`
+- `content:source:view`
+- `content:university:edit`
+- `content:university:export`
+- `content:university:import`
+- `content:university:publish`
+- `content:university:view`
+- `crm:appointment:update`
+- `crm:appointment:view`
+- `crm:lead:update`
+- `crm:lead:view`
+- `dashboard:view`
+- `exam:ai:edit`
+- `exam:ai:view`
+- `exam:other:edit`
+- `exam:other:publish`
+- `exam:other:view`
+- `exam:record:view`
+- `exam:rule:edit`
+- `exam:rule:publish`
+- `exam:rule:view`
+- `exam:translation:edit`
+- `exam:translation:view`
+- `finance:account:edit`
+- `finance:account:view`
+- `finance:remittance:recheck`
+- `finance:remittance:review`
+- `finance:remittance:view`
+- `growth:coupon:edit`
+- `growth:coupon:grant`
+- `growth:coupon:publish`
+- `growth:coupon:view`
+- `growth:points:adjust`
+- `growth:points:approve`
+- `growth:points:edit`
+- `growth:points:view`
+- `message:agreement:edit`
+- `message:agreement:view`
+- `message:cs:edit`
+- `message:cs:view`
+- `message:push:edit`
+- `message:push:view`
+- `message:record:view`
+- `message:template:edit`
+- `message:template:view`
+- `sys:approval:approve`
+- `sys:approval:view`
+- `sys:audit:view`
+- `sys:dict:edit`
+- `sys:dict:view`
+- `sys:export:apply`
+- `sys:export:approve`
+- `sys:export:view`
+- `sys:param:edit`
+- `sys:param:view`
+- `sys:role:edit`
+- `sys:role:view`
+- `sys:user:edit`
+- `sys:user:view`
+- `trade:aftersale:edit`
+- `trade:aftersale:view`
+- `trade:goods:edit`
+- `trade:goods:publish`
+- `trade:goods:view`
+- `trade:order:ship`
+- `trade:order:update`
+- `trade:order:view`
+- `ugc:appeal:review`
+- `ugc:appeal:view`
+- `ugc:city:edit`
+- `ugc:comment:moderate`
+- `ugc:discussion:moderate`
+- `ugc:post:feature`
+- `ugc:post:moderate`
+- `ugc:post:view`
+- `ugc:report:handle`
+- `ugc:report:view`
+- `ugc:sensitive:edit`
+- `ugc:sensitive:view`
+- `ugc:topic:edit`
+- `ugc:topic:view`
+- `user:status`
+- `user:view`
+
+</details>
+
+### 10.3 角色授权汇总（381 条 sys_role_menu）
+
+| role_id | 角色 | canonical role_key | biz_data_scope | F 授权数 | 功能域要点 |
+| --- | --- | --- | --- | ---: | --- |
+| 1 | 超级管理员 | `superadmin` | ALL | 131 | 全量 131 点（含系统域与全部业务域） |
+| 101 | 运营负责人 | `operation_lead` | ALL（不含系统账号） | 119 | 几乎全业务域 + sys:approval/export/dict/param/audit 只读；无 user/role/dict 写 |
+| 102 | 内容运营 | `content_operator` | CONTENT | 33 | 内容编辑/发布/导入导出、院校与考试配置、话题；无社区审核与系统写 |
+| 103 | 内容审核员 | `content_auditor` | COMMUNITY | 15 | 社区审核/举报/申诉/敏感词 + 用户状态处置 |
+| 104 | 认证审核员 | `certification_auditor` | CERT | 11 | 学生/教师/变更/offer 四类认证审核 + 对应 view |
+| 105 | 财务 | `finance` | FINANCE | 12 | 收款账户/汇款审与复核/订单售后只读/导出申请；无导出审批 |
+| 106 | 客服 | `customer_service` | ASSIGNED | 14 | CRM 线索预约、订单发货/更新、售后、积分调整；无审批/财务写 |
+| 107 | 数据分析 | `data_analyst` | ALL_READONLY | 34 | 全业务 view 只读 + 自助 analytics:export/sys:export:apply；无任何写码 |
+| 108 | 系统管理员 | `system_admin` | SYSTEM | 12 | 用户/角色/参数/字典的 edit+view、审计、导出申请与 view、工作台 |
+| **合计** |  |  |  | **381** | 超管 131 全量；数据分析 34 全只读+2 自助；系统管理员 12 仅系统域 |
+
+- 授权以 `permission_matrix.csv` 35×9 等级为骨架：全权=写动作+view、审核=review 动作+view、编辑=edit 动作+view、只读=仅 view、—=无；再按 PRD §3.1/§8.1/§8.2 与 Q11 补全 79 个 API-only/生命周期码。
+- 导出特例（Q11）：`sys:export:approve` 仅超管/运营负责人（运营审批；运营自申请转超管）；财务、数据分析旧“编辑=可审批”语义移除，改为 `sys:export:apply`+`sys:export:view`。
+- 数据分析只读不变式由门禁强制：除 `analytics:export`（脱敏报表自助导出）与 `sys:export:apply`（导出申请）外无任何写/审批/状态码。
+- 旧 I1-02 的 127 条授权语义已保留或扩展（`user:status:review` 因无端点跳过）；机读逐码对照见 CSV `final_grant`（381 行，含 `grant_source`：seed_level/readonly_view/wildcard_expand/api_only/export_split）。
+
+### 10.4 A5 数据范围落库（biz_data_scope）
+
+`syst_role` 新增列（base/full 建表段与差额脚本一致）：
+
+```sql
+biz_data_scope varchar(32) DEFAULT NULL
+  COMMENT '业务数据范围：ALL=全部（运营负责人 ALL 不含系统账号）/CONTENT=内容线/COMMUNITY=社区内容/CERT=认证材料/FINANCE=资金订单/ASSIGNED=本人跟进或负责/ALL_READONLY=聚合只读/SYSTEM=系统配置（A5，2026-12-23）'
+```
+
+| role_id | role_key | biz_data_scope | 说明 |
+| --- | --- | --- | --- |
+| 1 | superadmin | `ALL` | 超管全部 |
+| 101 | operation_lead | `ALL` | **不含系统账号**：后台用户/系统账号的可见性由 `sys:user:view` 等功能权限与服务层过滤共同控制，不另设枚举值 |
+| 102 | content_operator | `CONTENT` | 内容线 |
+| 103 | content_auditor | `COMMUNITY` | 社区内容 |
+| 104 | certification_auditor | `CERT` | 认证材料 |
+| 105 | finance | `FINANCE` | 资金与订单 |
+| 106 | customer_service | `ASSIGNED` | 本人跟进/负责 |
+| 107 | data_analyst | `ALL_READONLY` | 聚合数据只读 |
+| 108 | system_admin | `SYSTEM` | 系统配置，不含业务敏感数据 |
+
+- 同时补 `is_builtin tinyint(1) NOT NULL DEFAULT 0`（9 个 SHLX 角色=1）。
+- 存量库执行幂等差额：[RBAC-biz-data-scope-DDL.sql](../../shanliuxue-admin/reports/validation/RBAC-biz-data-scope-DDL.sql)（`information_schema` 守卫 ADD + 无条件 MODIFY 注释 + 9 角色 UPDATE，可重复执行）。
+- RuoYi 模板原 `data_scope`（部门数据范围）保留不动，与业务 `biz_data_scope` 分层。
+
+### 10.5 `sys:role:edit` 规则（PM-OPEN-08，2026-12-23 拍板）
+
+- 超管（`superadmin`）与系统管理员（`system_admin`）**均可编辑角色**（功能码 `sys:role:edit`，种子均授）。
+- **服务层硬校验（实现归后续切片）**：只有超管能改动超管角色（role_id=1/`superadmin`），也只有超管能把超管角色授予其他账号；系统管理员可管理普通业务角色，但不得改/授超管。
+- 该约束是服务端业务规则，**不能仅靠菜单/权限码表达**；SC-045 等冻结 BDD 的执行与角色编辑接口的服务层实现留在实现切片，本版不声称已生效。
+
+### 10.6 菜单与租户套餐
+
+- M 10 个：`menu_id 3200–3209`（对应 10 个一级域）；C 55 个：`3210–3264`；F 131 个：`3001–3131`，F 的 `parent_id` 均指向对应 C，C 指向 M。
+- M/C 依据 PERMISSION-MAP 候选菜单生成；前端页面/组件未实现，统一 `visible='1'`（侧边栏隐藏）、`component=NULL`、`path` 保留候选、`perms=''`；F 行 `perms` 精确等于最终码，`menu_type='F'`。
+- 每个菜单 id 经 `FIND_IN_SET` 守卫同步进 `sys_tenant_package.menu_ids`（base/full 一致）；旧 3000–3035 隐藏分组与旧 role_menu 在块内先 `DELETE ... WHERE menu_id BETWEEN 3000 AND 3299` 再插入，保证可重复执行。
+
+### 10.7 MySQL 真实验证（2026-12-23）
+
+客户端：`/opt/homebrew/opt/mysql@8.0/bin/mysql -h127.0.0.1 -uroot -proot --default-character-set=utf8mb4`。
+
+1. **本地存量库 `shanliuxue_admin`**：改写前 9 角色 `biz_data_scope` 全 NULL、菜单 36（3000–3035）、SHLX role_menu 92（101–108）。
+   - 执行 `RBAC-biz-data-scope-DDL.sql` 两次：首次 ADD 列（旧 `varchar(20)`→`varchar(32)`）+ 赋值，第二次 no-op；9 行 scope 正确、`is_builtin=1`。
+   - 执行 base 尾部 RBAC 1.2.0 块两次：第二次结果不变；`sys_menu` 3000–3299 = F131/M10/C55，F 去重码 131，SHLX role_menu（含 role 1）381 行、无 `(role_id,menu_id)` 重复。
+   - 数据分析写码违规查询 = 0（`perms` 非 `:view` 且不在 `analytics:export`/`sys:export:apply`/`%:export` 自助白名单）。
+   - 备注：本地 role_id=1 另有 39 行范围外历史模板菜单（`2001–2079` 流程/业务），非本次种子（base/full 仅给模板 role 3 播种），按“不动无关块”保留；它们不影响 SHLX 权限集合。
+2. **临时库 fresh import**：`slx_fresh_base`（57 表）与 `slx_fresh_full`（102 表）分别整库导入，退出码 0、无 ERROR；两库均为 F131/M10/C55、381 授权、9 scope、列存在；对 fresh 库再执行差额 DDL 无 ERROR（no-op）。验证后两临时库已 `DROP DATABASE`。
+
+### 10.8 门禁结果
+
+- `PYTHONPATH="<agent>/pydeps" python3 scripts/ai-gates/check_slx_rbac.py`：
+
+```text
+PASS: 9 roles canonical+scope, 131 F perms (130 API + export:apply), 10 M/55 C menus,
+381 role_menu grants (superadmin=131, operation_lead=119, content_operator=33,
+content_auditor=15, certification_auditor=11, finance=12, customer_service=14,
+data_analyst=34, system_admin=12), analyst readonly invariant, tenant package, base/full identical
+```
+
+- `bash scripts/ai-gates/run_all.sh`：matrix/coverage/docs-structure/slx-config/**slx-rbac**/api-field-supplements/openapi 全部 PASS，`ALL DOC GATES PASS`。
+
+### 10.9 未完成 / 冲突 / 后续切片
+
+- **契约对账**：`sys:export:apply` 的 API-001 改制由 contract agent 同步；本版按已批规则前向包含。若合并后 API 码集合与本地推导有差异，以规则文档+API 合并结果为准并由门禁复算。
+- **PM-OPEN-05**：`user:status:review` 无端点，未建点；**PM-OPEN-06**：SC-045 提交发布前置冲突未解决；**PM-OPEN-13/14/15**：字段级授权、管理员名单、TC/EVD 执行仍开放。
+- **服务层未实现**：`@SaCheckPermission`、`sys:role:edit` 超管硬校验、`biz_data_scope` 行级过滤、菜单前端路由/组件均为后续实现切片；本版不代表运行时授权生效或验收通过。
+- **旧模板角色**：base/full 中 RuoYi 模板角色 3–11（含 `data_scope` 等）与 `sys_oper_log`/`sys_user` 块未在本次改动范围；新业务表 DDL 由 ddl agent 负责。
+- **授权为文档/种子级**：381 条是菜单-角色关联，实际生效还需后端鉴权、缓存失效与 EVD；不得据此宣称 SC/TC 通过。
