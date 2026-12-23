@@ -3,7 +3,7 @@
 
 校验 base/full 同一 RBAC 种子块：
 - 9 个 SHLX 角色，canonical role_key（A3）与 biz_data_scope（A5）；
-- 131 个 F 权限点：130 个 API-001 非空 x-permission + A4 导出拆分 sys:export:apply；
+- 131 个 F 权限点：API-001 非空 x-permission（1.2.0 起 131 个，已含 A4 导出拆分 sys:export:apply；1.1.0 为 130 + 拆分新增 apply）取并集 {sys:export:apply}；
   perms 集合精确相等；M/C 候选菜单 parent 正确；
 - sys_role_menu 授权集合与 PERMISSION-MAP-001.csv final_grant 完全一致（381 行）；
 - 只读角色（数据分析）不得持有写码，仅允许自助导出申请/报表导出；
@@ -88,8 +88,10 @@ def parse_grants(block):
 def main():
     errs = []
     api_codes = load_api_codes()
-    if len(api_codes) != 130:
-        errs.append(f'API-001 非空 x-permission 数={len(api_codes)}，期望基线 130（导出拆分由 A4 新增 apply）')
+    if len(api_codes) not in (130, 131):
+        errs.append(f'API-001 非空 x-permission 数={len(api_codes)}，期望 130（API-001 1.1.0）或 131（1.2.0 起含 sys:export:apply）')
+    if len(api_codes) == 131 and EXPORT_APPLY not in api_codes:
+        errs.append('API-001 非空 x-permission 数=131 但缺少 sys:export:apply')
     expected_perms = set(api_codes) | {EXPORT_APPLY}
 
     # CSV 期望矩阵
@@ -180,7 +182,7 @@ def main():
         return 1
 
     counts = {rid: len(final_grant[rid]) for rid in ROLES}
-    print('PASS: 9 roles canonical+scope, 131 F perms (130 API + export:apply), '
+    print('PASS: 9 roles canonical+scope, 131 F perms (API ∪ export:apply), '
           '10 M/55 C menus, 381 role_menu grants '
           f'({", ".join(f"{ROLES[r][1]}={counts[r]}" for r in ROLES)}), '
           'analyst readonly invariant, tenant package, base/full identical')
