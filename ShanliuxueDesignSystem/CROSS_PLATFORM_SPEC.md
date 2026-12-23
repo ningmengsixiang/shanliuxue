@@ -70,3 +70,23 @@ ShanliuxueDesignSystem/
 | **底部悬浮操作栏** | `SLXBottomActionBar` | `Row + SLXButton` | `Row + SLXButton` |
 | **积分每日任务行** | `SLXDailyTaskRow` | `SLXDailyTaskRow` | `SLXDailyTaskRow` |
 | **院校大PK对比行** | `SLXPKCompareRow` | `SLXPKCompareRow` | `SLXPKCompareRow` |
+
+---
+
+## 4. Token 资源落地与版本（2026-12-23 三端原生）
+
+机读真源：`AI_SPEC/design-tokens.json` `meta.version = 2.0.0`（CLAR-010 已确认）。三端只允许引用本端资源/常量，不得在页面硬编码色值、字号、间距、圆角、阴影。
+
+| 资源类型 | iOS（UIKit） | Android（Compose/XML） | HarmonyOS（ArkUI） |
+| :--- | :--- | :--- | :--- |
+| 颜色 | `Assets.xcassets` Color Set + `SLXColor` 常量 | `res/values/colors.xml` + `SLXColor` / `ShanliuxueTheme`（Material3 `colorScheme`） | `resources/base/element/color.json`，页面用 `$r('app.color.<name>')`；`SLXColor` 常量同名映射 |
+| 字号 | `SLXFont`（`UIFontMetrics` 动态缩放） | `SLXTypography`（`TextStyle`，sp） | `resources/base/element/string.json`/`float.json` + `SLXFont`（fp） |
+| 间距/圆角/描边 | `SLXSpacing`/`SLXRadius`/`SLXBorder`（pt） | `SLXSpacing`/`SLXRadius`/`SLXBorder`（dp） | `SLXSpacing`/`SLXRadius`/`SLXBorder`（vp） |
+| 阴影 | `SLXShadow`（CALayer） | `SLXShadow`（Compose `Modifier.shadow`；**补 shadow token**） | `SLXShadow`（`.shadow(...)`） |
+| 图标/图片 | `Assets.xcassets` | `drawable*`/vector | `resources/base/media` |
+
+已知实现缺口（依赖评审/工程初始化时修正，见 `DESIGN-TOKEN-DECISION-001.md` 0.2.0 §5.2）：iOS 补 `radius.pill=999`；Android 补 `SLXShadow`、`hairlineWidth` 由 `1.dp` 改 `0.5dp`；HarmonyOS 现状与 JSON 基本一致。
+
+- 组件注册与三端文件路径以 `AI_SPEC/components-registry.json` 为准（17 个组件；`schemaVersion=1.0.0` 是组件表版本，不是 token 版本）。
+- B4 九个 P0 缺页/缺态允许先出组件级低保真并直接实现、设计后审；新增/变更组件须先回写注册表与本对照。
+- 三端不共享业务代码；本文件只约束视觉 token 与组件命名/语义一致，交互、路由与状态见 `docs/02-design/UI-001.md` 2.0.0、`PDD-001.md` 2.0.0。

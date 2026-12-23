@@ -2,12 +2,13 @@
 project_id: shanliuxue
 doc_id: DESIGN-TOKEN-DECISION-001
 doc_type: GAP
-spec_version: 0.1.0
+spec_version: 0.2.0
 status: 草稿
 owner: 设计负责人
-updated_at: 2026-12-20
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-20 | PRE-04：裁决 design-tokens.json v2.0.0 为 App Token 唯一真源；列明冲突映射、采用值、受影响文件/读取路径与回滚点
+  - 0.2.0 | 2026-12-23 | 随三端原生决策（ADR-013 v2 / CLAR-001 修订）撤销 §5.2 的 Flutter 生成路径，改为 iOS/Android/HarmonyOS 三端资源与常量映射；登记 UI-001 2.0.0、PDD-001 2.0.0、SDD-002 2.0.0、CONST-001 1.0.1、CLAR-REG-001 等写回已在 docs/native-3platform-architecture 分支完成（CR 由主控登记/审批）；根设计规范三端适用说明同步。
 ---
 
 # 设计 Token 唯一真源裁决 DESIGN-TOKEN-DECISION-001
@@ -121,7 +122,7 @@ PY
 | iOS | [SLXTokens.swift](../../ShanliuxueDesignSystem/Sources/SLXTokens.swift) | `SLXSpacing` 9 项一致；`SLXShadow` card/elevated 一致；`SLXBorder` 一致。`SLXRadius` 只有 xs..xl（**缺 `pill`**）→ 按 JSON 补 `pill=999`（不得用 9999）。`hairlineWidth = 1/UIScreen.main.scale`，@2x 为 0.5，与 JSON 0.5 一致。 |
 | Android | [SLXTokens.kt](../../ShanliuxueDesignSystem/Android/tokens/SLXTokens.kt) | `SLXSpacing` / `SLXRadius` 一致（`Pill = RoundedCornerShape(50)` 是全胶囊表达式，语义=999，不另立值）；**缺 `SLXShadow` token**，`HairlineWidth = 1.dp` 与 JSON 0.5 不符 → 按 JSON 补 shadow、hairline 改 0.5。 |
 | HarmonyOS | [SLXTokens.ets](../../ShanliuxueDesignSystem/HarmonyOS/tokens/SLXTokens.ets) | spacing、radius（pill=999）、border（0.5）、shadow（card/elevated）与 JSON 一致。 |
-| Flutter App | 无文件（尚未建工程，[SDD-002-app.md](SDD-002-app.md)） | 后续由 JSON 生成 Dart token 常量；不得抄设计规范旧冲突值。 |
+| ~~Flutter App~~ | **已撤销（2026-12-23，ADR-013 v2）**：不再存在 Flutter/Dart 工程与 token 生成路径；三端分别按上方 iOS/Android/HarmonyOS 行落地。历史「由 JSON 生成 Dart token 常量」的建议作废，不得据此新增 Dart 包或代码。 |
 
 - 各组件的实现只引用当前平台 token 常量（如 `SLXSpacing.md`=12、`SLXRadius.sm`=8、`SLXShadow.elevated`），页面不得硬编码数值（[AI_CODING_RULES.md](../../ShanliuxueDesignSystem/AI_SPEC/AI_CODING_RULES.md)）。
 - 2026-12-20 查 `scripts/`、`.github/` 未见 token 生成/对照脚本；若后续建生成器，输入必须是本 JSON。若发现值不一致，按 §6 回滚/重裁，不能以代码反推真源。
@@ -130,16 +131,16 @@ PY
 
 | 文件 | 旧话（待改） | CR 回写动作 |
 |---|---|---|
-| [UI-001.md](UI-001.md) | §1.3「候选机读真源…当前存在冲突」；§3 标题「候选真源」；§3 冲突登记（CLAR-010）；§6 未决「Token 冲突（CLAR-010）」 | 改为「唯一机读真源 design-tokens.json v2.0.0；按 DESIGN-TOKEN-DECISION-001」；删冲突/未决，值按 §4 抄录 |
+| [UI-001.md](UI-001.md) | 旧版「候选真源/冲突待裁」字句 | **2026-12-23 已随 2.0.0 写回**：唯一真源 JSON v2.0.0 + 三端资源映射；CR 待主控登记。 |
 | [闪留学设计规范.md](../../闪留学设计规范.md) | §2.1 的 spacing `md=8`/`base=8`/`20`、radius `sm=6`/`full=9999`、阴影 sm/md/lg 三档；第 5 行 V2.0 称谓 | §3 的 C1–C9 逐条抄录；统一写 `design-tokens.json v2.0.0` |
-| [PDD-001.md](PDD-001.md) | 「…并先裁决 CLAR-010」 | 改为「已按 DESIGN-TOKEN-DECISION-001 裁决；引用 JSON v2.0.0」 |
-| [SDD-002-app.md](SDD-002-app.md) | §1/§3「CLAR-010 未裁」及「裁决前不得…」 | 改为「已裁决，按 DESIGN-TOKEN-DECISION-001；Flutter token 从 JSON 生成」 |
-| [CONST-001.md](../00-governance/CONST-001.md) | 「Token 冲突待 CLAR-010 裁决前不得作为冻结依据」等 | 改为「已裁：JSON v2.0.0 唯一真源」（其余未决项不动） |
-| [CLAR-REG-001.md](../00-governance/CLAR-REG-001.md) | CLAR-010 结论仍写「假设」 | 结论改为已确认的确定句；保留用户 2026-12-17 确认与日期 |
+| [PDD-001.md](PDD-001.md) | 旧版「先裁决 CLAR-010」措辞 | **2026-12-23 已随 2.0.0 写回**：引用 JSON v2.0.0 与三端路由；CR 待主控登记。 |
+| [SDD-002-app.md](SDD-002-app.md) | §1/§3「CLAR-010 未裁」及「裁决前不得…」；旧 Flutter 技术栈 | **2026-12-23 已随 2.0.0 写回**：ADR-013 v2 三端原生（iOS Swift+UIKit / Android Kotlin+Compose / HarmonyOS ArkTS+ArkUI），token 经三端资源/常量落地，Flutter 生成路径撤销；CR 待主控登记。 |
+| [CONST-001.md](../00-governance/CONST-001.md) | 旧版 Token 待裁/未决字句 | **2026-12-23 已随 1.0.1 最小写回**：CLAR-010 已裁 JSON v2.0.0；其余产品约束未改。CR 待主控登记。 |
+| [CLAR-REG-001.md](../00-governance/CLAR-REG-001.md) | CLAR-010 旧结论 | 此前已为已确认确定句；2026-12-23 随 CLAR-001 修订与 CLAR-018/019 登记同步。 |
 | [GAP-001.md](../00-governance/GAP-001.md) / [PRE-DEV-001.md](../00-governance/PRE-DEV-001.md) | GAP-001-12「部分（假设待裁）」、PRE-04「待做」 | 待 CR 回写后再由 lead 改「已裁/完成」；本文不自行改台账 |
 
-- 以上为**待办**，本文件没有修改任何已冻结原文；正式回写须在 [CR-REG-001](../00-governance/CR-REG-001.md) 立 CR（需分配 cr_id 并审批）后执行，并升版本 + changelog。
-- 其它「CLAR-010 未决」的历史/索引字句（READINESS-001 等）由 PRE-03 一致性处理；不得拿旧快照否定本文。
+- 2026-12-23 状态更新：本分支（`docs/native-3platform-architecture`）已完成 UI-001/PDD-001/SDD-002-app/CONST-001/CLAR-REG-001 等文档本体写回并升版；CR 登记/审批与合并由主控在 [CR-REG-001](../00-governance/CR-REG-001.md) 办理，合并前不得宣称 CR 已批准。根《闪留学设计规范.md》《闪留学品牌规范.md》已补三端适用说明，其 §2.1 旧数值的逐处替换仍可在设计后审/下次规范升版完成。
+- 其它「CLAR-010 未决」的历史/索引字句（READINESS-001、DIFF/PACKAGE 等）由主控安排一致性处理；不得拿旧快照否定本文。
 
 ### 5.4 不受影响（边界）
 
@@ -165,7 +166,7 @@ PY
 - **用户确认**：无新增。CLAR-010 已由用户在 2026-12-17「继续」确认（选项 A）；本裁决不要求二次确认。
 - **法务确认**：无。本裁决只涉及视觉 token，不涉个人信息/合同/许可。
 - **仍待办（不阻断本裁决的采用）**：
-  1. 文档治理在 CR-REG-001 立 CR 并获批准后，按 §5.3 回写 1.0.0 原文（不能直接改冻结原文）；这是将 GAP-001-12 从「部分」关为「已闭」的前置。
+  1. 文档本体已在 `docs/native-3platform-architecture` 分支回写（2026-12-23）；CR 登记/审批与合并由主控按 CR-REG-001 办理；GAP-001-12 关闭仍需 CR 批准与 lead 台账更新。
   2. 三端 token 参考实现的缺口按 §5.2 在开发前修正（iOS pill；Android shadow 与 hairline）；不是用户确认点。
   3. lead 更新 PRE-DEV-001 PRE-04 / GAP-001-12 状态并接 README 索引。
 - **完成判据**：本文已给「UI-001 明确唯一真源」的裁决正文与冲突映射；但冻结原文回写前，GAP-001-12 不能宣告关闭。
