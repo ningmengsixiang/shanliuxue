@@ -600,10 +600,24 @@ create table sys_oper_log (
     error_msg         varchar(4000)   default ''                 comment '错误消息',
     oper_time         datetime                                   comment '操作时间',
     cost_time         bigint(20)      default 0                  comment '消耗时间',
+    operator_id       bigint(20)      default null               comment '操作人用户ID（登录用户 userId）',
+    module            varchar(50)     default null               comment '操作模块（@Log.title）',
+    action            varchar(20)     default null               comment '动作枚举名（@Log.businessType.name）',
+    biz_type          varchar(50)     default null               comment '业务对象类型',
+    biz_id            bigint(20)      default null               comment '业务对象ID',
+    permission_code   varchar(80)     default null               comment '权限码（@SaCheckPermission）',
+    request_id        varchar(64)     default null               comment '请求ID（X-Request-Id）',
+    before_json       json                                       comment '变更前快照（写入前脱敏）',
+    after_json        json                                       comment '变更后快照（写入前脱敏）',
+    diff_json         json                                       comment '字段级变更差异（写入前脱敏）',
+    user_agent        varchar(255)    default null               comment 'User-Agent（截断255）',
+    duration_ms       int(11)         default null               comment '耗时毫秒',
     primary key (oper_id),
     key idx_sys_oper_log_bt (business_type),
     key idx_sys_oper_log_s  (status),
-    key idx_sys_oper_log_ot (oper_time)
+    key idx_sys_oper_log_ot (oper_time),
+    key idx_sys_oper_log_bt_bi (biz_type, biz_id),
+    key idx_sys_oper_log_oi_ot (operator_id, oper_time)
 ) engine=innodb comment = '操作日志记录';
 
 

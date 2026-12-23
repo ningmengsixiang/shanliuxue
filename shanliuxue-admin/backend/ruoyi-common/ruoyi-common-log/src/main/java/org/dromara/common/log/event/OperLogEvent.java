@@ -112,4 +112,66 @@ public class OperLogEvent implements Serializable {
      * 消耗时间
      */
     private Long costTime;
+
+    // ------------------------------------------------------------------ I1-05 审计留痕扩展（REQ-ADM-077 / SC-044）
+
+    /**
+     * 操作人用户 ID（登录用户 userId）
+     */
+    private Long operatorId;
+
+    /**
+     * 操作模块（@Log.title）
+     */
+    private String module;
+
+    /**
+     * 动作枚举名（@Log.businessType().name()）
+     */
+    private String action;
+
+    /**
+     * 业务对象类型
+     */
+    private String bizType;
+
+    /**
+     * 业务对象 ID
+     */
+    private Long bizId;
+
+    /**
+     * 目标方法权限码（@SaCheckPermission）
+     */
+    private String permissionCode;
+
+    /**
+     * 请求 ID（X-Request-Id，截断 64）
+     */
+    private String requestId;
+
+    /**
+     * 变更前快照 JSON（写入前脱敏，DATA-001 §6.1）
+     */
+    private String beforeJson;
+
+    /**
+     * 变更后快照 JSON（写入前脱敏，DATA-001 §6.1）
+     */
+    private String afterJson;
+
+    /**
+     * 字段级差异 JSON（写入前脱敏，DATA-001 §6.1）
+     */
+    private String diffJson;
+
+    /**
+     * User-Agent（截断 255）
+     */
+    private String userAgent;
+
+    /**
+     * 耗时毫秒（与 costTime 同源）
+     */
+    private Long durationMs;
 }

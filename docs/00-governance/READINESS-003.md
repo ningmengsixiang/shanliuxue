@@ -5,10 +5,11 @@ doc_type: READINESS
 spec_version: 0.1.0
 status: 草稿
 owner: 文档治理
-updated_at: 2026-12-22
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-20 | 用户要求开发前全量补齐：重评当前状态；取代 READINESS-002 旧快照作为入口；仍不可恢复开发
   - 0.1.1 | 2026-12-22 | 后记：I1-03/I1-04 切片落地；新增 TC-087/EVD-002、TC-046/EVD-003 通过（3/194）
+  - 0.1.2 | 2026-12-23 | 后记：I1-04 前端后台账号页（PR #40）与 I1-05 操作日志（PR #41）提交待评审；HTTP 验收 57 项通过；TC-044 前置属 I2 仍保持未执行（未新增 EVD/MATRIX 未改）
 ---
 
 # 开发前就绪度重评 READINESS-003（当前入口）
@@ -48,3 +49,14 @@ changelog:
 - 新增通过验收：TC-087 / EVD-002（数据字典维护与停用）、TC-046 / EVD-003（停用账号后原令牌返回 40101 且 session_version 加一）。
 - I1 门禁剩余：BDD-ADM-001/002/044 等基础门禁、权限负向（40301）用例、审计留痕、二次验证 / X-Sensitive-Token、前端后台账号页接入（见 `shanliuxue-admin/reports/validation/I1-04-后台账号接口-WIP.md` §5）。
 - 本文件 §1–§4 为 2026-12-20 快照结论，保留不改写；最新推进以本后记与 MATRIX/EVD 为准。
+
+## 6. 后记（2026-12-23）
+
+- 用户 2026-12-23 指示「先用多 Agent 快速开发，开发完之后再做相应的测试，然后提交到 GitHub」后，I1 剩余切片并行推进并提交 PR（均以 `feat/i1-04-admin-user` 为基线，默认只创建 PR、未自动合并）：
+  - I1-04 前端后台账号页：`feat/i1-04-admin-user-frontend`（PR #40），`views/system/user` 切到 `/shlx/sys/users`；`pnpm lint` / `pnpm check:type` / `pnpm test:unit`（315 例）通过；未做浏览器 UI 联调。
+  - I1-05 操作日志（审计留痕）：`feat/i1-05-audit-log`（PR #41），`sys_oper_log` 扩 12 列 + 2 索引、`LogAspect`/事件采集扩展字段与脱敏快照、只读 `GET /shlx/sys/audit-logs`（`sys:audit:view`）；契约 3 例 + 集成 3 例 + Shlx 回归 32 例通过；HTTP 验收 57 项断言全 PASS（记录见 `shanliuxue-admin/reports/validation/assets/I1-05-操作日志HTTP验收-verify.log`）。
+- 本轮未新增 EVD、未改 MATRIX：TC-044 前置「运营通过一个教师入驻审核」依赖 I2 教师入驻审核接口（尚未实现）；以等价写操作（后台账号创建/更新/停用）在 HTTP 层验证「操作人、对象、前后状态、IP、请求 ID、无删除接口」断言，TC-044 仍为「未执行」，待 I2 后按原场景补跑。
+- 权限负向（40301）HTTP 实测：内容运营（role 102）调 `/shlx/sys/audit-logs`、`/shlx/sys/users`、`POST /shlx/sys/users` 均返回 40301；运营负责人（role 101）`GET /shlx/sys/audit-logs` 返回 200（`sys:audit:view` 只读授权生效）。
+- 权限映射缺口（属 PERMISSION-MAP-001 PM-OPEN-03 待确认，未擅改种子）：系统管理员（role 108）已种 `sys:user:edit`/`sys:audit:view`/`sys:param:edit`，但 `GET /shlx/sys/users`、`GET /shlx/sys/params` 因缺 `sys:user:view` / `sys:param:view` 返回 40301；需产品/架构确认 view 码落点后再补种子。
+- I1 门禁剩余（更新）：BDD-ADM-001/002（教师入驻审核、用户列表属 I2 接口）、审计日志前端页与导出、X-Sensitive-Token 二次验证（OTP 发送/校验未实现）、权限 view 码种子与角色授权确认（PM-OPEN-03/07）、登录日志 / 敏感访问日志 / 导出审批 / 审批中心切片。
+- 本文件 §1–§5 为历史快照，保留不改写；最新推进以本后记与 MATRIX/EVD 为准。
