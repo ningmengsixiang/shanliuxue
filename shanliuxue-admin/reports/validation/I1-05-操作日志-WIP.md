@@ -217,3 +217,19 @@ Maven 离线：`mvn -o -Duser.home=/tmp/slx-i1-04-home -Dmaven.repo.local=/tmp/s
 报告：
 
 - `shanliuxue-admin/reports/validation/I1-05-操作日志-WIP.md`（本文件）
+
+## 7. HTTP 验收记录（2026-12-23，主控集成验证）
+
+- 环境：合并 `feat/i1-04-admin-user-frontend` + `feat/i1-05-audit-log` 后 `mvn -o -DskipTests package` 打包（`ruoyi-admin.jar`），JDK17，`--server.port=8085`，MySQL `shanliuxue_admin`（已执行差值脚本）+ Redis db2。
+- 脚本与日志：`shanliuxue-admin/reports/validation/assets/I1-05-操作日志HTTP验收-i105_verify.mjs`、`.../I1-05-操作日志HTTP验收-verify.log`。
+- 结果：**57 项断言 PASS，0 FAIL**（`exit 0`）：
+  - 账号创建/更新/停用（带 `X-Request-Id: IT-I105-<suffix>-create|update|disable`）后查询 `GET /shlx/sys/audit-logs`：`operatorId=1`、`operatorName=admin`、`module=后台账号|后台账号-停用`、`action=INSERT|UPDATE`、`permissionCode=sys:user:edit`、`requestMethod/requestPath`、`requestId` 与请求头一致、`bizType=sys_user`、`bizId=userId`、`ip`、`userAgent`、`success=true`、`durationMs`、`createdAt` 均已落库并回显。
+  - `beforeJson/afterJson/diffJson` 真实反映变更（更新：realName `审计临时A`→`审计临时A改` 且 diffJson 同值；停用：status `enabled`→`disabled`）；快照含掩码手机号 `138****5678`，**无明文手机号、无明文初始密码**。
+  - 过滤/分页/排序：`keyword+action=UPDATE+success=true` → 2 行；`module=后台账号` 精确匹配 → INSERT+UPDATE 2 行；`pageSize=2` 分页 total≥3；`sortBy=createdAt&sortOrder=asc` 顺序正确；`pageSize=1000`、`sortBy=evil`、`success=maybe`、`createdAtFrom=not-a-date` 均返回 40001。
+  - 只读约束：`POST/PUT/DELETE/PATCH /shlx/sys/audit-logs` 均 405（无写/删/改端点）。
+  - DB 核对：`sys_oper_log` 行 operator_id=1、module=后台账号、action=UPDATE、biz_type=sys_user、biz_id=userId、permission_code=sys:user:edit、status=0、after_json.real_name=审计临时A改。
+  - 权限负向（40301）：内容运营（role 102）`GET /shlx/sys/audit-logs`、`GET/POST /shlx/sys/users` 均 40301；运营负责人（role 101）`GET /shlx/sys/audit-logs` 200（只读授权生效）、`DELETE` 被拒。
+  - 权限映射缺口观察（PM-OPEN-03，未擅改种子）：系统管理员（role 108）`GET /shlx/sys/audit-logs` 200；`GET /shlx/sys/users`、`GET /shlx/sys/params` 返回 40301（种子只有 `sys:user:edit`/`sys:param:edit`，缺 `sys:user:view`/`sys:param:view`）。
+  - 清理：临时账号（4 个）物理删除、临时审计日志行（`request_id LIKE 'IT-I105-%'` 及对应 biz_id）删除；残留 0。
+- **未登记 EVD、未改 MATRIX**：TC-044 前置「运营通过了一个教师入驻审核」属 I2（教师入驻审核接口未实现）；本记录是等价能力验证，TC-044 保持「未执行」，待 I2 接口就绪后按原场景补跑并生成 EVD。
+- 未做：前端审计日志页面、浏览器 UI 截图。
