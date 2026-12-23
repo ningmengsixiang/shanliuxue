@@ -2,12 +2,13 @@
 project_id: shanliuxue
 doc_id: API-001-FIELDS-002
 doc_type: API-FIELDS
-spec_version: 1.0.0
+spec_version: 1.2.0
 status: 已批准
 owner: 架构
-updated_at: 2026-12-18
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-18 | 第二批字段级契约增补：用户 5 + 系统管理 31 + 认证审核 10 = 46 个 operation（含 3 个 API-001 x-extension 候选）；未改冻结 API-001 原文，待 CR-002 并入
+  - 1.2.0 | 2026-12-23 | 随 API-001 1.2.0（CR 授权）：审计日志物理表统一为 `sys_oper_log`（§2.20/§2.9/§2.10 等，依据 DDL-REVIEW-001 R-07、DATA-001-DDL-002 §5.2），修正 logId/createdAt/success/operatorName/ip 等来源列；RF-06 采纳证件有效期与导出 rejected/progressPercent（§2.27/§2.29/§2.23/§6.8）；导出申请/下载权限改制说明。
 ---
 
 # API-001 字段级契约增补 002：用户、系统管理与认证审核
@@ -173,7 +174,7 @@ changelog:
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `logId` | string | 是 | 日志主键（`user_status_log.id` 或 `sys_operation_log.id`） |
+| `logId` | string | 是 | 日志主键（`user_status_log.id` 或 `sys_oper_log.oper_id`；1.2.0 物理表修正，见 §2.20） |
 | `logType` | string | 是 | `status_change`（用户状态变更） / `admin_operation`（后台操作）；设计建议（TDD 无统一日志表） |
 | `action` | string | 是 | 动作编码（TDD `action` VARCHAR(16)） |
 | `reason` | string\|null | 否 | 状态变更理由 `user_status_log.reason`，≤255 |
@@ -193,9 +194,9 @@ changelog:
 | `beforeJson` | object\|null | 否 | 脱敏后的变更前 JSON |
 | `afterJson` | object\|null | 否 | 脱敏后的变更后 JSON |
 | `diffJson` | object\|null | 否 | 脱敏后的 diff JSON |
-| `success` | boolean\|null | 否 | 操作结果，由 `sys_operation_log.result` 适配（设计建议） |
-| `errorMsg` | string\|null | 否 | `sys_operation_log.error_msg` |
-| `durationMs` | integer\|null | 否 | `sys_operation_log.duration_ms` |
+| `success` | boolean\|null | 否 | 操作结果，由 `sys_oper_log.status` 适配（0=成功、1=异常；R-08，旧稿 `result` 列未采纳） |
+| `errorMsg` | string\|null | 否 | `sys_oper_log.error_msg` |
+| `durationMs` | integer\|null | 否 | `sys_oper_log.duration_ms` |
 | `createdAt` | string(date-time) | 是 | 日志时间 |
 
 ### 2.11 CancellationItem（API-USER-CANCELLATION-LIST 的 rows[]）
@@ -312,28 +313,30 @@ changelog:
 
 ### 2.20 AuditLogItem（API-SYS-AUDIT-LOG-LIST 的 rows[]；也被 §2.9 引用）
 
-| 字段 | 类型 | 必填 | 说明 |
+> **1.2.0 物理表修正（2026-12-23，依据 DDL-REVIEW-001 R-07 与 DATA-001-DDL-002 §5.2）**：TDD 旧名 `sys_operation_log` 对应物理模板表 **`sys_oper_log`**（REUSE_TEMPLATE_EXTEND，不新建表）。下表来源列名已按模板真实列与 R-07 采纳的 12 个扩列修正；`success` 由 `status` 映射（**0=成功、1=异常**，R-08：`sys_oper_log.status int(1)` 保持模板语义，不沿用 TDD 未落地的 `result` 列）。
+
+| 字段 | 类型 | 必填 | 说明（物理列 `sys_oper_log`） |
 |---|---|---|---|
-| `logId` | string | 是 | `sys_operation_log.id` |
-| `operatorId` | string | 是 | `operator_id` |
-| `operatorName` | string | 是 | `operator_name` |
-| `module` | string | 是 | `module` |
-| `action` | string | 是 | 动作 |
-| `bizType` | string\|null | 否 | `biz_type` |
-| `bizId` | string\|null | 否 | `biz_id` |
-| `permissionCode` | string\|null | 否 | `permission_code` |
-| `requestMethod` | string | 是 | `request_method` |
-| `requestPath` | string | 是 | `request_path` |
-| `requestId` | string\|null | 否 | `request_id`，≤64 |
-| `beforeJson` | object\|null | 否 | 脱敏后的变更前（DATA-001 §6.1） |
-| `afterJson` | object\|null | 否 | 脱敏后的变更后 |
-| `diffJson` | object\|null | 否 | 脱敏后的 diff |
-| `ip` | string\|null | 否 | `ip`，≤45 |
-| `userAgent` | string\|null | 否 | `user_agent`，≤255 |
-| `success` | boolean | 是 | 由 `sys_operation_log.result` 适配（TDD `result` TINYINT；布尔换算为设计建议） |
-| `errorMsg` | string\|null | 否 | `error_msg`，≤500 |
-| `durationMs` | integer | 是 | `duration_ms` |
-| `createdAt` | string(date-time) | 是 | `created_at` |
+| `logId` | string | 是 | `oper_id`（模板主键，即 TDD `id`） |
+| `operatorId` | string\|null | 否 | `operator_id`（R-07 新增扩列；模板另有 `oper_id` 主键，勿混淆） |
+| `operatorName` | string | 是 | `oper_name`（模板列，即 TDD `operator_name`） |
+| `module` | string\|null | 否 | `module`（R-07 新增扩列；评审前不用模板 `title` 替代） |
+| `action` | string\|null | 否 | `action`（R-07 新增扩列；不用 `business_type` 替代） |
+| `bizType` | string\|null | 否 | `biz_type`（R-07 新增扩列） |
+| `bizId` | string\|null | 否 | `biz_id`（R-07 新增扩列） |
+| `permissionCode` | string\|null | 否 | `permission_code`（R-07 新增扩列） |
+| `requestMethod` | string\|null | 否 | `request_method`（模板列） |
+| `requestPath` | string\|null | 否 | `oper_url`（模板列，即 TDD `request_path`） |
+| `requestId` | string\|null | 否 | `request_id`（R-07 新增扩列），≤64 |
+| `beforeJson` | object\|null | 否 | `before_json`（R-07 新增扩列；脱敏后的变更前，DATA-001 §6.1） |
+| `afterJson` | object\|null | 否 | `after_json`（R-07 新增扩列；脱敏后的变更后） |
+| `diffJson` | object\|null | 否 | `diff_json`（R-07 新增扩列；脱敏后的 diff） |
+| `ip` | string\|null | 否 | `oper_ip`（模板列，即 TDD `ip`），≤45 |
+| `userAgent` | string\|null | 否 | `user_agent`（R-07 新增扩列），≤255 |
+| `success` | boolean | 是 | 由 `status` 适配：`status=0`（正常）→ `true`，`status=1`（异常）→ `false`（R-08；旧稿 `result` 列未采纳，TDD `result` 0/1 方向与登录日志一致） |
+| `errorMsg` | string\|null | 否 | `error_msg`（模板列），≤500 |
+| `durationMs` | integer\|null | 否 | `duration_ms`（R-07 新增扩列） |
+| `createdAt` | string(date-time) | 是 | `oper_time`（模板列，即 TDD `created_at`；索引 `idx_sys_oper_log_ot` 承接） |
 
 ### 2.21 LoginLogItem（API-SYS-LOGIN-LOG-LIST 的 rows[]）
 
@@ -372,9 +375,9 @@ changelog:
 | `module` | string | 是 | `module`，≤50 |
 | `queryJson` | object | 是 | `query_json`；查询条件（已脱敏） |
 | `fieldsJson` | string[] | 是 | `fields_json` 的列名数组（数组化输出） |
-| `status` | string | 是 | `pending_approval` / `queued` / `processing` / `success` / `failed` / `expired`（TDD §4.13） |
+| `status` | string | 是 | `pending_approval` / `queued` / `processing` / `success` / `failed` / `rejected` / `expired`（TDD §4.13；`rejected` 为 RF-06 1.2.0 采纳的审批驳回态，见 §6.8） |
 | `totalRows` | integer | 是 | `total_rows` |
-| `progressPercent` | integer\|null | 否 | 进度 0–100；TDD 无此列，设计建议由状态派生（PRD-078 要求展示进度） |
+| `progressPercent` | integer\|null | 否 | 进度 0–100；RF-06 已采纳（2026-12-20 裁决），1.2.0 纳入 API；物理列 `progress_percent TINYINT` 随 DATA-001 1.2.0/DDL CR 落库（RF-ADDENDUM A-02）。落库前可由任务状态/已处理行数派生，但不得伪造精确值。 |
 | `fileId` | string\|null | 否 | `file_id` |
 | `fileName` | string\|null | 否 | `file_name`，≤200 |
 | `expiresAt` | string(date-time)\|null | 否 | `expires_at` |
@@ -441,8 +444,8 @@ changelog:
 |---|---|---|---|
 | `realName` | string\|null | 否 | 完整姓名（OCR 回填）；需 `X-Sensitive-Token`，未授权可缺省或 40103 |
 | `idNo` | string\|null | 否 | 完整证件号；同上 |
-| `idValidFrom` | string(date)\|null | 否 | 证件有效期起；TDD §4.3 无该列（PRD-007 要求有效期限），设计建议补列 |
-| `idValidUntil` | string(date)\|null | 否 | 证件有效期止；同上 |
+| `idValidFrom` | string(date)\|null | 否 | 证件有效期起；RF-06 已采纳（2026-12-20 裁决），1.2.0 纳入 API；物理列 `id_valid_from DATE` 随 DATA-001 1.2.0/DDL CR 落库（当前 DDL 草案未含，见 RF-ADDENDUM A-01）。 |
+| `idValidUntil` | string(date)\|null | 否 | 证件有效期止；RF-06 已采纳，物理列 `id_valid_until DATE` 随 DATA-001 1.2.0 落库。 |
 | `idFrontFileId` | string\|null | 否 | 身份证正面文件 ID `id_front_file_id` |
 | `idBackFileId` | string\|null | 否 | `id_back_file_id` |
 | `idFrontUrl` | string\|null | 否 | 正面带水印签名 URL（5 分钟；DATA-001 §6.1；设计建议） |
@@ -482,8 +485,8 @@ changelog:
 | `profile` | TeacherProfileSnapshot\|null | 否 | 教师对外资料，见 §2.30 |
 | `realName` | string\|null | 否 | 完整姓名；需 `X-Sensitive-Token`，未授权可缺省或 40103 |
 | `idNo` | string\|null | 否 | 完整证件号；同上 |
-| `idValidFrom` | string(date)\|null | 否 | 证件有效期起；TDD §4.3 无该列（PRD-008 要求），设计建议 |
-| `idValidUntil` | string(date)\|null | 否 | 证件有效期止；同上 |
+| `idValidFrom` | string(date)\|null | 否 | 证件有效期起；RF-06 已采纳，1.2.0 纳入 API；物理列 `id_valid_from DATE` 随 DATA-001 1.2.0 落库（RF-ADDENDUM A-01）。 |
+| `idValidUntil` | string(date)\|null | 否 | 证件有效期止；RF-06 已采纳，物理列 `id_valid_until DATE` 随 DATA-001 1.2.0 落库。 |
 | `idFrontFileId` | string\|null | 否 | 身份证正面文件 ID（由 `id_files_json` 拆出，设计建议） |
 | `idBackFileId` | string\|null | 否 | 身份证反面文件 ID（同上） |
 | `idFrontUrl` | string\|null | 否 | 正面带水印签名 URL（设计建议） |
@@ -614,7 +617,7 @@ changelog:
 | `statusLogId` | string | 是 | 新建 `user_status_log.id`（设计建议字段名） |
 | `updatedAt` | string(date-time) | 是 | 状态更新时间（设计建议） |
 
-所有变更写 `user_status_log` 与 `sys_operation_log`（REQ-ADM-005）；解除时 `end_at` 写当前时间（设计建议）。
+所有变更写 `user_status_log` 与操作日志表 `sys_oper_log`（REQ-ADM-005；1.2.0 由 TDD 旧名 `sys_operation_log` 统一为物理表 `sys_oper_log`，依据 DDL-REVIEW R-07）；解除时 `end_at` 写当前时间（设计建议）。
 
 ### 3.4 API-USER-LOGS-LIST — GET /shlx/users/{id}/logs（user:view，需登录）
 
@@ -633,7 +636,7 @@ changelog:
 
 **请求体**：无。
 
-**响应 data（`TableDataInfo.rows[]`）**：`UserLogItem`（§2.10）。状态变更来自 `user_status_log`（按 `user_id`），后台操作来自 `sys_operation_log`（建议按 `biz_type='app_user'` 且 `biz_id` 聚合）；合并视图的 `logType` / `fromStatus` / `toStatus` 为设计建议。
+**响应 data（`TableDataInfo.rows[]`）**：`UserLogItem`（§2.10）。状态变更来自 `user_status_log`（按 `user_id`），后台操作来自 `sys_oper_log`（建议按 `biz_type='app_user'` 且 `biz_id` 聚合；1.2.0 物理表名修正）；合并视图的 `logType` / `fromStatus` / `toStatus` 为设计建议。
 
 ### 3.5 API-USER-CANCELLATION-LIST — GET /shlx/users/cancellations（user:view，需登录）
 
@@ -1157,7 +1160,7 @@ API-001 x-extension（REQ-ADM-078 有要求、TDD §5.2 未列）；写接口：
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
 | `taskId` | string | 是 | 导出任务 ID |
-| `status` | string | 是 | 驳回后的状态；TDD §4.13 `sys_export_task.status` 无 `rejected`，建议写 `failed`（设计建议，待评审） |
+| `status` | string | 是 | 驳回后的状态 `rejected`；RF-06 已采纳（2026-12-20 裁决）：`sys_export_task.status` 允许 `rejected`，1.2.0 随 DATA-001/DDL 增补落库（RF-ADDENDUM A-02）；旧稿「写 failed」的建议作废，前端按 `rejected` 处理。 |
 | `approverId` | string | 是 | 审批人 ID |
 | `rejectedAt` | string(date-time) | 是 | 驳回时间 |
 | `rejectReason` | string | 是 | 驳回原因 |
@@ -1419,7 +1422,7 @@ API-001 x-extension（REQ-ADM-078 有要求、TDD §5.2 未列）；写接口：
 | G-13 | 用户详情、认证详情的完整手机号 / 姓名 / 证件号 / 影像需二次验证 | 按 DATA-001 §6.1 标 `X-Sensitive-Token`；scene 待登记；未授权只回掩码或 40103（SC-002） |
 | G-14 | `sys_admin_user.phone_hash` 在 TDD §4.2 缺列（DATA-001 §6.1 已记） | 本批未把手机号做 `sys_admin_user` 精确筛选；不建议用掩码搜索；补列后另定 |
 | G-15 | `sys_export_task` / `sys_approval` 没有申请人姓名、审核人姓名等展示字段 | `applicantName` / `reviewerName` / `operatorName` 等派生字段已在对应共享对象中标「设计建议」 |
-| G-16 | `sys_operation_log.result` 与 `sys_login_log.result` 的 0/1 方向 TDD 未统一 | 本文件统一暴露 `success` boolean；DATA-001 §4.2 说登录模板 0 成功 / 1 失败（登录日志） |
+| G-16 | 旧稿 `sys_operation_log.result` 与 `sys_login_log.result` 的 0/1 方向 TDD 未统一 | 1.2.0 据 DDL-REVIEW R-07/R-08 关闭：操作日志物理表为 `sys_oper_log`，`status int(1)` 保持模板语义（0=正常/成功、1=异常/失败），VO 统一映射 `success` boolean；登录日志为 `sys_logininfor.status`（0 成功/1 失败，DATA-001 §4.2）。 |
 
 
 

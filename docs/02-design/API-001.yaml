@@ -2,24 +2,24 @@ openapi: 3.1.0
 info:
   title: 闪留学运营管理端 API 契约（API-001）
   summary: 闪留学运营管理端 OpenAPI 3.1.0 草稿：按 D-08 的 /api/shlx 物理路径重建管理端接口。
-  description: '闪留学运营管理端 API 契约（1.0.0 冻结基线上的 1.1.0 字段级增补合并版）。从《闪留学运营管理端技术方案与开发规格_TDD_V1.1.md》§5.2 的 147 个接口行（含合并写法）解析展开 277 个规范 operation；另增 5 个显式标记 x-extension 的缺口补充 operation，合计 282 个 operation / 282 个唯一 x-api-id。
+  description: '闪留学运营管理端 API 契约（1.0.0 冻结基线上的 1.2.0 增补版）。从《闪留学运营管理端技术方案与开发规格_TDD_V1.1.md》§5.2 的 147 个接口行（含合并写法）解析展开 277 个规范 operation；另增 5 个显式标记 x-extension 的缺口补充 operation（RF-19 已裁决纳入正式范围），1.2.0 再增公开验证码 GET /auth/code，合计 283 个 operation / 283 个唯一 x-api-id。
 
     物理约定按整体规范 D-08 与 CLAR-008：servers.url=/api 为前端统一代理前缀，业务路径统一为 /shlx/...；x-tdd-path 与 x-tdd-method 保留 TDD §5.2 原值用于回溯。
 
-    1.0.0 基线经 CR-002 批准：282 个 operation 的字段级契约见同目录 API-001-FIELDS-001..008，并由每 op 的 x-field-contract-doc 指向；原 DraftObject / R / TableDataInfo / ErrorResponse 通用 schema 仅为兼容占位。字段与必填以增补文档为准。
+    1.0.0 基线经 CR-002 批准：282 个 operation 的字段级契约见同目录 API-001-FIELDS-001..008，并由每 op 的 x-field-contract-doc 指向；原 DraftObject / R / TableDataInfo / ErrorResponse 通用 schema 仅为兼容占位。字段与必填以增补文档为准。1.2.0（2026-12-23）新增 GET /auth/code 后为 283 个 operation，覆盖与 FIELD-MAP 同步为 283/283。
 
     SC → API 的逐条候选映射见同目录 API-INDEX-001.csv（89 条管理端 SC 均至少一条）；契约说明、假设与待确认见 API-001-README.md。'
-  version: 1.1.0
+  version: 1.2.0
   x-doc-id: API-001
-  x-spec-version: 1.1.0
+  x-spec-version: 1.2.0
   x-status: 已冻结
   x-project-id: shanliuxue
   x-doc-type: API
   x-owner: 架构
-  x-updated-at: '2026-12-19'
+  x-updated-at: '2026-12-23'
   x-api-id-rule: API-<大写资源>-<动作>；每个 operation 恰好一个 x-api-id，全文唯一，API-INDEX-001.csv 只引用本文件的 x-api-id。
-  x-api-id-count: 282
-  x-operation-count: 282
+  x-api-id-count: 283
+  x-operation-count: 283
   x-success-code-assumption: 200
   x-source-docs:
   - docs/02-design/SDD-001.md
@@ -34,15 +34,15 @@ info:
     tdd_interface_rows: 147
     tdd_expanded_operations: 277
     extension_operations: 5
-    operations: 282
-    x_api_ids: 282
+    operations: 283
+    x_api_ids: 283
     sc_total: 89
     sc_mapped: 89
     index_file: docs/02-design/API-INDEX-001.csv
   x-field-contracts:
-    status: 已批准（CR-002）
-    coverage: 282
-    total: 282
+    status: 已批准（CR-002；1.2.0 增补随 CR 授权回写）
+    coverage: 283
+    total: 283
     map: docs/02-design/API-001-FIELD-MAP.csv
     documents:
     - doc_id: API-001-FIELDS-001
@@ -73,6 +73,74 @@ info:
     idempotency: "非 GET 且非 API-AUTH-* 的 operation：x-required-headers 必含 X-Idempotency-Key（RF-04）"
     sensitive: "字段级增补正文标注需二次验证/敏感查看的 operation 需 X-Sensitive-Token；未授权的敏感字段只回掩码或 40103"
     requestId: "X-Request-Id 可选"
+  x-auth-contract:
+    source: "以 shanliuxue-admin/backend 当前实现为准（org.dromara.web.controller.AuthController / CaptchaController、PasswordAuthStrategy、ruoyi-common-encrypt CryptoFilter/DecryptRequestBodyWrapper、SaTokenExceptionHandler）"
+    captcha:
+      operation: API-AUTH-CODE
+      method: GET
+      path: /shlx/auth/code
+      security: []
+      x-permission: null
+      response: "R<CaptchaVo>：{code,msg,data:{captchaEnabled:boolean,uuid:string|null,img:string|null}}"
+      note: "captchaEnabled=false 时只回 captchaEnabled=false，uuid/img 为 null；开启时 img 为 Base64 图片（data:image/... 前缀由实现决定），uuid 与登录请求 code/uuid 配对，验证码存 Redis 并一次性消费。"
+    login:
+      operation: API-AUTH-LOGIN
+      method: POST
+      path: /shlx/auth/login
+      security: []
+      x-permission: null
+      required_headers:
+      - encrypt-key
+      request_fields:
+      - tenantId
+      - username
+      - password
+      - code
+      - uuid
+      - clientId
+      - grantType
+      request_note: "对应后端 PasswordLoginBody（继承 LoginBody）；clientId/grantType 为 @NotBlank。grantType=password 走 PasswordAuthStrategy；tenantId 为空时由租户上下文/默认租户处理。验证码开关开启时 code/uuid 必填且一次性校验。"
+      encryption:
+        enabled: true
+        header: encrypt-key
+        algorithm: "RSA/ECB/PKCS1Padding 加密随机 AES 密钥（AES-128，16 字节）；AES/ECB/PKCS5Padding 加密 JSON 请求体，密文 Base64"
+        steps:
+        - "客户端生成 16 字节随机 AES 密钥（AES-128）。"
+        - "对 AES 密钥先 Base64，再用服务端 RSA 公钥（api-decrypt.publicKey，对应前端加密公钥见 application.yml 注释）加密，结果 Base64 后放入请求头 encrypt-key。"
+        - "将登录 JSON（tenantId/username/password/code/uuid/clientId/grantType）用 AES-128-ECB/PKCS5Padding 加密，密文 Base64 作为原始请求体（Content-Type: application/json）。"
+        - "服务端 CryptoFilter 读取 encrypt-key，用 RSA 私钥（api-decrypt.privateKey）解密并 Base64 解码得到 AES 密钥，再 AES 解密请求体后交给 AuthController。"
+        missing_header: "POST/PUT 带 @ApiEncrypt 但无 encrypt-key 时，CryptoFilter 直接以 ServiceException(FORBIDDEN) 拒绝（当前文案：没有访问权限，请联系管理员授权）；加密算法/密钥不匹配按解密异常处理。"
+      response_fields_snake_case:
+      - access_token
+      - refresh_token
+      - expire_in
+      - refresh_expire_in
+      - client_id
+      - scope
+      - openid
+      response_note: "后端 LoginVo 经 @JsonProperty 输出 snake_case；password 策略当前仅实际写入 access_token/expire_in/client_id，refresh_token/refresh_expire_in/scope/openid 可能为 null（以实现为准，不伪造非空）。外层为 R 包络 {code,msg,data}，成功 code=200。"
+      example_request_encrypted:
+        header: "encrypt-key: <RSA(Base64(AES_KEY)) 的 Base64>"
+        body: "<AES-128-ECB(Base64(登录JSON)) 的 Base64 密文>"
+        plaintext_json: '{"tenantId":"000000","username":"admin","password":"<明文仅经加密体传输>","code":"1234","uuid":"<验证码uuid>","clientId":"e5cd7e4891bf95d1d19606ce403f79a4","grantType":"password"}'
+      example_response:
+        code: 200
+        msg: 操作成功
+        data:
+          access_token: "<token>"
+          expire_in: 1800
+          client_id: "<clientId>"
+          refresh_token: null
+          refresh_expire_in: null
+          scope: null
+          openid: null
+    error_code_alignment:
+      target_semantics:
+        "40101": "未登录或令牌无效（无令牌/被吊销/账号停用/被踢）"
+        "40102": "令牌过期"
+        "40301": "已登录但无权限"
+      current_backend: "SaTokenExceptionHandler 对 NotLoginException 回 code=401、msg=认证失败，无法访问系统资源；对 NotPermissionException/NotRoleException 回 code=403、msg=没有访问权限，请联系管理员授权。GlobalExceptionHandler 对 ServiceException 按其 code 回包。"
+      gap: "后端尚未输出 40101/40102/40301 业务码；统一异常码映射（含 SaToken 子类型 NOT_TOKEN/INVALID_TOKEN/TOKEN_TIMEOUT/BE_REPLACED/KICK_OUT）需独立后端 CR 与 TC 前置调整。本版只冻结契约语义，不声称已实现。"
   x-assumptions:
   - id: ASM-API-01
     text: 路径：按 D-08 使用 servers.url=/api（前端代理前缀），每个 TDD §5.2 相对路径前加 /shlx 得到暂定物理路径（如 /api/shlx/universities/{id}）；本轮未再拆成 /shlx/<域>/<实体> 两级。x-tdd-path 保留 TDD 原路径。最终域段由架构确认。
@@ -95,8 +163,9 @@ info:
   - id: ASM-API-10
     text: 追溯：x-api-id 由本契约分配，API-INDEX-001.csv 的 api_id 只引用这里存在的 x-api-id；SC 对 operation 的映射为候选（细节见 CSV note）。bdd_id 沿用 feature 注释里的 legacy BDD-ADM-###。
   x-known-gaps:
-  - 字段级契约已通过 CR-002 增补：282/282 operation 有 x-field-contract-doc（API-001-FIELDS-001..008）；RF-01..19 的设计建议/PRD↔TDD 差异见 API-FIELDS-REVIEW-001。
-  - 5 个 x-extension 为候选，待评审确认。
+  - 字段级契约已通过 CR-002 增补：283/283 operation 有 x-field-contract-doc（API-001-FIELDS-001..008）；RF-01..19 的设计建议/PRD↔TDD 差异见 API-FIELDS-REVIEW-001。
+  - 5 个 x-extension（API-USER-CANCELLATION-LIST、API-GOODS-DELETE、API-SYS-DICT-ITEM-CREATE、API-SYS-EXPORT-TASK-CREATE、API-REMITTANCE-ACCOUNT-APP-CONFIG-GET）已经 RF-19 裁决纳入正式范围（2026-12-20），保留 x-extension 标记与原因；1.2.0 回写 x-extension-status。
+  - 错误码 40101/40102/40301 业务码落地与 TC-045/TC-055 前置调整：当前后端 SaToken/Global 异常处理仍回 401/403 通用码；TC/MATRIX 与后端异常映射需独立 CR，本版不改 TC/MATRIX。
   - 订单 15 分钟自动取消（定时任务，无 HTTP operation）、公告发布/关闭（TDD 无接口）、App 端接口等未契约化；详见 API-001-README.md。
   x-error-codes:
   - code: 0
@@ -106,15 +175,18 @@ info:
   - code: 40002
     meaning: 业务校验失败
   - code: 40101
-    meaning: 未登录或令牌无效
+    meaning: 未登录或令牌无效（无令牌、令牌被吊销/账号停用、会话失效）
+    detail: 对应 TDD V1.1 §5.4 与冻结 TC/BDD 口径（如 TC-001、BDD-ADM-046：停用账号后令牌立即失效）。Sa-Token NotLoginException 子类型 NOT_TOKEN（缺失）、INVALID_TOKEN（无效/被踢/停用）、BE_REPLACED/KICK_OUT 等当前由 SaTokenExceptionHandler 统一映射为 HTTP 业务码 401、msg「认证失败，无法访问系统资源」；40101/40102 的细分业务码落地属于后端异常处理 CR，本版先冻结语义，不宣称后端已返回该码。
   - code: 40102
-    meaning: 令牌过期
+    meaning: 令牌过期（access_token 过期，需用 refresh_token 刷新）
+    detail: TDD V1.1 §5.4；当前后端 SaTokenExceptionHandler 对 TOKEN_TIMEOUT 同样返回 code=401 通用文案，细分 40102 待后端 CR。
   - code: 40103
     meaning: 需要二次验证
   - code: 40104
     meaning: 验证码错误或过期
   - code: 40301
-    meaning: 无权限
+    meaning: 无权限（已登录但缺少该接口所需权限码）
+    detail: TDD V1.1 §5.4 与冻结 TC/BDD 负向用例口径（每个写接口至少一条 40301）。当前后端 SaTokenExceptionHandler 对 NotPermissionException/NotRoleException 返回 code=403、msg「没有访问权限，请联系管理员授权」；40301 业务码落地待后端异常处理 CR。另：登录请求缺少 encrypt-key 头时，CryptoFilter 以 ServiceException(FORBIDDEN) 拒绝（msg「没有访问权限，请联系管理员授权」），不属于业务权限不足，前端应按加密配置错误处理。
   - code: 40401
     meaning: 对象不存在或未发布
   - code: 40901
@@ -148,6 +220,9 @@ info:
   - version: 1.1.0
     date: '2026-12-19'
     description: 按 CR-002 并入已批准字段级增补引用：282/282 operation x-schema-status=已补充，x-field-contract-doc 指向 API-001-FIELDS-001..008；新增 API-001-FIELD-MAP.csv；不改 path/permission/operation 计数。
+  - version: 1.2.0
+    date: '2026-12-23'
+    description: 经用户 2026-12-23 批准（CR 授权）回写：新增公开验证码 GET /auth/code（API-AUTH-CODE），合计 283 op/283 x-api-id；按后端真实实现校准 /auth/login 请求字段（tenantId/username/password/code/uuid/clientId/grantType）、encrypt-key 加密流程与 snake_case 响应（access_token/expire_in 等），补 40101/40102/40301 语义与当前实现差异；A4 权限改制（导出申请 sys:export:apply、下载/审批 sys:export:approve，2 个考试子资源读 op 改 exam:other:view；6 个 null 写接口保留例外）；审计物理表统一 sys_oper_log（FIELDS-002 §2.20，依据 DDL-REVIEW R-07）；RF-06/12/16/17 字段增补采纳回写、RF-19 五个 x-extension 纳入正式范围。API-INDEX/FIELD-MAP/FIELDS 指针同步。
 servers:
 - url: /api
   description: 前端统一代理前缀；后端业务控制器路径见各 path（默认 /shlx/...，D-08）。
@@ -183,31 +258,72 @@ tags:
 - name: system
   description: 系统管理
 paths:
-  /shlx/auth/login:
-    post:
+  /shlx/auth/code:
+    get:
       tags:
       - auth
-      summary: 账号密码登录，返回 access_token 与 refresh_token
-      description: 账号密码登录，返回 access_token 与 refresh_token。来源：TDD V1.1 §5.2；字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补。
-      operationId: apiAuthLogin
-      x-api-id: API-AUTH-LOGIN
+      summary: 获取登录图形验证码（公开）
+      description: 生成登录验证码并返回 uuid 与 Base64 图片；验证码开关关闭时仅返回 captchaEnabled=false。来源：后端 CaptchaController GET /auth/code（I1 真实实现）；TDD §5.2 未列，1.2.0 作为 x-extension 公开扩展 op 纳入。字段级契约见 API-001-FIELDS-001。
+      operationId: apiAuthCode
+      x-api-id: API-AUTH-CODE
+      x-extension: true
+      x-extension-reason: TDD V1.1 §5.2 未列验证码接口；后端 CaptchaController 已实现 GET /auth/code，登录前置依赖，1.2.0 补契约。
+      x-extension-status: 已纳入正式范围（1.2.0；RF-19 同类缺口回写）
       x-permission: null
       security: []
       x-login-required: false
       x-schema-status: 已补充（见 x-field-contract-doc）
       x-field-contract-doc: API-001-FIELDS-001
+      x-tdd-method: GET
+      x-tdd-path: /auth/code
+      responses:
+        '200':
+          $ref: '#/components/responses/CaptchaSuccess'
+        default:
+          $ref: '#/components/responses/ErrorResponse'
+  /shlx/auth/login:
+    post:
+      tags:
+      - auth
+      summary: 账号密码登录（加密请求体），返回 snake_case 令牌字段
+      description: 账号密码登录。来源：TDD V1.1 §5.2；1.2.0 按后端 AuthController/PasswordAuthStrategy/ApiEncrypt 校准：请求字段 tenantId/username/password/code/uuid/clientId/grantType，encrypt-key 头（RSA 加密 AES 密钥 + AES-128-ECB 加密 JSON 体），响应 LoginVo 经 @JsonProperty 输出 snake_case（access_token/expire_in 等）。字段级契约见 API-001-FIELDS-001。
+      operationId: apiAuthLogin
+      x-api-id: API-AUTH-LOGIN
+      x-permission: null
+      security: []
+      x-login-required: false
+      x-required-headers:
+      - encrypt-key
+      x-schema-status: 已补充（见 x-field-contract-doc）
+      x-field-contract-doc: API-001-FIELDS-001
       x-tdd-method: POST
       x-tdd-path: /auth/login
+      parameters:
+      - $ref: '#/components/parameters/EncryptKeyHeader'
       requestBody:
-        required: false
-        description: 请求体字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补；通用占位 schema 仅保留兼容。
+        required: true
+        description: 加密后的登录 JSON 体（AES-128-ECB，Base64）；明文结构见 AuthLoginRequest。流程与示例见 info.x-auth-contract 与 API-001-FIELDS-001。
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/DraftObject'
+              $ref: '#/components/schemas/AuthLoginRequest'
+            examples:
+              encrypted:
+                summary: 实际请求体为 AES 密文 Base64（非明文 JSON）
+                value: '<AES-128-ECB 密文 Base64>'
+              plaintext:
+                summary: 解密后的明文 JSON（仅用于说明结构，不直接发送）
+                value:
+                  tenantId: '000000'
+                  username: admin
+                  password: '<明文密码，仅在加密体内传输>'
+                  code: '1234'
+                  uuid: '<GET /auth/code 返回的 uuid>'
+                  clientId: e5cd7e4891bf95d1d19606ce403f79a4
+                  grantType: password
       responses:
         '200':
-          $ref: '#/components/responses/RSuccess'
+          $ref: '#/components/responses/AuthLoginSuccess'
         default:
           $ref: '#/components/responses/ErrorResponse'
   /shlx/auth/refresh:
@@ -4604,7 +4720,8 @@ paths:
       description: 其他测试题目查询。来源：TDD V1.1 §5.2；字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补。
       operationId: apiOtherTestQuestionGet
       x-api-id: API-OTHER-TEST-QUESTION-GET
-      x-permission: exam:other:edit
+      x-permission: exam:other:view
+      x-permission-change: 1.2.0 A4 只读冲突修正：嵌套题目读接口由 exam:other:edit 改为 exam:other:view（PERMISSION-MAP-001 §4.5；只读角色可查看）。
       security:
       - bearerAuth: []
       x-login-required: true
@@ -4661,7 +4778,8 @@ paths:
       description: 其他测试结果区间查询。来源：TDD V1.1 §5.2；字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补。
       operationId: apiOtherTestBandGet
       x-api-id: API-OTHER-TEST-BAND-GET
-      x-permission: exam:other:edit
+      x-permission: exam:other:view
+      x-permission-change: 1.2.0 A4 只读冲突修正：嵌套分数段读接口由 exam:other:edit 改为 exam:other:view（PERMISSION-MAP-001 §4.5；只读角色可查看）。
       security:
       - bearerAuth: []
       x-login-required: true
@@ -5376,6 +5494,7 @@ paths:
       x-required-headers: [X-Idempotency-Key]
       x-extension: true
       x-extension-reason: PRD REQ-ADM-043 / BDD SC-070；TDD §5.2 未列删除接口
+      x-extension-status: 已纳入正式范围（RF-19，2026-12-20 裁决；API-001 1.2.0 回写）；保留 x-extension 标记与原因。
       requestBody:
         required: false
         description: 请求体字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补；通用占位 schema 仅保留兼容。
@@ -8213,7 +8332,8 @@ paths:
       description: 创建导出申请（含敏感字段时进入审批）。TDD §5.2 未列的缺口补充（x-extension）；字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补。
       operationId: apiSysExportTaskCreate
       x-api-id: API-SYS-EXPORT-TASK-CREATE
-      x-permission: sys:export:view
+      x-permission: sys:export:apply
+      x-permission-change: 1.2.0 A4 导出申请拆分：由 sys:export:view 改为 sys:export:apply（申请/创建导出任务）；依据用户 2026-12-23 A4 裁决与 PERMISSION-MAP-001。
       security:
       - bearerAuth: []
       x-login-required: true
@@ -8222,6 +8342,7 @@ paths:
       x-required-headers: [X-Idempotency-Key]
       x-extension: true
       x-extension-reason: PRD REQ-ADM-078 / BDD SC-043 发起导出；TDD §5.2 仅有列表/审批/下载
+      x-extension-status: 已纳入正式范围（RF-19，2026-12-20 裁决；API-001 1.2.0 回写）；保留 x-extension 标记与原因。
       requestBody:
         required: false
         description: 请求体字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补；通用占位 schema 仅保留兼容。
@@ -8250,7 +8371,8 @@ paths:
       description: 下载导出文件。来源：TDD V1.1 §5.2；字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补。
       operationId: apiSysExportTaskDownload
       x-api-id: API-SYS-EXPORT-TASK-DOWNLOAD
-      x-permission: sys:export:view
+      x-permission: sys:export:approve
+      x-permission-change: 1.2.0 A4 导出下载归并：由 sys:export:view 改为 sys:export:approve（审批/下载类）；依据用户 2026-12-23 A4 裁决。
       security:
       - bearerAuth: []
       x-login-required: true
@@ -8466,6 +8588,7 @@ paths:
       x-field-contract-doc: API-001-FIELDS-002
       x-extension: true
       x-extension-reason: PRD REQ-ADM-006 / BDD SC-056；TDD §5.2 未列管理端注销列表接口，按 D-08 补充
+      x-extension-status: 已纳入正式范围（RF-19，2026-12-20 裁决；API-001 1.2.0 回写）；保留 x-extension 标记与原因。
       x-list-filters-todo: 筛选/搜索条件字段待按 TDD §4 与 DATA-001 补全
       parameters:
       - $ref: '#/components/parameters/Page'
@@ -8494,6 +8617,7 @@ paths:
       x-required-headers: [X-Idempotency-Key]
       x-extension: true
       x-extension-reason: PRD REQ-ADM-076 / BDD SC-087 需新增字典项；TDD §5.2 未列
+      x-extension-status: 已纳入正式范围（RF-19，2026-12-20 裁决；API-001 1.2.0 回写）；保留 x-extension 标记与原因。
       requestBody:
         required: false
         description: 请求体字段级契约见 x-field-contract-doc 指向的 API-001-FIELDS 增补；通用占位 schema 仅保留兼容。
@@ -8521,6 +8645,7 @@ paths:
       x-field-contract-doc: API-001-FIELDS-006
       x-extension: true
       x-extension-reason: BDD SC-047 / legacy /remittance-accounts/app-config；TDD §5.2 未列，归属 App API 待确认
+      x-extension-status: 已纳入正式范围（RF-19，2026-12-20 裁决；API-001 1.2.0 回写）；保留 x-extension 标记与原因。
       responses:
         '200':
           $ref: '#/components/responses/RSuccess'
@@ -8590,6 +8715,13 @@ components:
       description: 敏感数据查看/操作时携带，由 /auth/otp/verify 取得（TDD §5.1）。
       schema:
         type: string
+    EncryptKeyHeader:
+      name: encrypt-key
+      in: header
+      required: true
+      description: 登录等 @ApiEncrypt 接口必带。RSA 加密后的 Base64(AES 密钥)；AES-128-ECB 加密的 JSON 体见 x-auth-contract。缺失时 CryptoFilter 以 403 拒绝。
+      schema:
+        type: string
   responses:
     RSuccess:
       description: 成功：R<T> 统一响应（成功 code 暂按 200；CLAR-009 已确认）。data 的 T 字段待完善。
@@ -8616,6 +8748,36 @@ components:
           schema:
             type: string
             format: binary
+    AuthLoginSuccess:
+      description: 登录成功：R<LoginVo>，data 字段为 snake_case（@JsonProperty）。
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                type: integer
+                example: 200
+              msg:
+                type: string
+                example: 操作成功
+              data:
+                $ref: '#/components/schemas/AuthLoginResponse'
+    CaptchaSuccess:
+      description: 验证码成功：R<CaptchaVo>。
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                type: integer
+                example: 200
+              msg:
+                type: string
+                example: 操作成功
+              data:
+                $ref: '#/components/schemas/CaptchaResponse'
   schemas:
     R:
       type: object
@@ -8694,6 +8856,94 @@ components:
       description: 通用草稿对象：请求/响应字段待完善。以 TDD §5.2 操作说明、TDD §4 数据字典与 DATA-001 为准；本文件不固定字段名、必填与枚举。
       additionalProperties: true
       x-schema-status: 待完善
+    AuthLoginRequest:
+      type: object
+      title: 登录请求（加密 JSON 体；1.2.0 按后端 PasswordLoginBody/LoginBody 校准）
+      description: 经 AES-128-ECB 加密后的 JSON 明文；外层传输为加密字符串，字段名沿用后端 Java 属性（lowerCamel）。clientId/grantType 必填；验证码开启时 code/uuid 必填。
+      required:
+      - username
+      - password
+      - clientId
+      - grantType
+      properties:
+        tenantId:
+          type: string
+          description: 租户 ID；为空时由租户上下文/默认租户处理。
+        username:
+          type: string
+          minLength: 2
+          maxLength: 30
+          description: 后台账号。
+        password:
+          type: string
+          minLength: 5
+          maxLength: 30
+          description: 密码明文仅在加密请求体内传输；不写日志/审计。
+        code:
+          type: string
+          description: 图形验证码（captchaEnabled=true 时必填），与 uuid 配对，一次性消费。
+        uuid:
+          type: string
+          description: 验证码唯一标识，来自 GET /auth/code。
+        clientId:
+          type: string
+          description: 客户端 ID（sys_client.client_id），必填。
+        grantType:
+          type: string
+          description: 授权类型；密码登录为 password（须在该 client 的 grant_type 范围内）。
+      additionalProperties: true
+      x-schema-status: 已补充（见 x-field-contract-doc）
+    AuthLoginResponse:
+      type: object
+      title: 登录响应 data（LoginVo；snake_case）
+      description: 字段经 @JsonProperty 输出 snake_case。password 策略当前仅实际写入 access_token/expire_in/client_id，其余可能为 null。
+      properties:
+        access_token:
+          type: string
+          description: 访问令牌（Sa-Token）。
+        refresh_token:
+          type: string
+          nullable: true
+          description: 刷新令牌；password 策略当前可能为 null。
+        expire_in:
+          type: integer
+          format: int64
+          description: access_token 剩余有效期（秒），来自 SaToken getTokenTimeout。
+        refresh_expire_in:
+          type: integer
+          format: int64
+          nullable: true
+          description: refresh_token 剩余有效期（秒）；可能为 null。
+        client_id:
+          type: string
+          description: 客户端 ID。
+        scope:
+          type: string
+          nullable: true
+          description: 令牌权限范围；可能为 null。
+        openid:
+          type: string
+          nullable: true
+          description: 第三方登录 openid；密码登录为 null。
+      additionalProperties: true
+      x-schema-status: 已补充（见 x-field-contract-doc）
+    CaptchaResponse:
+      type: object
+      title: 验证码响应 data（CaptchaVo）
+      properties:
+        captchaEnabled:
+          type: boolean
+          description: 是否开启验证码；false 时 uuid/img 为 null。
+        uuid:
+          type: string
+          nullable: true
+          description: 验证码唯一标识；登录时作为 uuid 回传。
+        img:
+          type: string
+          nullable: true
+          description: Base64 验证码图片（实现可能带 data:image 前缀）。
+      additionalProperties: true
+      x-schema-status: 已补充（见 x-field-contract-doc）
     PageQuery:
       type: object
       description: 通用分页/排序查询参数占位（page、pageSize、sortBy、sortOrder）。

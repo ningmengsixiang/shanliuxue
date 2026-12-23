@@ -5,9 +5,10 @@ doc_type: GAP
 spec_version: 0.1.0
 status: 已裁决
 owner: 架构
-updated_at: 2026-12-18
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-18 | 汇总 282 operation 字段级增补草案的待评审问题（设计建议/PRD↔TDD 缺口），未冒充冻结事实
+  - 0.1.1 | 2026-12-23 | 追加 1.2.0 回写注记（RF-06/12/16/17 字段、RF-19 扩展）；原文问题记录不改写
 ---
 
 # API-001 字段级增补评审问题清单 API-FIELDS-REVIEW-001
@@ -59,3 +60,5 @@ changelog:
 
 
 > 2026-12-20 裁决：本清单已由 [RF-RESOLUTIONS-001](RF-RESOLUTIONS-001.md) 逐项处置；本文保留为问题原始记录。
+
+> **2026-12-23 1.2.0 回写注记**：RF-06/12/16/17 的 API 侧字段采纳已落入 API-001-FIELDS-002/005/006/007（物理 DDL 仍待 DATA-001 1.2.0）；RF-19 五个 x-extension 已纳入正式范围（API-001.yaml `x-extension-status`）。RF-01/02/03/04 已在 1.1.0/此前完成；RF-05/07/08/09/10/11/13/14/15/18 维持原裁决与 backlog，未在本版扩面。

@@ -1,4 +1,5 @@
 "api_id","method","path","field_doc_id","field_doc_path"
+"API-AUTH-CODE","GET","/shlx/auth/code","API-001-FIELDS-001","docs/02-design/API-001-FIELDS-001.md"
 "API-AUTH-LOGIN","POST","/shlx/auth/login","API-001-FIELDS-001","docs/02-design/API-001-FIELDS-001.md"
 "API-AUTH-REFRESH","POST","/shlx/auth/refresh","API-001-FIELDS-001","docs/02-design/API-001-FIELDS-001.md"
 "API-AUTH-LOGOUT","POST","/shlx/auth/logout","API-001-FIELDS-001","docs/02-design/API-001-FIELDS-001.md"
