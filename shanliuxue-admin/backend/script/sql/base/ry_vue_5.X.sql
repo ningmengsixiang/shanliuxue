@@ -234,15 +234,17 @@ create table sys_role (
     update_by            bigint(20)      default null               comment '更新者',
     update_time          datetime                                   comment '更新时间',
     remark               varchar(500)    default null               comment '备注',
+    biz_data_scope       varchar(32)     default null               comment '业务数据范围：ALL=全部（运营负责人 ALL 不含系统账号）/CONTENT=内容线/COMMUNITY=社区内容/CERT=认证材料/FINANCE=资金订单/ASSIGNED=本人跟进或负责/ALL_READONLY=聚合只读/SYSTEM=系统配置（A5，2026-12-23）',
+    is_builtin           tinyint(1)      not null default 0         comment '是否内置角色（1是 0否）',
     primary key (role_id)
 ) engine=innodb comment = '角色信息表';
 
 -- ----------------------------
 -- 初始化-角色信息表数据
 -- ----------------------------
-insert into sys_role values(1, '000000', '超级管理员', 'superadmin',  1, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '超级管理员');
-insert into sys_role values(3, '000000', '项目经理',   'pm',          3, 4, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '项目负责人，可查看本部门及以下数据');
-insert into sys_role values(4, '000000', '开发者',     'developer',   4, 5, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '研发工程师，仅可查看本人数据');
+insert into sys_role values(1, '000000', '超级管理员', 'superadmin',  1, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '超级管理员', null, 0);
+insert into sys_role values(3, '000000', '项目经理',   'pm',          3, 4, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '项目负责人，可查看本部门及以下数据', null, 0);
+insert into sys_role values(4, '000000', '开发者',     'developer',   4, 5, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '研发工程师，仅可查看本人数据', null, 0);
 
 -- ----------------------------
 -- 5、菜单权限表
@@ -1891,13 +1893,13 @@ create table flow_attachment (
 -- ----------------------------
 -- 采购业务角色(多租户采购审批矩阵: 部门经理/财务/法务/总经理/采购/总裁)
 -- ----------------------------
-insert into sys_role values(5, '000000', '部门经理', 'dept_manager',    5, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '部门审批负责人');
-insert into sys_role values(6, '000000', '财务专员', 'finance_clerk',   6, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '财务备案与财务会签');
-insert into sys_role values(7, '000000', '财务经理', 'finance_manager', 7, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '财务审批负责人');
-insert into sys_role values(8, '000000', '法务',     'legal',           8, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '法务合规审查');
-insert into sys_role values(9, '000000', '总经理',   'gm',              9, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '经营审批负责人');
-insert into sys_role values(10, '000000', '采购专员', 'buyer',          10, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '采购申请发起与采购执行');
-insert into sys_role values(11, '000000', '总裁',    'ceo',            11, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '终审负责人');
+insert into sys_role values(5, '000000', '部门经理', 'dept_manager',    5, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '部门审批负责人', null, 0);
+insert into sys_role values(6, '000000', '财务专员', 'finance_clerk',   6, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '财务备案与财务会签', null, 0);
+insert into sys_role values(7, '000000', '财务经理', 'finance_manager', 7, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '财务审批负责人', null, 0);
+insert into sys_role values(8, '000000', '法务',     'legal',           8, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '法务合规审查', null, 0);
+insert into sys_role values(9, '000000', '总经理',   'gm',              9, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '经营审批负责人', null, 0);
+insert into sys_role values(10, '000000', '采购专员', 'buyer',          10, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '采购申请发起与采购执行', null, 0);
+insert into sys_role values(11, '000000', '总裁',    'ceo',            11, 1, 1, 1, '0', '0', 103, 1, sysdate(), null, null, '终审负责人', null, 0);
 
 -- ----------------------------
 -- 采购演示账号(统一密码 admin123)
@@ -2011,186 +2013,831 @@ create table if not exists slx_appointment (
   key idx_slx_appt_status_submitted (status, submitted_at)
 ) engine=InnoDB default charset=utf8mb4 collate=utf8mb4_general_ci comment='闪留学-名师预约';
 
--- I1-02 九角色与权限矩阵种子（来源 admin_spec/rbac/permission_matrix.csv；base/full 同内容）
--- 第 9 个内置角色为既有 '超级管理员'（role_id=1，superadmin），保留其原行并将 is_builtin 置 1。
-alter table sys_role add column biz_data_scope varchar(20) default null comment '业务数据范围 ALL/CONTENT/FINANCE/ASSIGNED/SELF（待逐角色确认，暂 NULL）', add column is_builtin tinyint(1) not null default 0 comment '是否内置角色（1是 0否）';
-update sys_role set is_builtin = 1 where role_id = 1;
-insert into sys_role (role_id,tenant_id,role_name,role_key,role_sort,data_scope,menu_check_strictly,dept_check_strictly,status,del_flag,create_dept,create_by,create_time,remark,is_builtin) values
-(101, '000000', '运营负责人', 'operation_lead', 102, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（I1-02）', 1),
-(102, '000000', '内容运营', 'content_operator', 103, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（I1-02）', 1),
-(103, '000000', '内容审核员', 'content_auditor', 104, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（I1-02）', 1),
-(104, '000000', '认证审核员', 'certification_auditor', 105, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（I1-02）', 1),
-(105, '000000', '财务', 'finance', 106, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（I1-02）', 1),
-(106, '000000', '客服', 'customer_service', 107, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（I1-02）', 1),
-(107, '000000', '数据分析', 'data_analyst', 108, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（I1-02）', 1),
-(108, '000000', '系统管理员', 'system_admin', 109, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（I1-02）', 1);
-insert into sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query_param,is_frame,is_cache,menu_type,visible,status,perms,icon,create_dept,create_by,create_time,remark) values
-(3000, '闪留学权限点', 0, 0, 'slx-permission', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'I1-02 隐藏分组：35 个业务权限点');
-insert into sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query_param,is_frame,is_cache,menu_type,visible,status,perms,icon,create_dept,create_by,create_time,remark) values
-(3001, '工作台', 3000, 1, '#', null, '', 1, 0, 'F', '0', '0', 'dashboard:view', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3002, '用户查看', 3000, 2, '#', null, '', 1, 0, 'F', '0', '0', 'user:view', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3003, '禁言与临时封禁', 3000, 3, '#', null, '', 1, 0, 'F', '0', '0', 'user:status', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3004, '永久封禁复核', 3000, 4, '#', null, '', 1, 0, 'F', '0', '0', 'user:status:review', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3005, '学生实名审核', 3000, 5, '#', null, '', 1, 0, 'F', '0', '0', 'cert:student:review', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3006, '教师入驻审核', 3000, 6, '#', null, '', 1, 0, 'F', '0', '0', 'cert:teacher:review', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3007, '教师资料变更审核', 3000, 7, '#', null, '', 1, 0, 'F', '0', '0', 'cert:change:review', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3008, 'offer 墙审核', 3000, 8, '#', null, '', 1, 0, 'F', '0', '0', 'cert:offer:review', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3009, '内容编辑', 3000, 9, '#', null, '', 1, 0, 'F', '0', '0', 'content:*:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3010, '内容发布终审', 3000, 10, '#', null, '', 1, 0, 'F', '0', '0', 'content:*:publish', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3011, '社区内容审核', 3000, 11, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:post:moderate', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3012, '举报处理', 3000, 12, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:report:handle', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3013, '申诉复核', 3000, 13, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:appeal:review', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3014, '敏感词库', 3000, 14, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:sensitive:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3015, '规则配置与发布', 3000, 15, '#', null, '', 1, 0, 'F', '0', '0', 'exam:rule:publish', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3016, '其他测试题库', 3000, 16, '#', null, '', 1, 0, 'F', '0', '0', 'exam:other:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3017, 'AI 与翻译配置', 3000, 17, '#', null, '', 1, 0, 'F', '0', '0', 'exam:ai:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3018, '预约查看与改派', 3000, 18, '#', null, '', 1, 0, 'F', '0', '0', 'crm:appointment:update', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3019, '留资线索', 3000, 19, '#', null, '', 1, 0, 'F', '0', '0', 'crm:lead:update', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3020, '商品管理', 3000, 20, '#', null, '', 1, 0, 'F', '0', '0', 'trade:goods:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3021, '订单查看与补发', 3000, 21, '#', null, '', 1, 0, 'F', '0', '0', 'trade:order:ship', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3022, '售后工单', 3000, 22, '#', null, '', 1, 0, 'F', '0', '0', 'trade:aftersale:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3023, '优惠券', 3000, 23, '#', null, '', 1, 0, 'F', '0', '0', 'growth:coupon:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3024, '积分调整发起', 3000, 24, '#', null, '', 1, 0, 'F', '0', '0', 'growth:points:adjust', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3025, '积分调整审批', 3000, 25, '#', null, '', 1, 0, 'F', '0', '0', 'growth:points:approve', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3026, '汇款审核', 3000, 26, '#', null, '', 1, 0, 'F', '0', '0', 'finance:remittance:review', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3027, '汇款复核', 3000, 27, '#', null, '', 1, 0, 'F', '0', '0', 'finance:remittance:recheck', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3028, '消息模板与推送', 3000, 28, '#', null, '', 1, 0, 'F', '0', '0', 'message:push:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3029, 'App 配置编辑与发布', 3000, 29, '#', null, '', 1, 0, 'F', '0', '0', 'config:home:publish', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3030, '数据看板', 3000, 30, '#', null, '', 1, 0, 'F', '0', '0', 'analytics:view', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3031, '导出含敏感字段数据', 3000, 31, '#', null, '', 1, 0, 'F', '0', '0', 'sys:export:approve', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3032, '后台账号管理', 3000, 32, '#', null, '', 1, 0, 'F', '0', '0', 'sys:user:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3033, '角色与权限', 3000, 33, '#', null, '', 1, 0, 'F', '0', '0', 'sys:role:edit', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3034, '操作日志', 3000, 34, '#', null, '', 1, 0, 'F', '0', '0', 'sys:audit:view', '#', 103, 1, sysdate(), 'I1-02 权限点'),
-(3035, '系统参数', 3000, 35, '#', null, '', 1, 0, 'F', '0', '0', 'sys:param:edit', '#', 103, 1, sysdate(), 'I1-02 权限点');
-update sys_tenant_package
-set menu_ids = concat(menu_ids, ',3000,3001,3002,3003,3004,3005,3006,3007,3008,3009,3010,3011,3012,3013,3014,3015,3016,3017,3018,3019,3020,3021,3022,3023,3024,3025,3026,3027,3028,3029,3030,3031,3032,3033,3034,3035')
-where find_in_set('3000', menu_ids) = 0;
+-- ============================================================================
+-- SLX RBAC 1.2.0 权限种子（A3/A4/A5；用户 2026-12-23 批准，CR 授权）
+-- 来源：PERMISSION-MAP-001.md v0.2.0 / permission_matrix.csv / API-001.yaml
+-- 内容：9 角色 canonical role_key + biz_data_scope；131 个 F 权限点（130 API x-permission
+--      + A4 导出拆分 sys:export:apply）；候选 M/C 菜单；sys_role_menu 授权矩阵。
+-- 幂等：可重复执行（先删后插 + upsert + 套餐逐 id 守卫）。base/full 完全一致。
+-- 注意：sys_oper_log/sys_user 块、新业务表 DDL 不在本块。
+-- ============================================================================
 
-insert into sys_role_menu (role_id,menu_id) values
+-- A5：sys_role 业务数据范围列（建表段已同步；此处兼容已存在的旧库）
+SET @has_biz_data_scope = (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_role' AND COLUMN_NAME = 'biz_data_scope');
+SET @ddl_biz = IF(@has_biz_data_scope = 0,
+  'ALTER TABLE sys_role ADD COLUMN biz_data_scope varchar(32) DEFAULT NULL COMMENT ''业务数据范围：ALL=全部（运营负责人 ALL 不含系统账号）/CONTENT=内容线/COMMUNITY=社区内容/CERT=认证材料/FINANCE=资金订单/ASSIGNED=本人跟进或负责/ALL_READONLY=聚合只读/SYSTEM=系统配置（A5，2026-12-23）''',
+  'SELECT 1');
+PREPARE stmt_biz FROM @ddl_biz; EXECUTE stmt_biz; DEALLOCATE PREPARE stmt_biz;
+ALTER TABLE sys_role MODIFY COLUMN biz_data_scope varchar(32) DEFAULT NULL COMMENT '业务数据范围：ALL=全部（运营负责人 ALL 不含系统账号）/CONTENT=内容线/COMMUNITY=社区内容/CERT=认证材料/FINANCE=资金订单/ASSIGNED=本人跟进或负责/ALL_READONLY=聚合只读/SYSTEM=系统配置（A5，2026-12-23）';
+SET @has_is_builtin = (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_role' AND COLUMN_NAME = 'is_builtin');
+SET @ddl_builtin = IF(@has_is_builtin = 0,
+  'ALTER TABLE sys_role ADD COLUMN is_builtin tinyint(1) NOT NULL DEFAULT 0 COMMENT ''是否内置角色（1是 0否）''',
+  'SELECT 1');
+PREPARE stmt_builtin FROM @ddl_builtin; EXECUTE stmt_builtin; DEALLOCATE PREPARE stmt_builtin;
+
+-- A3：9 个 SHLX 内置角色（canonical role_key；A5 biz_data_scope）。role_id=1 为既有超级管理员。
+INSERT INTO sys_role (role_id,tenant_id,role_name,role_key,role_sort,data_scope,menu_check_strictly,dept_check_strictly,status,del_flag,create_dept,create_by,create_time,remark,is_builtin,biz_data_scope) VALUES
+(101, '000000', '运营负责人', 'operation_lead', 102, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（RBAC 1.2.0；A3 canonical role_key / A5 biz_data_scope）', 1, 'ALL'),
+(102, '000000', '内容运营', 'content_operator', 103, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（RBAC 1.2.0；A3 canonical role_key / A5 biz_data_scope）', 1, 'CONTENT'),
+(103, '000000', '内容审核员', 'content_auditor', 104, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（RBAC 1.2.0；A3 canonical role_key / A5 biz_data_scope）', 1, 'COMMUNITY'),
+(104, '000000', '认证审核员', 'certification_auditor', 105, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（RBAC 1.2.0；A3 canonical role_key / A5 biz_data_scope）', 1, 'CERT'),
+(105, '000000', '财务', 'finance', 106, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（RBAC 1.2.0；A3 canonical role_key / A5 biz_data_scope）', 1, 'FINANCE'),
+(106, '000000', '客服', 'customer_service', 107, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（RBAC 1.2.0；A3 canonical role_key / A5 biz_data_scope）', 1, 'ASSIGNED'),
+(107, '000000', '数据分析', 'data_analyst', 108, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（RBAC 1.2.0；A3 canonical role_key / A5 biz_data_scope）', 1, 'ALL_READONLY'),
+(108, '000000', '系统管理员', 'system_admin', 109, '1', 1, 1, '0', '0', 103, 1, sysdate(), '闪留学内置业务角色（RBAC 1.2.0；A3 canonical role_key / A5 biz_data_scope）', 1, 'SYSTEM')
+ON DUPLICATE KEY UPDATE role_name=VALUES(role_name), role_key=VALUES(role_key), role_sort=VALUES(role_sort),
+  data_scope=VALUES(data_scope), remark=VALUES(remark), is_builtin=VALUES(is_builtin), biz_data_scope=VALUES(biz_data_scope);
+UPDATE sys_role SET is_builtin=1, biz_data_scope='ALL' WHERE role_id=1;
+
+-- 重写 SHLX 菜单区段（旧 3000-3035 隐藏分组与 F 点全部替换；M/C 候选 3200-3299）
+DELETE FROM sys_role_menu WHERE role_id IN (1,101,102,103,104,105,106,107,108) AND menu_id BETWEEN 3000 AND 3299;
+DELETE FROM sys_menu WHERE menu_id BETWEEN 3000 AND 3299;
+
+-- M 一级目录（候选；前端路由/组件未实现前 visible=1 隐藏）
+INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query_param,is_frame,is_cache,menu_type,visible,status,perms,icon,create_dept,create_by,create_time,remark) VALUES
+(3200, '工作台', 0, 1, 'slx-dashboard', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3201, '用户与认证', 0, 2, 'slx-user', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3202, '内容中心', 0, 3, 'slx-content', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3203, '社区治理', 0, 4, 'slx-ugc', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3204, '测试与智能', 0, 5, 'slx-exam', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3205, '服务转化', 0, 6, 'slx-crm', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3206, '交易中心', 0, 7, 'slx-trade', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3207, '触达与配置', 0, 8, 'slx-message', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3208, '数据看板', 0, 9, 'slx-analytics', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3209, '系统管理', 0, 10, 'slx-sys', null, '', 1, 0, 'M', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选一级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏');
+
+-- C 二级页面（候选）
+INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query_param,is_frame,is_cache,menu_type,visible,status,perms,icon,create_dept,create_by,create_time,remark) VALUES
+(3210, '首页', 3200, 1, 'slx-dashboard-view', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3211, '教师资料变更', 3201, 1, 'slx-cert-change', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3212, 'offer 墙', 3201, 2, 'slx-cert-offer', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3213, '学生实名', 3201, 3, 'slx-cert-student', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3214, '教师入驻', 3201, 4, 'slx-cert-teacher', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3215, '用户管理', 3201, 5, 'slx-user-status', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3216, '全球案例', 3202, 1, 'slx-content-case', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3217, '学分转化', 3202, 2, 'slx-content-credit', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3218, '院校库（院系）', 3202, 3, 'slx-content-faculty', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3219, '话题与热词', 3202, 4, 'slx-content-hot', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3220, '院校联盟', 3202, 5, 'slx-content-league', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3221, '科研讲座', 3202, 6, 'slx-content-lecture', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3222, '专业库', 3202, 7, 'slx-content-major', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3223, '服务方案', 3202, 8, 'slx-content-plan', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3224, '招生项目', 3202, 9, 'slx-content-project', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3225, '排名大全', 3202, 10, 'slx-content-ranking', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3226, '院校库（数据源登记）', 3202, 11, 'slx-content-source', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3227, '院校库', 3202, 12, 'slx-content-university', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3228, '申诉复核', 3203, 1, 'slx-ugc-appeal', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3229, '精选与城市', 3203, 2, 'slx-ugc-topic', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3230, '评论与讨论', 3203, 3, 'slx-ugc-comment', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3231, '帖子审核', 3203, 4, 'slx-ugc-post', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3232, '举报处理', 3203, 5, 'slx-ugc-report', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3233, '敏感词库', 3203, 6, 'slx-ugc-sensitive', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3234, 'AI 小闪', 3204, 1, 'slx-exam-ai', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3235, '其他测试', 3204, 2, 'slx-exam-other', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3236, '测试记录', 3204, 3, 'slx-exam-record', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3237, '录取率规则', 3204, 4, 'slx-exam-rule', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3238, '翻译配置', 3204, 5, 'slx-exam-translation', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3239, '预约管理', 3205, 1, 'slx-crm-appointment', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3240, '留资线索', 3205, 2, 'slx-crm-lead', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3241, '汇款审核（收款账户）', 3206, 1, 'slx-finance-account', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3242, '汇款审核', 3206, 2, 'slx-finance-remittance', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3243, '优惠券', 3206, 3, 'slx-growth-coupon', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3244, '积分管理', 3206, 4, 'slx-growth-points', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3245, '售后工单', 3206, 5, 'slx-trade-aftersale', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3246, '商品管理', 3206, 6, 'slx-trade-goods', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3247, '订单管理', 3206, 7, 'slx-trade-order', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3248, '协议与关于我们', 3207, 1, 'slx-config-about', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3249, '首页配置', 3207, 2, 'slx-config-home', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3250, '邀请活动', 3207, 3, 'slx-config-invite', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3251, '搜索配置', 3207, 4, 'slx-config-search', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3252, '开关中心', 3207, 5, 'slx-config-switch', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3253, '客服配置', 3207, 6, 'slx-message-cs', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3254, '推送任务', 3207, 7, 'slx-message-push', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3255, '消息记录', 3207, 8, 'slx-message-record', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3256, '消息模板', 3207, 9, 'slx-message-template', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3257, '运营总览与专题看板', 3208, 1, 'slx-analytics-export', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3258, '审批中心', 3209, 1, 'slx-sys-approval', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3259, '操作日志', 3209, 2, 'slx-sys-audit', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3260, '数据字典', 3209, 3, 'slx-sys-dict', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3261, '导出中心', 3209, 4, 'slx-sys-export', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3262, '系统参数', 3209, 5, 'slx-sys-param', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3263, '角色权限', 3209, 6, 'slx-sys-role', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏'),
+(3264, '后台账号', 3209, 7, 'slx-sys-user', null, '', 1, 0, 'C', '1', '0', '', '#', 103, 1, sysdate(), 'RBAC1.2.0 候选二级菜单（PERMISSION-MAP-001 §5）；组件待前端实现，暂隐藏');
+
+-- F 权限点：perms 精确等于最终 x-permission 码（130 API + sys:export:apply）
+INSERT INTO sys_menu (menu_id,menu_name,parent_id,order_num,path,component,query_param,is_frame,is_cache,menu_type,visible,status,perms,icon,create_dept,create_by,create_time,remark) VALUES
+(3001, '首页·查看', 3210, 1, '#', null, '', 1, 0, 'F', '0', '0', 'dashboard:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3002, '教师资料变更·审核', 3211, 1, '#', null, '', 1, 0, 'F', '0', '0', 'cert:change:review', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3003, '教师资料变更·查看', 3211, 2, '#', null, '', 1, 0, 'F', '0', '0', 'cert:change:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3004, 'offer 墙·审核', 3212, 1, '#', null, '', 1, 0, 'F', '0', '0', 'cert:offer:review', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3005, 'offer 墙·查看', 3212, 2, '#', null, '', 1, 0, 'F', '0', '0', 'cert:offer:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3006, '学生实名·审核', 3213, 1, '#', null, '', 1, 0, 'F', '0', '0', 'cert:student:review', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3007, '学生实名·查看', 3213, 2, '#', null, '', 1, 0, 'F', '0', '0', 'cert:student:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3008, '教师入驻·审核', 3214, 1, '#', null, '', 1, 0, 'F', '0', '0', 'cert:teacher:review', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3009, '教师入驻·查看', 3214, 2, '#', null, '', 1, 0, 'F', '0', '0', 'cert:teacher:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3010, '用户管理·状态管理', 3215, 1, '#', null, '', 1, 0, 'F', '0', '0', 'user:status', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3011, '用户管理·查看', 3215, 2, '#', null, '', 1, 0, 'F', '0', '0', 'user:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3012, '全球案例·编辑', 3216, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:case:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3013, '全球案例·审核', 3216, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:case:review', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3014, '全球案例·查看', 3216, 3, '#', null, '', 1, 0, 'F', '0', '0', 'content:case:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3015, '学分转化·编辑', 3217, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:credit:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3016, '学分转化·发布', 3217, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:credit:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3017, '学分转化·查看', 3217, 3, '#', null, '', 1, 0, 'F', '0', '0', 'content:credit:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3018, '院校库（院系）·编辑', 3218, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:faculty:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3019, '院校库（院系）·查看', 3218, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:faculty:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3020, '话题与热词·编辑', 3219, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:hot:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3021, '话题与热词·查看', 3219, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:hot:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3022, '院校联盟·编辑', 3220, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:league:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3023, '院校联盟·查看', 3220, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:league:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3024, '科研讲座·编辑', 3221, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:lecture:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3025, '科研讲座·发布', 3221, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:lecture:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3026, '科研讲座·查看', 3221, 3, '#', null, '', 1, 0, 'F', '0', '0', 'content:lecture:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3027, '专业库·编辑', 3222, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:major:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3028, '专业库·发布', 3222, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:major:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3029, '专业库·查看', 3222, 3, '#', null, '', 1, 0, 'F', '0', '0', 'content:major:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3030, '服务方案·编辑', 3223, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:plan:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3031, '服务方案·发布', 3223, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:plan:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3032, '服务方案·查看', 3223, 3, '#', null, '', 1, 0, 'F', '0', '0', 'content:plan:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3033, '招生项目·编辑', 3224, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:project:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3034, '招生项目·发布', 3224, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:project:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3035, '招生项目·查看', 3224, 3, '#', null, '', 1, 0, 'F', '0', '0', 'content:project:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3036, '排名大全·编辑', 3225, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:ranking:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3037, '排名大全·发布', 3225, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:ranking:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3038, '排名大全·查看', 3225, 3, '#', null, '', 1, 0, 'F', '0', '0', 'content:ranking:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3039, '院校库（数据源登记）·编辑', 3226, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:source:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3040, '院校库（数据源登记）·查看', 3226, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:source:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3041, '院校库·编辑', 3227, 1, '#', null, '', 1, 0, 'F', '0', '0', 'content:university:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3042, '院校库·导出', 3227, 2, '#', null, '', 1, 0, 'F', '0', '0', 'content:university:export', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3043, '院校库·导入', 3227, 3, '#', null, '', 1, 0, 'F', '0', '0', 'content:university:import', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3044, '院校库·发布', 3227, 4, '#', null, '', 1, 0, 'F', '0', '0', 'content:university:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3045, '院校库·查看', 3227, 5, '#', null, '', 1, 0, 'F', '0', '0', 'content:university:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3046, '申诉复核·审核', 3228, 1, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:appeal:review', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3047, '申诉复核·查看', 3228, 2, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:appeal:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3048, '精选与城市·编辑', 3229, 1, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:city:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3049, '精选与城市·编辑', 3229, 2, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:topic:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3050, '精选与城市·查看', 3229, 3, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:topic:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3051, '评论与讨论·审核', 3230, 1, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:comment:moderate', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3052, '评论与讨论·审核', 3230, 2, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:discussion:moderate', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3053, '帖子审核·加精', 3231, 1, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:post:feature', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3054, '帖子审核·审核', 3231, 2, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:post:moderate', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3055, '帖子审核·查看', 3231, 3, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:post:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3056, '举报处理·处理', 3232, 1, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:report:handle', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3057, '举报处理·查看', 3232, 2, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:report:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3058, '敏感词库·编辑', 3233, 1, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:sensitive:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3059, '敏感词库·查看', 3233, 2, '#', null, '', 1, 0, 'F', '0', '0', 'ugc:sensitive:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3060, 'AI 小闪·编辑', 3234, 1, '#', null, '', 1, 0, 'F', '0', '0', 'exam:ai:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3061, 'AI 小闪·查看', 3234, 2, '#', null, '', 1, 0, 'F', '0', '0', 'exam:ai:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3062, '其他测试·编辑', 3235, 1, '#', null, '', 1, 0, 'F', '0', '0', 'exam:other:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3063, '其他测试·发布', 3235, 2, '#', null, '', 1, 0, 'F', '0', '0', 'exam:other:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3064, '其他测试·查看', 3235, 3, '#', null, '', 1, 0, 'F', '0', '0', 'exam:other:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3065, '测试记录·查看', 3236, 1, '#', null, '', 1, 0, 'F', '0', '0', 'exam:record:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3066, '录取率规则·编辑', 3237, 1, '#', null, '', 1, 0, 'F', '0', '0', 'exam:rule:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3067, '录取率规则·发布', 3237, 2, '#', null, '', 1, 0, 'F', '0', '0', 'exam:rule:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3068, '录取率规则·查看', 3237, 3, '#', null, '', 1, 0, 'F', '0', '0', 'exam:rule:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3069, '翻译配置·编辑', 3238, 1, '#', null, '', 1, 0, 'F', '0', '0', 'exam:translation:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3070, '翻译配置·查看', 3238, 2, '#', null, '', 1, 0, 'F', '0', '0', 'exam:translation:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3071, '预约管理·更新', 3239, 1, '#', null, '', 1, 0, 'F', '0', '0', 'crm:appointment:update', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3072, '预约管理·查看', 3239, 2, '#', null, '', 1, 0, 'F', '0', '0', 'crm:appointment:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3073, '留资线索·更新', 3240, 1, '#', null, '', 1, 0, 'F', '0', '0', 'crm:lead:update', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3074, '留资线索·查看', 3240, 2, '#', null, '', 1, 0, 'F', '0', '0', 'crm:lead:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3075, '汇款审核（收款账户）·编辑', 3241, 1, '#', null, '', 1, 0, 'F', '0', '0', 'finance:account:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3076, '汇款审核（收款账户）·查看', 3241, 2, '#', null, '', 1, 0, 'F', '0', '0', 'finance:account:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3077, '汇款审核·复核', 3242, 1, '#', null, '', 1, 0, 'F', '0', '0', 'finance:remittance:recheck', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3078, '汇款审核·审核', 3242, 2, '#', null, '', 1, 0, 'F', '0', '0', 'finance:remittance:review', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3079, '汇款审核·查看', 3242, 3, '#', null, '', 1, 0, 'F', '0', '0', 'finance:remittance:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3080, '优惠券·编辑', 3243, 1, '#', null, '', 1, 0, 'F', '0', '0', 'growth:coupon:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3081, '优惠券·发放', 3243, 2, '#', null, '', 1, 0, 'F', '0', '0', 'growth:coupon:grant', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3082, '优惠券·发布', 3243, 3, '#', null, '', 1, 0, 'F', '0', '0', 'growth:coupon:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3083, '优惠券·查看', 3243, 4, '#', null, '', 1, 0, 'F', '0', '0', 'growth:coupon:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3084, '积分管理·调整', 3244, 1, '#', null, '', 1, 0, 'F', '0', '0', 'growth:points:adjust', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3085, '积分管理·审批', 3244, 2, '#', null, '', 1, 0, 'F', '0', '0', 'growth:points:approve', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3086, '积分管理·编辑', 3244, 3, '#', null, '', 1, 0, 'F', '0', '0', 'growth:points:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3087, '积分管理·查看', 3244, 4, '#', null, '', 1, 0, 'F', '0', '0', 'growth:points:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3088, '售后工单·编辑', 3245, 1, '#', null, '', 1, 0, 'F', '0', '0', 'trade:aftersale:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3089, '售后工单·查看', 3245, 2, '#', null, '', 1, 0, 'F', '0', '0', 'trade:aftersale:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3090, '商品管理·编辑', 3246, 1, '#', null, '', 1, 0, 'F', '0', '0', 'trade:goods:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3091, '商品管理·发布', 3246, 2, '#', null, '', 1, 0, 'F', '0', '0', 'trade:goods:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3092, '商品管理·查看', 3246, 3, '#', null, '', 1, 0, 'F', '0', '0', 'trade:goods:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3093, '订单管理·发货补发', 3247, 1, '#', null, '', 1, 0, 'F', '0', '0', 'trade:order:ship', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3094, '订单管理·更新', 3247, 2, '#', null, '', 1, 0, 'F', '0', '0', 'trade:order:update', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3095, '订单管理·查看', 3247, 3, '#', null, '', 1, 0, 'F', '0', '0', 'trade:order:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3096, '协议与关于我们·编辑', 3248, 1, '#', null, '', 1, 0, 'F', '0', '0', 'config:about:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3097, '协议与关于我们·查看', 3248, 2, '#', null, '', 1, 0, 'F', '0', '0', 'config:about:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3098, '协议与关于我们·编辑', 3248, 3, '#', null, '', 1, 0, 'F', '0', '0', 'message:agreement:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3099, '协议与关于我们·查看', 3248, 4, '#', null, '', 1, 0, 'F', '0', '0', 'message:agreement:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3100, '首页配置·编辑', 3249, 1, '#', null, '', 1, 0, 'F', '0', '0', 'config:home:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3101, '首页配置·发布', 3249, 2, '#', null, '', 1, 0, 'F', '0', '0', 'config:home:publish', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3102, '首页配置·查看', 3249, 3, '#', null, '', 1, 0, 'F', '0', '0', 'config:home:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3103, '邀请活动·编辑', 3250, 1, '#', null, '', 1, 0, 'F', '0', '0', 'config:invite:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3104, '邀请活动·查看', 3250, 2, '#', null, '', 1, 0, 'F', '0', '0', 'config:invite:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3105, '搜索配置·编辑', 3251, 1, '#', null, '', 1, 0, 'F', '0', '0', 'config:search:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3106, '搜索配置·查看', 3251, 2, '#', null, '', 1, 0, 'F', '0', '0', 'config:search:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3107, '开关中心·编辑', 3252, 1, '#', null, '', 1, 0, 'F', '0', '0', 'config:switch:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3108, '开关中心·查看', 3252, 2, '#', null, '', 1, 0, 'F', '0', '0', 'config:switch:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3109, '客服配置·编辑', 3253, 1, '#', null, '', 1, 0, 'F', '0', '0', 'message:cs:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3110, '客服配置·查看', 3253, 2, '#', null, '', 1, 0, 'F', '0', '0', 'message:cs:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3111, '推送任务·编辑', 3254, 1, '#', null, '', 1, 0, 'F', '0', '0', 'message:push:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3112, '推送任务·查看', 3254, 2, '#', null, '', 1, 0, 'F', '0', '0', 'message:push:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3113, '消息记录·查看', 3255, 1, '#', null, '', 1, 0, 'F', '0', '0', 'message:record:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3114, '消息模板·编辑', 3256, 1, '#', null, '', 1, 0, 'F', '0', '0', 'message:template:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3115, '消息模板·查看', 3256, 2, '#', null, '', 1, 0, 'F', '0', '0', 'message:template:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3116, '运营总览与专题看板·导出', 3257, 1, '#', null, '', 1, 0, 'F', '0', '0', 'analytics:export', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3117, '运营总览与专题看板·查看', 3257, 2, '#', null, '', 1, 0, 'F', '0', '0', 'analytics:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3118, '审批中心·审批', 3258, 1, '#', null, '', 1, 0, 'F', '0', '0', 'sys:approval:approve', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3119, '审批中心·查看', 3258, 2, '#', null, '', 1, 0, 'F', '0', '0', 'sys:approval:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3120, '操作日志·查看', 3259, 1, '#', null, '', 1, 0, 'F', '0', '0', 'sys:audit:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3121, '数据字典·编辑', 3260, 1, '#', null, '', 1, 0, 'F', '0', '0', 'sys:dict:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3122, '数据字典·查看', 3260, 2, '#', null, '', 1, 0, 'F', '0', '0', 'sys:dict:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3123, '导出中心·apply', 3261, 1, '#', null, '', 1, 0, 'F', '0', '0', 'sys:export:apply', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3124, '导出中心·审批', 3261, 2, '#', null, '', 1, 0, 'F', '0', '0', 'sys:export:approve', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3125, '导出中心·查看', 3261, 3, '#', null, '', 1, 0, 'F', '0', '0', 'sys:export:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3126, '系统参数·编辑', 3262, 1, '#', null, '', 1, 0, 'F', '0', '0', 'sys:param:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3127, '系统参数·查看', 3262, 2, '#', null, '', 1, 0, 'F', '0', '0', 'sys:param:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3128, '角色权限·编辑', 3263, 1, '#', null, '', 1, 0, 'F', '0', '0', 'sys:role:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3129, '角色权限·查看', 3263, 2, '#', null, '', 1, 0, 'F', '0', '0', 'sys:role:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3130, '后台账号·编辑', 3264, 1, '#', null, '', 1, 0, 'F', '0', '0', 'sys:user:edit', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）'),
+(3131, '后台账号·查看', 3264, 2, '#', null, '', 1, 0, 'F', '0', '0', 'sys:user:view', '#', 103, 1, sysdate(), 'RBAC1.2.0 F 权限点（A4）');
+
+-- 租户套餐同步（逐菜单 id 幂等追加；旧 3000-3035 残留 id 不影响）
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3200') WHERE FIND_IN_SET('3200', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3201') WHERE FIND_IN_SET('3201', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3202') WHERE FIND_IN_SET('3202', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3203') WHERE FIND_IN_SET('3203', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3204') WHERE FIND_IN_SET('3204', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3205') WHERE FIND_IN_SET('3205', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3206') WHERE FIND_IN_SET('3206', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3207') WHERE FIND_IN_SET('3207', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3208') WHERE FIND_IN_SET('3208', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3209') WHERE FIND_IN_SET('3209', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3210') WHERE FIND_IN_SET('3210', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3211') WHERE FIND_IN_SET('3211', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3212') WHERE FIND_IN_SET('3212', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3213') WHERE FIND_IN_SET('3213', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3214') WHERE FIND_IN_SET('3214', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3215') WHERE FIND_IN_SET('3215', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3216') WHERE FIND_IN_SET('3216', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3217') WHERE FIND_IN_SET('3217', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3218') WHERE FIND_IN_SET('3218', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3219') WHERE FIND_IN_SET('3219', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3220') WHERE FIND_IN_SET('3220', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3221') WHERE FIND_IN_SET('3221', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3222') WHERE FIND_IN_SET('3222', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3223') WHERE FIND_IN_SET('3223', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3224') WHERE FIND_IN_SET('3224', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3225') WHERE FIND_IN_SET('3225', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3226') WHERE FIND_IN_SET('3226', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3227') WHERE FIND_IN_SET('3227', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3228') WHERE FIND_IN_SET('3228', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3229') WHERE FIND_IN_SET('3229', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3230') WHERE FIND_IN_SET('3230', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3231') WHERE FIND_IN_SET('3231', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3232') WHERE FIND_IN_SET('3232', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3233') WHERE FIND_IN_SET('3233', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3234') WHERE FIND_IN_SET('3234', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3235') WHERE FIND_IN_SET('3235', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3236') WHERE FIND_IN_SET('3236', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3237') WHERE FIND_IN_SET('3237', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3238') WHERE FIND_IN_SET('3238', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3239') WHERE FIND_IN_SET('3239', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3240') WHERE FIND_IN_SET('3240', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3241') WHERE FIND_IN_SET('3241', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3242') WHERE FIND_IN_SET('3242', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3243') WHERE FIND_IN_SET('3243', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3244') WHERE FIND_IN_SET('3244', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3245') WHERE FIND_IN_SET('3245', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3246') WHERE FIND_IN_SET('3246', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3247') WHERE FIND_IN_SET('3247', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3248') WHERE FIND_IN_SET('3248', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3249') WHERE FIND_IN_SET('3249', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3250') WHERE FIND_IN_SET('3250', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3251') WHERE FIND_IN_SET('3251', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3252') WHERE FIND_IN_SET('3252', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3253') WHERE FIND_IN_SET('3253', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3254') WHERE FIND_IN_SET('3254', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3255') WHERE FIND_IN_SET('3255', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3256') WHERE FIND_IN_SET('3256', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3257') WHERE FIND_IN_SET('3257', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3258') WHERE FIND_IN_SET('3258', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3259') WHERE FIND_IN_SET('3259', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3260') WHERE FIND_IN_SET('3260', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3261') WHERE FIND_IN_SET('3261', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3262') WHERE FIND_IN_SET('3262', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3263') WHERE FIND_IN_SET('3263', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3264') WHERE FIND_IN_SET('3264', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3116') WHERE FIND_IN_SET('3116', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3117') WHERE FIND_IN_SET('3117', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3002') WHERE FIND_IN_SET('3002', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3003') WHERE FIND_IN_SET('3003', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3004') WHERE FIND_IN_SET('3004', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3005') WHERE FIND_IN_SET('3005', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3006') WHERE FIND_IN_SET('3006', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3007') WHERE FIND_IN_SET('3007', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3008') WHERE FIND_IN_SET('3008', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3009') WHERE FIND_IN_SET('3009', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3096') WHERE FIND_IN_SET('3096', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3097') WHERE FIND_IN_SET('3097', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3100') WHERE FIND_IN_SET('3100', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3101') WHERE FIND_IN_SET('3101', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3102') WHERE FIND_IN_SET('3102', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3103') WHERE FIND_IN_SET('3103', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3104') WHERE FIND_IN_SET('3104', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3105') WHERE FIND_IN_SET('3105', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3106') WHERE FIND_IN_SET('3106', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3107') WHERE FIND_IN_SET('3107', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3108') WHERE FIND_IN_SET('3108', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3012') WHERE FIND_IN_SET('3012', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3013') WHERE FIND_IN_SET('3013', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3014') WHERE FIND_IN_SET('3014', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3015') WHERE FIND_IN_SET('3015', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3016') WHERE FIND_IN_SET('3016', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3017') WHERE FIND_IN_SET('3017', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3018') WHERE FIND_IN_SET('3018', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3019') WHERE FIND_IN_SET('3019', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3020') WHERE FIND_IN_SET('3020', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3021') WHERE FIND_IN_SET('3021', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3022') WHERE FIND_IN_SET('3022', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3023') WHERE FIND_IN_SET('3023', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3024') WHERE FIND_IN_SET('3024', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3025') WHERE FIND_IN_SET('3025', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3026') WHERE FIND_IN_SET('3026', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3027') WHERE FIND_IN_SET('3027', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3028') WHERE FIND_IN_SET('3028', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3029') WHERE FIND_IN_SET('3029', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3030') WHERE FIND_IN_SET('3030', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3031') WHERE FIND_IN_SET('3031', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3032') WHERE FIND_IN_SET('3032', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3033') WHERE FIND_IN_SET('3033', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3034') WHERE FIND_IN_SET('3034', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3035') WHERE FIND_IN_SET('3035', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3036') WHERE FIND_IN_SET('3036', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3037') WHERE FIND_IN_SET('3037', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3038') WHERE FIND_IN_SET('3038', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3039') WHERE FIND_IN_SET('3039', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3040') WHERE FIND_IN_SET('3040', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3041') WHERE FIND_IN_SET('3041', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3042') WHERE FIND_IN_SET('3042', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3043') WHERE FIND_IN_SET('3043', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3044') WHERE FIND_IN_SET('3044', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3045') WHERE FIND_IN_SET('3045', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3071') WHERE FIND_IN_SET('3071', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3072') WHERE FIND_IN_SET('3072', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3073') WHERE FIND_IN_SET('3073', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3074') WHERE FIND_IN_SET('3074', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3001') WHERE FIND_IN_SET('3001', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3060') WHERE FIND_IN_SET('3060', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3061') WHERE FIND_IN_SET('3061', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3062') WHERE FIND_IN_SET('3062', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3063') WHERE FIND_IN_SET('3063', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3064') WHERE FIND_IN_SET('3064', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3065') WHERE FIND_IN_SET('3065', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3066') WHERE FIND_IN_SET('3066', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3067') WHERE FIND_IN_SET('3067', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3068') WHERE FIND_IN_SET('3068', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3069') WHERE FIND_IN_SET('3069', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3070') WHERE FIND_IN_SET('3070', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3075') WHERE FIND_IN_SET('3075', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3076') WHERE FIND_IN_SET('3076', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3077') WHERE FIND_IN_SET('3077', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3078') WHERE FIND_IN_SET('3078', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3079') WHERE FIND_IN_SET('3079', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3080') WHERE FIND_IN_SET('3080', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3081') WHERE FIND_IN_SET('3081', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3082') WHERE FIND_IN_SET('3082', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3083') WHERE FIND_IN_SET('3083', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3084') WHERE FIND_IN_SET('3084', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3085') WHERE FIND_IN_SET('3085', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3086') WHERE FIND_IN_SET('3086', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3087') WHERE FIND_IN_SET('3087', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3098') WHERE FIND_IN_SET('3098', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3099') WHERE FIND_IN_SET('3099', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3109') WHERE FIND_IN_SET('3109', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3110') WHERE FIND_IN_SET('3110', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3111') WHERE FIND_IN_SET('3111', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3112') WHERE FIND_IN_SET('3112', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3113') WHERE FIND_IN_SET('3113', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3114') WHERE FIND_IN_SET('3114', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3115') WHERE FIND_IN_SET('3115', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3118') WHERE FIND_IN_SET('3118', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3119') WHERE FIND_IN_SET('3119', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3120') WHERE FIND_IN_SET('3120', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3121') WHERE FIND_IN_SET('3121', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3122') WHERE FIND_IN_SET('3122', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3123') WHERE FIND_IN_SET('3123', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3124') WHERE FIND_IN_SET('3124', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3125') WHERE FIND_IN_SET('3125', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3126') WHERE FIND_IN_SET('3126', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3127') WHERE FIND_IN_SET('3127', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3128') WHERE FIND_IN_SET('3128', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3129') WHERE FIND_IN_SET('3129', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3130') WHERE FIND_IN_SET('3130', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3131') WHERE FIND_IN_SET('3131', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3088') WHERE FIND_IN_SET('3088', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3089') WHERE FIND_IN_SET('3089', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3090') WHERE FIND_IN_SET('3090', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3091') WHERE FIND_IN_SET('3091', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3092') WHERE FIND_IN_SET('3092', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3093') WHERE FIND_IN_SET('3093', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3094') WHERE FIND_IN_SET('3094', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3095') WHERE FIND_IN_SET('3095', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3046') WHERE FIND_IN_SET('3046', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3047') WHERE FIND_IN_SET('3047', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3048') WHERE FIND_IN_SET('3048', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3051') WHERE FIND_IN_SET('3051', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3052') WHERE FIND_IN_SET('3052', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3053') WHERE FIND_IN_SET('3053', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3054') WHERE FIND_IN_SET('3054', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3055') WHERE FIND_IN_SET('3055', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3056') WHERE FIND_IN_SET('3056', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3057') WHERE FIND_IN_SET('3057', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3058') WHERE FIND_IN_SET('3058', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3059') WHERE FIND_IN_SET('3059', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3049') WHERE FIND_IN_SET('3049', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3050') WHERE FIND_IN_SET('3050', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3010') WHERE FIND_IN_SET('3010', menu_ids) = 0;
+UPDATE sys_tenant_package SET menu_ids = CONCAT(menu_ids, ',3011') WHERE FIND_IN_SET('3011', menu_ids) = 0;
+
+-- sys_role_menu 授权矩阵（9 角色；只读角色仅 view/自助导出申请；超管全量）
+INSERT INTO sys_role_menu (role_id,menu_id) VALUES
 (1, 3001),
-(101, 3001),
-(102, 3001),
-(103, 3001),
-(104, 3001),
-(105, 3001),
-(106, 3001),
-(107, 3001),
-(108, 3001),
 (1, 3002),
-(101, 3002),
-(102, 3002),
-(103, 3002),
-(104, 3002),
-(105, 3002),
-(106, 3002),
-(107, 3002),
 (1, 3003),
-(101, 3003),
-(103, 3003),
 (1, 3004),
-(101, 3004),
 (1, 3005),
-(101, 3005),
-(104, 3005),
 (1, 3006),
-(101, 3006),
-(104, 3006),
 (1, 3007),
-(101, 3007),
-(104, 3007),
 (1, 3008),
-(101, 3008),
-(104, 3008),
 (1, 3009),
-(101, 3009),
-(102, 3009),
-(107, 3009),
 (1, 3010),
-(101, 3010),
 (1, 3011),
-(101, 3011),
-(103, 3011),
-(107, 3011),
 (1, 3012),
-(101, 3012),
-(103, 3012),
-(107, 3012),
 (1, 3013),
-(101, 3013),
-(103, 3013),
-(107, 3013),
 (1, 3014),
-(101, 3014),
-(103, 3014),
 (1, 3015),
-(101, 3015),
-(107, 3015),
 (1, 3016),
-(101, 3016),
-(102, 3016),
-(107, 3016),
 (1, 3017),
-(101, 3017),
-(107, 3017),
 (1, 3018),
-(101, 3018),
-(106, 3018),
-(107, 3018),
 (1, 3019),
-(101, 3019),
-(106, 3019),
-(107, 3019),
 (1, 3020),
-(101, 3020),
-(107, 3020),
 (1, 3021),
-(101, 3021),
-(105, 3021),
-(106, 3021),
-(107, 3021),
 (1, 3022),
-(101, 3022),
-(105, 3022),
-(106, 3022),
-(107, 3022),
 (1, 3023),
-(101, 3023),
-(107, 3023),
 (1, 3024),
-(101, 3024),
-(106, 3024),
 (1, 3025),
-(101, 3025),
 (1, 3026),
-(105, 3026),
-(107, 3026),
 (1, 3027),
-(105, 3027),
-(107, 3027),
 (1, 3028),
-(101, 3028),
 (1, 3029),
-(101, 3029),
 (1, 3030),
-(101, 3030),
-(102, 3030),
-(103, 3030),
-(104, 3030),
-(105, 3030),
-(106, 3030),
-(107, 3030),
 (1, 3031),
-(101, 3031),
-(105, 3031),
-(107, 3031),
 (1, 3032),
-(108, 3032),
 (1, 3033),
-(108, 3033),
 (1, 3034),
-(101, 3034),
-(107, 3034),
-(108, 3034),
 (1, 3035),
+(1, 3036),
+(1, 3037),
+(1, 3038),
+(1, 3039),
+(1, 3040),
+(1, 3041),
+(1, 3042),
+(1, 3043),
+(1, 3044),
+(1, 3045),
+(1, 3046),
+(1, 3047),
+(1, 3048),
+(1, 3049),
+(1, 3050),
+(1, 3051),
+(1, 3052),
+(1, 3053),
+(1, 3054),
+(1, 3055),
+(1, 3056),
+(1, 3057),
+(1, 3058),
+(1, 3059),
+(1, 3060),
+(1, 3061),
+(1, 3062),
+(1, 3063),
+(1, 3064),
+(1, 3065),
+(1, 3066),
+(1, 3067),
+(1, 3068),
+(1, 3069),
+(1, 3070),
+(1, 3071),
+(1, 3072),
+(1, 3073),
+(1, 3074),
+(1, 3075),
+(1, 3076),
+(1, 3077),
+(1, 3078),
+(1, 3079),
+(1, 3080),
+(1, 3081),
+(1, 3082),
+(1, 3083),
+(1, 3084),
+(1, 3085),
+(1, 3086),
+(1, 3087),
+(1, 3088),
+(1, 3089),
+(1, 3090),
+(1, 3091),
+(1, 3092),
+(1, 3093),
+(1, 3094),
+(1, 3095),
+(1, 3096),
+(1, 3097),
+(1, 3098),
+(1, 3099),
+(1, 3100),
+(1, 3101),
+(1, 3102),
+(1, 3103),
+(1, 3104),
+(1, 3105),
+(1, 3106),
+(1, 3107),
+(1, 3108),
+(1, 3109),
+(1, 3110),
+(1, 3111),
+(1, 3112),
+(1, 3113),
+(1, 3114),
+(1, 3115),
+(1, 3116),
+(1, 3117),
+(1, 3118),
+(1, 3119),
+(1, 3120),
+(1, 3121),
+(1, 3122),
+(1, 3123),
+(1, 3124),
+(1, 3125),
+(1, 3126),
+(1, 3127),
+(1, 3128),
+(1, 3129),
+(1, 3130),
+(1, 3131),
+(101, 3001),
+(101, 3002),
+(101, 3003),
+(101, 3004),
+(101, 3005),
+(101, 3006),
+(101, 3007),
+(101, 3008),
+(101, 3009),
+(101, 3010),
+(101, 3011),
+(101, 3012),
+(101, 3013),
+(101, 3014),
+(101, 3015),
+(101, 3016),
+(101, 3017),
+(101, 3018),
+(101, 3019),
+(101, 3020),
+(101, 3021),
+(101, 3022),
+(101, 3023),
+(101, 3024),
+(101, 3025),
+(101, 3026),
+(101, 3027),
+(101, 3028),
+(101, 3029),
+(101, 3030),
+(101, 3031),
+(101, 3032),
+(101, 3033),
+(101, 3034),
 (101, 3035),
-(108, 3035);
+(101, 3036),
+(101, 3037),
+(101, 3038),
+(101, 3039),
+(101, 3040),
+(101, 3041),
+(101, 3042),
+(101, 3043),
+(101, 3044),
+(101, 3045),
+(101, 3046),
+(101, 3047),
+(101, 3048),
+(101, 3049),
+(101, 3050),
+(101, 3051),
+(101, 3052),
+(101, 3053),
+(101, 3054),
+(101, 3055),
+(101, 3056),
+(101, 3057),
+(101, 3058),
+(101, 3059),
+(101, 3060),
+(101, 3061),
+(101, 3063),
+(101, 3064),
+(101, 3065),
+(101, 3066),
+(101, 3067),
+(101, 3068),
+(101, 3069),
+(101, 3070),
+(101, 3071),
+(101, 3072),
+(101, 3073),
+(101, 3074),
+(101, 3080),
+(101, 3081),
+(101, 3082),
+(101, 3083),
+(101, 3084),
+(101, 3085),
+(101, 3086),
+(101, 3087),
+(101, 3088),
+(101, 3089),
+(101, 3090),
+(101, 3091),
+(101, 3092),
+(101, 3093),
+(101, 3094),
+(101, 3095),
+(101, 3096),
+(101, 3097),
+(101, 3098),
+(101, 3099),
+(101, 3100),
+(101, 3101),
+(101, 3102),
+(101, 3103),
+(101, 3104),
+(101, 3105),
+(101, 3106),
+(101, 3107),
+(101, 3108),
+(101, 3109),
+(101, 3110),
+(101, 3111),
+(101, 3112),
+(101, 3113),
+(101, 3114),
+(101, 3115),
+(101, 3116),
+(101, 3117),
+(101, 3118),
+(101, 3119),
+(101, 3120),
+(101, 3122),
+(101, 3123),
+(101, 3124),
+(101, 3125),
+(101, 3127),
+(102, 3001),
+(102, 3011),
+(102, 3012),
+(102, 3014),
+(102, 3015),
+(102, 3017),
+(102, 3018),
+(102, 3019),
+(102, 3020),
+(102, 3021),
+(102, 3022),
+(102, 3023),
+(102, 3024),
+(102, 3026),
+(102, 3027),
+(102, 3029),
+(102, 3030),
+(102, 3032),
+(102, 3033),
+(102, 3035),
+(102, 3036),
+(102, 3038),
+(102, 3039),
+(102, 3040),
+(102, 3041),
+(102, 3042),
+(102, 3043),
+(102, 3045),
+(102, 3049),
+(102, 3050),
+(102, 3062),
+(102, 3064),
+(102, 3117),
+(103, 3001),
+(103, 3010),
+(103, 3011),
+(103, 3046),
+(103, 3047),
+(103, 3051),
+(103, 3052),
+(103, 3053),
+(103, 3054),
+(103, 3055),
+(103, 3056),
+(103, 3057),
+(103, 3058),
+(103, 3059),
+(103, 3117),
+(104, 3001),
+(104, 3002),
+(104, 3003),
+(104, 3004),
+(104, 3005),
+(104, 3006),
+(104, 3007),
+(104, 3008),
+(104, 3009),
+(104, 3011),
+(104, 3117),
+(105, 3001),
+(105, 3011),
+(105, 3075),
+(105, 3076),
+(105, 3077),
+(105, 3078),
+(105, 3079),
+(105, 3089),
+(105, 3095),
+(105, 3117),
+(105, 3123),
+(105, 3125),
+(106, 3001),
+(106, 3011),
+(106, 3071),
+(106, 3072),
+(106, 3073),
+(106, 3074),
+(106, 3084),
+(106, 3087),
+(106, 3088),
+(106, 3089),
+(106, 3093),
+(106, 3094),
+(106, 3095),
+(106, 3117),
+(107, 3001),
+(107, 3011),
+(107, 3014),
+(107, 3017),
+(107, 3019),
+(107, 3021),
+(107, 3023),
+(107, 3026),
+(107, 3029),
+(107, 3032),
+(107, 3035),
+(107, 3038),
+(107, 3040),
+(107, 3045),
+(107, 3047),
+(107, 3055),
+(107, 3057),
+(107, 3061),
+(107, 3064),
+(107, 3065),
+(107, 3068),
+(107, 3072),
+(107, 3074),
+(107, 3079),
+(107, 3083),
+(107, 3089),
+(107, 3092),
+(107, 3095),
+(107, 3116),
+(107, 3117),
+(107, 3120),
+(107, 3122),
+(107, 3123),
+(107, 3125),
+(108, 3001),
+(108, 3120),
+(108, 3121),
+(108, 3122),
+(108, 3123),
+(108, 3125),
+(108, 3126),
+(108, 3127),
+(108, 3128),
+(108, 3129),
+(108, 3130),
+(108, 3131);

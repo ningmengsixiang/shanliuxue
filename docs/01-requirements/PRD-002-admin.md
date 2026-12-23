@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: PRD-002
 doc_type: PRD
-spec_version: 1.0.0
+spec_version: 1.1.0
 status: 已冻结
 owner: 产品
-updated_at: 2026-12-17
+updated_at: 2026-12-23
 changelog:
+  - 1.1.0 | 2026-12-23 | 经用户 2026-12-23 批准 A3/A4/A5（视为 CR 授权）：§5 新增 canonical role_key 映射并声明 PRD V1.1 旧角色码作废；对齐 biz_data_scope（A5，含运营负责人 ALL 不含系统账号）；记录导出申请/审批拆分、只读改 view、6 个 null 写例外、sys:role:edit 超管硬校验，以及 131 个 F 权限点/381 条授权种子结论。REQ-ADM-001..080 需求正文与 BDD/TC 未改。
   - 0.1.0 | 2026-12-17 | 建立管理端需求基线入口：REQ-ADM-001..080 映射、NFR-001..014 汇总
   - 0.1.0 | 2026-12-17 | 补齐 38 条缺失 BDD 引用与优先级；80/80 REQ 有场景
   - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
@@ -210,7 +211,30 @@ changelog:
 ## 5. 权限、数据、风险（引用原文）
 
 - 角色：9 个（超级管理员/运营负责人/内容运营/内容审核员/认证审核员/财务/客服/数据分析/系统管理员）；详见原文 §3。
-- 权限矩阵机器文件：`admin_spec/rbac/permission_matrix.csv`（9×35）；映射提案见 `docs/02-design/DATA-001.md` 与 mapping CSV（权限码前缀 CLAR-017 仍未确认）。
+
+### 5.1 角色码 canonical 映射与业务数据范围（A3/A5，2026-12-23 批准）
+
+> A3：角色码以**已落库 `sys_role.role_key`** 为 canonical；原始 PRD V1.1 §3.1 的旧角色码（仅 `finance` 同名）**作废**，仅保留为历史映射，不再用于鉴权、种子或新文档。A5：业务数据范围按 PRD V1.1 §3.1 落 `sys_role.biz_data_scope`。
+
+| role_id | 角色 | canonical `role_key` | PRD V1.1 §3.1 旧码（已作废） | `biz_data_scope`（A5） |
+| ---: | --- | --- | --- | --- |
+| 1 | 超级管理员 | `superadmin` | `super_admin` | `ALL` |
+| 101 | 运营负责人 | `operation_lead` | `ops_lead` | `ALL`（**不含系统账号**：后台用户/系统账号的可见性由 `sys:user:view` 等功能权限与服务层过滤共同控制，不另设枚举） |
+| 102 | 内容运营 | `content_operator` | `content_editor` | `CONTENT` |
+| 103 | 内容审核员 | `content_auditor` | `moderator` | `COMMUNITY` |
+| 104 | 认证审核员 | `certification_auditor` | `cert_reviewer` | `CERT` |
+| 105 | 财务 | `finance` | `finance`（同名） | `FINANCE` |
+| 106 | 客服 | `customer_service` | `support` | `ASSIGNED`（本人跟进/负责的数据） |
+| 107 | 数据分析 | `data_analyst` | `analyst` | `ALL_READONLY`（聚合数据、只读） |
+| 108 | 系统管理员 | `system_admin` | `sys_admin` | `SYSTEM`（系统配置，不含业务敏感数据） |
+
+- 列定义：`biz_data_scope varchar(32)`，枚举 `ALL / CONTENT / COMMUNITY / CERT / FINANCE / ASSIGNED / ALL_READONLY / SYSTEM`，列注释含“运营负责人 ALL 不含系统账号”；存量库用幂等脚本 `shanliuxue-admin/reports/validation/RBAC-biz-data-scope-DDL.sql` 升级，全新库 base/full 建表段已含该列与赋值。
+- 权限点与授权（A4，2026-12-23 批准，详见 `docs/00-governance/PERMISSION-MAP-001.md` v0.2.0 §10）：API-001 非空 `x-permission` 去重 130 个，导出拆分新增 `sys:export:apply` 后共 **131 个 F 权限点**；按功能域与只读 view 替换种 **381 条** `sys_role_menu`（超管 131、运营负责人 119、内容运营 33、内容审核 15、认证审核 11、财务 12、客服 14、数据分析 34、系统管理员 12）。
+- 导出：`sys:export:apply`（创建申请）与 `sys:export:approve`（审批）分离，`sys:export:view` 仅查询；按 Q11，S2 及以上导出由运营负责人审批，运营负责人本人申请由超级管理员审批；财务/数据分析不再持导出审批码。
+- 角色编辑：`sys:role:edit` 超管与系统管理员均可编辑；**服务层硬校验“只有超管能改动超管角色/授予超管角色”**（实现归后续切片，权限码本身不能替代该业务校验）。
+- 6 个非 GET 的 `x-permission:null` 写接口（登录、刷新、登出、OTP 发送/校验、上传凭证）按 A4 接受为登录/公开例外，不建权限点；`user:status:review` 无 API 挂点，本版不建点（PM-OPEN-05 仍开放）。
+
+- 权限矩阵机器文件：`admin_spec/rbac/permission_matrix.csv`（9×35，0.1.0 历史骨架）；1.2.0 最终机读矩阵为 `PERMISSION-MAP-001.csv` 的 `final_perm/final_menu/final_grant` 记录；映射提案见 `docs/02-design/DATA-001.md` 与 mapping CSV（权限码前缀 CLAR-017 已确认沿用原码、不加 `shlx:` 前缀）。
 - 数据：表/字段/敏感级见 `docs/02-design/DATA-001.md`（来自 TDD §4，但 slx_* 物理映射未定）。
 - 风险依赖：原文 §12；另见 RISK-001。
 
@@ -222,4 +246,5 @@ changelog:
 
 ## 7. 冻结声明
 
-- **未冻结**。本轮为 0.1.0 草稿：`status: 草稿`。需补齐全覆盖、确认编号与 CLAR 后，由用户明确确认冻结，再升 `spec_version`。
+- 1.0.0 已于 2026-12-17 经用户「继续」确认冻结（`status: 已冻结`）。
+- 1.1.0（2026-12-23）为用户批准 A3/A4/A5 后的受控修订：仅回写 §5.1 角色 canonical 映射、`biz_data_scope` 对齐与权限/导出/角色编辑口径，REQ-ADM-001..080 需求正文、BDD/TC/MATRIX 未改；变更经本次 CR 授权并在 changelog 留痕。
