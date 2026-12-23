@@ -2,12 +2,13 @@
 project_id: shanliuxue
 doc_id: API-001-FIELDS-007
 doc_type: API-FIELDS
-spec_version: 1.0.0
+spec_version: 1.2.0
 status: 已批准
 owner: 架构
-updated_at: 2026-12-18
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-18 | 消息模板 5 + 推送任务 5 + 消息记录 1 + 客服配置 2 + 协议 3 + App 配置 13（29 个 operation）字段级契约增补；未改冻结 API-001 原文，待 CR 并入
+  - 1.2.0 | 2026-12-23 | 随 API-001 1.2.0（CR 授权）：RF-17 采纳回写——message_record.channel、message_template.publishedAt、app_config_version.updatedAt、push_task.filteredCount/estimatedReachCount/pushCategory 及 home 身份 default/all 约定（物理列随 DATA-001 1.2.0，RF-ADDENDUM A-05/A-06）；search/switches/invite/about 发布/版本接口仍为 B-03 候选，本版不新增 op。
 ---
 
 # API-001 字段级契约增补 007：消息、客服与 App 配置
@@ -775,10 +776,10 @@ GET 的 `draft` 为 `HomeConfigVersion`：在上述字段之外增加 `config`�
 
 ## 4. 待确认与遗留问题
 
-1. **全身份默认首页配置缺路径编码**：PRD REQ-ADM-064 要求「全身份默认配置 + 按身份覆盖」；API-001 的 `{identity}` 枚举只有 TDD §4.13 六值，没有 `default` / `all`。本稿不擅自加值，需 CR 明确默认配置的承载（新增枚举值或另设接口/字段）。
-2. **定时发布 status 与版本状态枚举不一致**：TDD §5.3 首页发布示例返回 `status=scheduled`，但 TDD §3.1 的 app_config_version.status 只列 `draft` / `published` / `archived`。本稿响应保留 `scheduled` 并标注，需确认落表状态或临时任务态。
+1. **全身份默认首页配置缺路径编码（RF-17 已采纳）**：PRD REQ-ADM-064 要求「全身份默认配置 + 按身份覆盖」。RF-17 裁决（2026-12-20）：`home/{identity}` 支持 `default`/`all` 枚举约定（RF-ADDENDUM A-06），1.2.0 在 API 契约层补入允许值；**当前后端首版仅支持六身份与 PUT 即生效，`default/all` 的持久化与覆盖合并随 DATA-001 1.2.0/后端实现落地，未实现前不得返回伪默认数据**。
+2. **定时发布 status 与版本状态枚举不一致（RF-17 已裁决）**：RF-17 采纳 `scheduled` 作为定时任务态；落表状态（`app_config_version.status` 或调度任务态）随 DATA/后端 1.2.0 明确。本稿响应保留 `scheduled`。
 3. **非首页配置缺发布/版本接口**：PRD REQ-ADM-069 要求配置「草稿 → 预览 → 发布 → 版本记录」，TDD §5.2 对 /app-config/search、/switches、/invite、/about 只有 GET/PUT，无 publish / versions。本稿暂定 PUT 保存即生效（设计建议）；需 CR 决定是否补接口或纳入同一套发布流程。
-4. **数据模型字段缺口（设计建议补）**：push_task 无 `pushCategory`（营销/交易分类）、`filteredCount`、`estimatedReachCount`；message_record 无 `channel`；message_template 无 `publishedAt`；app_config_version 无 `updatedAt`。本稿按 PRD/BDD 需求补为设计建议字段，待数据模型评审。
+4. **数据模型字段缺口（RF-17 已采纳，1.2.0 落 API；物理列随 DATA-001 1.2.0）**：`push_task.pushCategory`、`filteredCount`、`estimatedReachCount`；`message_record.channel`；`message_template.publishedAt`；`app_config_version.updatedAt`（RF-ADDENDUM A-05）。这些字段在本文件各响应表中已列；对应 DDL 列（`push_category`、`filtered_count`、`estimated_reach_count`、`channel`、`published_at`、`updated_at`）由 DATA-001 1.2.0 增补，本 PR 不改 DATA 文件。
 5. **英文枚举未在 TDD §4.13 定义**：message_template 的 category / channels / status、agreement 的 type / status、config_type、开关 identityScope 表示法、搜索 scene 等，本稿均为「设计建议」码，待字典确认。
 6. **X-Sensitive-Token 适用面**：TDD §3.2 要求「修改关键配置」带二次验证，但 §5.1 与 API-001 未逐接口绑定。本稿未将其设为必填，需评审确认哪些算关键配置。
 7. **ID 类型归一**：本稿按类型约定把 ID 全写为 string；API-001 现有 `{id}` 仍暂标 integer，下一版并入时需统一（不改 1.0.0 原文）。

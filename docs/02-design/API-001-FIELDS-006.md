@@ -2,12 +2,13 @@
 project_id: shanliuxue
 doc_id: API-001-FIELDS-006
 doc_type: API-FIELDS
-spec_version: 1.0.0
+spec_version: 1.2.0
 status: 已批准
 owner: 架构
-updated_at: 2026-12-18
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-18 | 新建：42 个 operation 字段级契约增补（商品 8、订单/售后/对账 10、优惠券 8、积分 6、汇款/收款账户 10）；未改冻结 API-001 基线
+  - 1.2.0 | 2026-12-23 | 随 API-001 1.2.0（CR 授权）：售后 `records` 按 RF-16 裁决采纳为 API 扩展（物理 `after_sale_record` 子表随 DATA-001 1.2.0 落库，落库前可由 `sys_oper_log` 按 biz_type 聚合）；操作日志来源表名统一为 `sys_oper_log`。
 ---
 
 # API-001 字段级契约增补 006：交易、增长与财务
@@ -209,7 +210,7 @@ changelog:
 | `createdAt` | string(date-time) | 是 | 登记时间 |
 | `closedAt` | string(date-time)｜null | 否 | 关闭时间（`closed_at`） |
 
-**AfterSaleRecord（设计建议）**：PRD REQ-049 要求「处理记录」，但 TDD §4.8 没有处理记录子表。本稿把 `records` 列为 `API-AFTER-SALE-GET` 的设计建议扩展（可从 `sys_operation_log` 按 bizType=`after_sale_ticket` 聚合；是否落库需确认）。
+**AfterSaleRecord（RF-16 已采纳的 API 扩展；1.2.0）**：PRD REQ-049 要求「处理记录」，TDD §4.8 无处理记录子表。RF-16（2026-12-20 裁决）采纳 `records` 作为 `API-AFTER-SALE-GET` 响应扩展；物理 `after_sale_record` 子表为 1.2.0 数据候选（RF-ADDENDUM A-04），**DATA-001/DDL 落库前**可由审计表 `sys_oper_log` 按 `biz_type='after_sale_ticket'`、`biz_id` 聚合返回，不伪造独立表数据。
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
@@ -1166,7 +1167,7 @@ changelog:
 
 - **枚举缺口**：TDD §4.13 未给 `goods.delivery_type`、`coupon_template.valid_type` / `applicable_scope` / `acquire_channel`、`points_rule.rule_type`（及 `status`）、`points_adjustment.status`、`remittance_account.status` 的取值。本文用候选编码并标「设计建议」；落库前需确认，未当作冻结事实。
 - **汇款单号**：PRD REQ-ADM-057 列表写「汇款单号」，但 TDD §4.9 `remittance_record` 无 `record_no` 列。本文用 `id`（string）作为汇款单号，需确认是否补业务编号。
-- **售后处理记录**：PRD REQ-ADM-049 要「处理记录」，TDD §4.8 `after_sale_ticket` 无处理记录子表。本文在 `API-AFTER-SALE-GET` 用设计建议字段 `records`（可从 `sys_operation_log` 聚合）。未确认前不作为强约束。
+- **售后处理记录**：PRD REQ-ADM-049 要「处理记录」，TDD §4.8 `after_sale_ticket` 无处理记录子表。RF-16 已裁决：`API-AFTER-SALE-GET` 返回 `records`（见 §2.4）；物理 `after_sale_record` 子表列入 1.2.0 DATA 增补（RF-ADDENDUM A-04），落库前由 `sys_oper_log` 聚合。
 - **设计建议的包装/限额**：列表 `total` 分页外层沿用 API-001 `TableDataInfo`；部分筛选参数、`sortBy` 可选值、`itemCount`/`slaOverdue`/`approvalRequired` 等计算字段、每批 `recipients` 数量上限、`deliveryPayload` 结构与 `validType` 等候选编码均为设计建议。
 - **x-extension**：`API-GOODS-DELETE` 与 `API-REMITTANCE-ACCOUNT-APP-CONFIG-GET` 在 API-001 中为 `x-extension: true`（非 TDD §5.2 原文行）。后者字段命名对齐 API-002-app `RemittanceOverview`（`accountName`/`bankName`/`accountNoMasked`/`note`），并加 `currency`。
 - **未确认**：本批不改 `API-001.yaml`（1.0.0 冻结基线），未新增 canonical schema；并入需 CR-002。TDD §4.1 称所有表有 `created_at/updated_at`，个别表行未列 `updated_at`，本文按通用约定补为可选。

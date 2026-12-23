@@ -5,14 +5,17 @@ doc_type: GAP
 spec_version: 0.1.0
 status: 草稿
 owner: 架构
-updated_at: 2026-12-20
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-20 | 按用户 2026-12-20「把没有的全部补全」授权，对 RF-01..19 逐项作出开发前裁决；RF-01/02 已回写
+  - 0.1.1 | 2026-12-23 | 追加 API-001 1.2.0 回写状态注记（RF-06/12/16/17 API 字段、RF-19 扩展纳入；物理 DDL 待 DATA CR），不改原裁决
 ---
 
 # RF-01..19 裁决记录 RF-RESOLUTIONS-001
 
 > 本表是 [API-FIELDS-REVIEW-001](API-FIELDS-REVIEW-001.md) 的逐项裁决。用户 2026-12-20 指示在开发前把没有的全部补全；本表把仍属「设计建议」的取值定为开发前基线。涉及 1.0.0 冻结原文的，经既有 CR 流程或后续 1.2.0 增补回写；未回写的不得宣称原文已改。
+
+> **2026-12-23 API-001 1.2.0 回写状态（用户 CR 授权）**：RF-06 证件有效期/导出 rejected·progressPercent、RF-12 时间兜底与新表候选、RF-16 售后 records、RF-17 消息/推送/配置字段与 default/all 约定，已在 API-001-FIELDS-002/005/006/007 标注采纳；RF-19 五个 x-extension 已在 API-001.yaml 标 `x-extension-status=已纳入正式范围`。**物理 DDL/数据表（RF-06/12/16/17 的列与新表）仍属 DATA-001 1.2.0 增补，本 API PR 不改 DATA 文件**；RF-09/14/17 的新增发布/批量接口仍为 P1 候选，本版未造 op。
 
 | RF | 裁决（开发前基线） | 回写/状态 |
 |---|---|---|
