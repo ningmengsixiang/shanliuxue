@@ -1,5 +1,6 @@
 package org.dromara.common.log.aspect;
 
+import cn.dev33.satoken.annotation.SaCheckPermission;
 import cn.hutool.core.lang.Dict;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ArrayUtil;
@@ -13,6 +14,7 @@ import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.domain.model.LoginUser;
 import org.dromara.common.core.utils.ServletUtils;
@@ -20,6 +22,7 @@ import org.dromara.common.core.utils.SpringUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.json.utils.JsonUtils;
 import org.dromara.common.log.annotation.Log;
+import org.dromara.common.log.context.AuditLogContext;
 import org.dromara.common.log.enums.BusinessStatus;
 import org.dromara.common.log.event.OperLogEvent;
 import org.dromara.common.satoken.utils.LoginHelper;
@@ -27,7 +30,9 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.http.HttpMethod;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.HandlerMapping;
 
+import java.lang.reflect.Method;
 import java.util.*;
 
 /**
@@ -106,7 +111,10 @@ public class LogAspect {
             // 设置消耗时间
             StopWatch stopWatch = KEY_CACHE.get();
             stopWatch.stop();
-            operLog.setCostTime(stopWatch.getDuration().toMillis());
+            long durationMs = stopWatch.getDuration().toMillis();
+            operLog.setCostTime(durationMs);
+            // I1-05 审计留痕扩展字段（operator_id/module/action/permission_code/request_id/UA/快照等）
+            fillAuditExtension(joinPoint, controllerLog, operLog, durationMs);
             // 发布事件保存数据库
             SpringUtils.context().publishEvent(operLog);
         } catch (Exception exp) {
@@ -114,7 +122,85 @@ public class LogAspect {
             log.error("异常信息:{}", exp.getMessage());
         } finally {
             KEY_CACHE.remove();
+            // 审计上下文仅在当前请求线程有效，无论成功失败都清理，避免线程池复用串号
+            AuditLogContext.clear();
         }
+    }
+
+    /**
+     * I1-05：采集审计扩展字段。
+     *
+     * <p>module/action 来自 {@code @Log}；permission_code 来自目标方法 {@code @SaCheckPermission}；
+     * request_id/user_agent 来自请求头；operator_id 来自登录态；biz 信息与前后快照来自
+     * {@link AuditLogContext}（业务服务写入），bizId 缺省时回退解析路径变量 {@code id}。</p>
+     */
+    private void fillAuditExtension(JoinPoint joinPoint, Log controllerLog, OperLogEvent operLog, long durationMs) {
+        try {
+            operLog.setOperatorId(LoginHelper.getUserId());
+        } catch (Exception ignored) {
+            // 未登录或登录态不可用时留空（模板既有行为：operName 也可能为空）
+        }
+        operLog.setModule(controllerLog.title());
+        operLog.setAction(controllerLog.businessType() == null ? null : controllerLog.businessType().name());
+        operLog.setDurationMs(durationMs);
+
+        Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();
+        SaCheckPermission saCheckPermission = method.getAnnotation(SaCheckPermission.class);
+        if (saCheckPermission != null && saCheckPermission.value().length > 0) {
+            operLog.setPermissionCode(StringUtils.substring(saCheckPermission.value()[0], 0, 80));
+        }
+
+        HttpServletRequest request = ServletUtils.getRequest();
+        if (request != null) {
+            operLog.setRequestId(StringUtils.substring(request.getHeader("X-Request-Id"), 0, 64));
+            operLog.setUserAgent(StringUtils.substring(request.getHeader("User-Agent"), 0, 255));
+        }
+
+        AuditLogContext.AuditSnapshot snapshot = AuditLogContext.get();
+        if (snapshot != null) {
+            operLog.setBizType(StringUtils.substring(snapshot.getBizType(), 0, 50));
+            operLog.setBizId(snapshot.getBizId());
+            if (snapshot.getBefore() != null) {
+                operLog.setBeforeJson(JsonUtils.toJsonString(snapshot.getBefore()));
+            }
+            if (snapshot.getAfter() != null) {
+                operLog.setAfterJson(JsonUtils.toJsonString(snapshot.getAfter()));
+            }
+            if (snapshot.getDiff() != null) {
+                operLog.setDiffJson(JsonUtils.toJsonString(snapshot.getDiff()));
+            }
+        }
+        // 业务上下文未给 bizId（如参数校验失败、404 前异常）时，回退路径变量 id。
+        if (operLog.getBizId() == null && request != null) {
+            operLog.setBizId(resolvePathId(request));
+        }
+    }
+
+    /**
+     * 从 Spring MVC 路径变量中解析 {@code id}（或首个纯数字变量）作为业务对象 ID。
+     */
+    private Long resolvePathId(HttpServletRequest request) {
+        try {
+            Object attribute = request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+            if (!(attribute instanceof Map<?, ?> variables) || variables.isEmpty()) {
+                return null;
+            }
+            Object id = variables.get("id");
+            if (id == null) {
+                for (Object value : variables.values()) {
+                    if (value != null && value.toString().matches("\\d{1,19}")) {
+                        id = value;
+                        break;
+                    }
+                }
+            }
+            if (id != null && id.toString().matches("\\d{1,19}")) {
+                return Long.valueOf(id.toString());
+            }
+        } catch (Exception ignored) {
+            // 路径变量解析失败不影响日志主流程
+        }
+        return null;
     }
 
     /**

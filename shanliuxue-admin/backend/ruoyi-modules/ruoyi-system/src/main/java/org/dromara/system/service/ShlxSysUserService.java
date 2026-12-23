@@ -12,6 +12,7 @@ import org.dromara.common.core.constant.SystemConstants;
 import org.dromara.common.core.enums.UserType;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.log.context.AuditLogContext;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.mybatis.helper.DataPermissionHelper;
 import org.dromara.common.satoken.utils.LoginHelper;
@@ -45,6 +46,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -189,7 +191,10 @@ public class ShlxSysUserService {
             }
         });
         replaceRoles(entity.getUserId(), roleIds);
-        return getDetail(entity.getUserId());
+        ShlxSysUserDetailVo afterVo = getDetail(entity.getUserId());
+        // I1-05：创建审计快照（before=null）；密码/明文手机号不进入快照（仅掩码值）。
+        AuditLogContext.record("sys_user", entity.getUserId(), null, userAuditSnapshot(afterVo));
+        return afterVo;
     }
 
     /** PUT /shlx/sys/users/{id}：realName 必传；其余 null=不变；roleIds 传则全量覆盖（空数组=清空）。 */
@@ -226,6 +231,9 @@ public class ShlxSysUserService {
             roleIds = parseRoleIds(bo.getRoleIds(), false);
             validateRolesExist(roleIds);
         }
+
+        // I1-05：变更前快照（含角色，保证 diff 字段对齐）。
+        ShlxSysUserDetailVo beforeVo = getDetail(id);
 
         LambdaUpdateWrapper<SysUser> uw = Wrappers.lambdaUpdate();
         uw.eq(SysUser::getUserId, id);
@@ -274,7 +282,9 @@ public class ShlxSysUserService {
         if (disabling) {
             invalidateSessions(id);
         }
-        return getDetail(id);
+        ShlxSysUserDetailVo afterVo = getDetail(id);
+        AuditLogContext.record("sys_user", id, userAuditSnapshot(beforeVo), userAuditSnapshot(afterVo));
+        return afterVo;
     }
 
     /** POST /shlx/sys/users/{id}/disable：置 disabled、session_version+1、注销全部会话。 */
@@ -285,8 +295,10 @@ public class ShlxSysUserService {
         }
         SysUser user = requireUser(id);
         guardDisable(user);
+        ShlxSysUserDetailVo beforeVo = getDetail(id);
         if (SystemConstants.DISABLE.equals(user.getStatus())) {
-            // 已停用：幂等返回当前状态，不重复自增版本。
+            // 已停用：幂等返回当前状态，不重复自增版本；仍记录一次操作日志（前后一致，diff 为空）。
+            AuditLogContext.record("sys_user", id, userAuditSnapshot(beforeVo), userAuditSnapshot(beforeVo));
             return new ShlxSysUserDisableVo(String.valueOf(id), STATUS_DISABLED,
                 user.getSessionVersion() == null ? 0 : user.getSessionVersion(),
                 isoTimestamp(user.getUpdateTime() != null ? user.getUpdateTime() : user.getCreateTime()));
@@ -300,6 +312,8 @@ public class ShlxSysUserService {
         DataPermissionHelper.ignore(() -> userMapper.update(null, uw));
         invalidateSessions(id);
         SysUser after = requireUser(id);
+        ShlxSysUserDetailVo afterVo = getDetail(id);
+        AuditLogContext.record("sys_user", id, userAuditSnapshot(beforeVo), userAuditSnapshot(afterVo));
         return new ShlxSysUserDisableVo(String.valueOf(id), STATUS_DISABLED,
             after.getSessionVersion(), isoTimestamp(now));
     }
@@ -314,6 +328,7 @@ public class ShlxSysUserService {
         String newPassword = requireText(bo.getNewPassword(), "newPassword", 64);
         checkPassword(newPassword);
         checkLength(bo.getReason(), "reason", 255);
+        ShlxSysUserDetailVo beforeVo = getDetail(id);
 
         Date now = new Date();
         LambdaUpdateWrapper<SysUser> uw = Wrappers.lambdaUpdate();
@@ -324,9 +339,44 @@ public class ShlxSysUserService {
         DataPermissionHelper.ignore(() -> userMapper.update(null, uw));
         invalidateSessions(id);
         SysUser after = requireUser(id);
+        ShlxSysUserDetailVo afterVo = getDetail(id);
+        // 密码明文/密文均不进入快照；重置动作由 action=UPDATE、sessionVersion 变化与 @Log 排除参数体现。
+        AuditLogContext.record("sys_user", id, userAuditSnapshot(beforeVo), userAuditSnapshot(afterVo));
         boolean forceChange = bo.getForceChangeOnNextLogin() == null || bo.getForceChangeOnNextLogin();
         return new ShlxSysUserResetPasswordVo(String.valueOf(id), isoTimestamp(now),
             after.getSessionVersion(), forceChange);
+    }
+
+    /**
+     * I1-05：构造账号审计快照（仅业务可读字段；手机号取掩码列、邮箱业务侧掩码，密码不放入）。
+     */
+    private Map<String, Object> userAuditSnapshot(ShlxSysUserDetailVo vo) {
+        Map<String, Object> snapshot = new LinkedHashMap<>();
+        if (vo == null) {
+            return snapshot;
+        }
+        snapshot.put("userId", vo.getUserId());
+        snapshot.put("username", vo.getUsername());
+        snapshot.put("realName", vo.getRealName());
+        snapshot.put("status", vo.getStatus());
+        snapshot.put("phoneMasked", vo.getPhoneMasked());
+        snapshot.put("email", maskEmail(vo.getEmail()));
+        snapshot.put("mfaEnabled", Boolean.TRUE.equals(vo.getMfaEnabled()));
+        snapshot.put("sessionVersion", vo.getSessionVersion());
+        snapshot.put("roleIds", vo.getRoleIds());
+        return snapshot;
+    }
+
+    /** 邮箱业务侧掩码：保留首字符与域名，形如 z***@example.com（含 * 不会被审计脱敏器二次覆盖）。 */
+    private String maskEmail(String email) {
+        if (StringUtils.isBlank(email)) {
+            return email;
+        }
+        int at = email.indexOf('@');
+        if (at <= 0) {
+            return "***";
+        }
+        return email.charAt(0) + "***" + email.substring(at);
     }
 
     // ------------------------------------------------------------------ 查询辅助
