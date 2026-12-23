@@ -2,7 +2,7 @@
 project_id: shanliuxue
 doc_id: READINESS-003
 doc_type: READINESS
-spec_version: 0.1.0
+spec_version: 0.2.0
 status: 草稿
 owner: 文档治理
 updated_at: 2026-12-23
@@ -10,11 +10,27 @@ changelog:
   - 0.1.0 | 2026-12-20 | 用户要求开发前全量补齐：重评当前状态；取代 READINESS-002 旧快照作为入口；仍不可恢复开发
   - 0.1.1 | 2026-12-22 | 后记：I1-03/I1-04 切片落地；新增 TC-087/EVD-002、TC-046/EVD-003 通过（3/194）
   - 0.1.2 | 2026-12-23 | 后记：I1-04 前端后台账号页（PR #40）与 I1-05 操作日志（PR #41）提交待评审；HTTP 验收 57 项通过；TC-044 前置属 I2 仍保持未执行（未新增 EVD/MATRIX 未改）
+  - 0.2.0 | 2026-12-23 | 用户拍板 20 条建议 + 移动端三端全部原生：基线升版（App 技术基线 2.0.0、API-001 1.2.0、DATA-001 1.2.0、RBAC 1.2.0/PERMISSION-MAP 0.2.0、PRD 1.1.0、BDD/TC 2.0.0、CONST 1.0.1）；I1-04/I1-05 实现与文档 PR 按授权合并；恢复开发（I1 收尾 + 三端原生实现）；自主验收仍未就绪
 ---
 
 # 开发前就绪度重评 READINESS-003（当前入口）
 
 > READINESS-002 是 2026-12-17 的历史快照，其分数与计数不再作为当前结论。**当前入口以本文件和 [PRE-DEV-001](PRE-DEV-001.md) 为准。**
+
+## 0. 2026-12-23 复评（最新，覆盖下文 2026-12-20 结论）
+
+- **用户 2026-12-23 拍板**：20 条建议（A1–A8、B2–B7、C1–C6）全部采纳 + 新决策「移动端三端全部原生（iOS Swift+UIKit / Android Kotlin+Jetpack Compose / HarmonyOS ArkTS+ArkUI Stage）」，撤销 Flutter 假设；授权按 `#36 → #40 → #41` 验证 CI 后合入 main，之后 PR CI 全绿且证据齐可自主合并。
+- **执行结果（本轮，均经 CR 登记）**：
+  - 门禁 semver 化（CR-008 / PR #42）与前端依赖修复（CR-009 / PR #44，含 domutils patch）已合入 main。
+  - I1-04 后台账号（后端 + 前端页）、I1-05 操作日志查询与留痕字段扩展实现合入（CR-010 / PR #36/#40/#41）。
+  - 三端原生架构与设计体系 2.0.0（CR-003 / PR #45）、App 验收三端同步（CR-007 / PR #43）、API-001 1.2.0（CR-004 / PR #46）、RBAC 1.2.0 + PERMISSION-MAP-001 0.2.0（CR-005 / PR #47）、DATA-001 1.2.0 + DDL-002 0.2.0 + 8 张 `slx_app_*`（CR-006 / PR #48）进入合并队列。
+- **当前基线版本**：SDD-002-app / TDD-002-app / UI-001 / PDD-001 / APP-TECH-README / DATA-002-app / API-002-app **2.0.0**；API-001 **1.2.0**（209 paths / 283 ops）；DATA-001 **1.2.0**（DDL-002 0.2.0：84 NEW_SLX + 8 `slx_app_*`）；PRD-001-app / PRD-002-admin / US-003-app **1.1.0**；BDD-002（21 features）/ TC-003 / TC-004 **2.0.0**；TDD-001 **1.0.1**；PERMISSION-MAP-001 **0.2.0**（131 F 点 / 10 M / 55 C / 381 授权）；CONST-001 **1.0.1**；CLAR-REG-001 **0.2.0**（CLAR-018/019）；SDD-001 **1.1.0**（ADR-013）。
+- **判定**：**开发放行（用户已授权）**。文档性前置已闭；**自主验收仍未就绪**——MATRIX 194 行仍 通过 2 / 未执行 192，无三端工程、无 EVD、无 ruoyi-shlx-app（B2）与 A8/A9 实现。
+- **仍开放（不阻塞开发，阻塞上线/验收）**：Q-TD-02（TC-045/055 前置口径 CR 待批）；C1 法务（隐私政策、DPO、供应商合同、出境评估）上线前门禁；C2 年龄门禁 REQ 正文是否补改；40101/40102/40301 错误码后端实现；B6 具体版本锁定与 B7 沙箱/真机矩阵；PM-OPEN-05。
+- **下一步**：I1 收尾（A8 OTP + X-Sensitive-Token、A9 审计日志前端页、导出申请/审批/水印骨架）+ 移动端整体包总体设计（APP-PACKAGE-MASTER-DESIGN-001，PR #50）+ B2 `ruoyi-shlx-app` 脚手架 + 三端原生工程脚手架；按切片实现并逐条登记 EVD，更新 MATRIX。
+
+---
+
 
 ## 1. 结论
 
