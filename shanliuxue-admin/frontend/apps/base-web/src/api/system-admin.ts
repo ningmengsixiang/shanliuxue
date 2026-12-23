@@ -577,3 +577,183 @@ export async function getMenuAuthUsersApi(
   );
   return res.data ?? [];
 }
+
+/* ==================== 后台账号（I1-04 / REQ-ADM-074） ==================== */
+
+/** RoleBrief：账号列表/详情内嵌角色摘要（API-001-FIELDS-002 §2.12） */
+export interface ShlxRoleBrief {
+  roleId: string;
+  roleCode?: null | string;
+  roleName?: null | string;
+}
+
+/** SysUserItem：后台账号列表项（API-001-FIELDS-002 §2.13） */
+export interface ShlxSysUserItem {
+  userId: string;
+  username: string;
+  realName: string;
+  /** 手机号掩码；完整手机号本切片不返回（X-Sensitive-Token 未接入） */
+  phoneMasked?: null | string;
+  email?: null | string;
+  /** enabled / disabled（模板 status 0/1 映射） */
+  status: string;
+  mfaEnabled: boolean;
+  roles?: ShlxRoleBrief[];
+  lastLoginAt?: null | string;
+  createdAt: string;
+  updatedAt?: null | string;
+}
+
+/** SysUserDetail：账号详情（API-001-FIELDS-002 §2.14） */
+export interface ShlxSysUserDetail extends ShlxSysUserItem {
+  roleIds: string[];
+  sessionVersion?: number;
+  /** 完整手机号；未接入二次验证前恒为 null */
+  phone?: null | string;
+}
+
+/** API-SYS-USER-LIST 查询参数（API-001-FIELDS-002 §4.1） */
+export interface ShlxSysUserListQuery {
+  keyword?: string;
+  status?: string;
+  roleId?: string;
+  mfaEnabled?: boolean;
+  createdAtFrom?: string;
+  createdAtTo?: string;
+  page?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortOrder?: string;
+}
+
+/** API-SYS-USER-CREATE 请求体（API-001-FIELDS-002 §4.2） */
+export interface ShlxSysUserCreatePayload {
+  username: string;
+  realName: string;
+  phone?: string;
+  email?: string;
+  roleIds: string[];
+  mfaEnabled?: boolean;
+  status?: string;
+  /** 8-64 位；不传由系统生成（当前版本不回显明文） */
+  initialPassword?: string;
+}
+
+/** API-SYS-USER-UPDATE 请求体（API-001-FIELDS-002 §4.4）。realName 必传；其余省略=不变；roleIds 传则全量覆盖 */
+export interface ShlxSysUserUpdatePayload {
+  username?: string;
+  realName: string;
+  /** 传新值更新；空串=清空手机号；省略=不变 */
+  phone?: string;
+  email?: string;
+  roleIds?: string[];
+  mfaEnabled?: boolean;
+  status?: string;
+}
+
+/** API-SYS-USER-DISABLE 请求体（API-001-FIELDS-002 §4.5） */
+export interface ShlxSysUserDisablePayload {
+  reason?: string;
+}
+
+/** API-SYS-USER-RESET-PASSWORD 请求体（API-001-FIELDS-002 §4.6） */
+export interface ShlxSysUserResetPasswordPayload {
+  newPassword: string;
+  forceChangeOnNextLogin?: boolean;
+  reason?: string;
+}
+
+/** API-SYS-USER-DISABLE 响应 */
+export interface ShlxSysUserDisableResult {
+  userId: string;
+  status: string;
+  sessionVersion: number;
+  disabledAt?: string;
+}
+
+/** API-SYS-USER-RESET-PASSWORD 响应 */
+export interface ShlxSysUserResetPasswordResult {
+  userId: string;
+  resetAt?: string;
+  sessionVersion: number;
+  forceChangeOnNextLogin?: boolean;
+}
+
+/** 后台账号分页列表 GET /shlx/sys/users（sys:user:view） */
+export async function getShlxUserListApi(
+  page: PageQuery,
+  formValues: Record<string, any>,
+) {
+  const res = await requestClient.get<PlusListResult<ShlxSysUserItem>>(
+    '/shlx/sys/users',
+    {
+      params: {
+        page: page.currentPage,
+        pageSize: page.pageSize,
+        sortBy: page.sortBy || undefined,
+        sortOrder: page.sortOrder || undefined,
+        keyword: formValues?.keyword || undefined,
+        status: formValues?.status || undefined,
+        roleId: formValues?.roleId || undefined,
+        // false 是有效值（未开启二次验证），不能用 || 兜底丢掉
+        mfaEnabled:
+          formValues?.mfaEnabled === true || formValues?.mfaEnabled === false
+            ? formValues.mfaEnabled
+            : undefined,
+      } satisfies ShlxSysUserListQuery,
+    },
+  );
+  return { items: res.rows ?? [], total: res.total ?? 0 };
+}
+
+/** 后台账号详情 GET /shlx/sys/users/{id}（sys:user:view） */
+export async function getShlxUserDetailApi(
+  userId: string,
+): Promise<ShlxSysUserDetail> {
+  const res = await requestClient.get<{ data?: ShlxSysUserDetail }>(
+    `/shlx/sys/users/${userId}`,
+  );
+  if (!res.data) throw new Error('账号详情不存在');
+  return res.data;
+}
+
+/** 创建后台账号 POST /shlx/sys/users（sys:user:edit） */
+export function createShlxUserApi(data: ShlxSysUserCreatePayload) {
+  return requestClient.post<{ data?: ShlxSysUserDetail }>(
+    '/shlx/sys/users',
+    data,
+  );
+}
+
+/** 更新后台账号 PUT /shlx/sys/users/{id}（sys:user:edit；roleIds 全量覆盖） */
+export function updateShlxUserApi(
+  userId: string,
+  data: ShlxSysUserUpdatePayload,
+) {
+  return requestClient.put<{ data?: ShlxSysUserDetail }>(
+    `/shlx/sys/users/${userId}`,
+    data,
+  );
+}
+
+/** 停用后台账号 POST /shlx/sys/users/{id}/disable（sys:user:edit） */
+export function disableShlxUserApi(
+  userId: string,
+  data: ShlxSysUserDisablePayload = {},
+) {
+  return requestClient.post<{ data?: ShlxSysUserDisableResult }>(
+    `/shlx/sys/users/${userId}/disable`,
+    data,
+  );
+}
+
+/** 重置后台账号密码 POST /shlx/sys/users/{id}/reset-password（sys:user:edit） */
+export function resetShlxUserPasswordApi(
+  userId: string,
+  data: ShlxSysUserResetPasswordPayload,
+) {
+  return requestClient.post<{ data?: ShlxSysUserResetPasswordResult }>(
+    `/shlx/sys/users/${userId}/reset-password`,
+    data,
+  );
+}

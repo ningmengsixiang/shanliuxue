@@ -103,6 +103,31 @@ public class SysUser extends TenantEntity {
      */
     private String remark;
 
+    /**
+     * 手机号密文（AES-256-GCM，I1-04 / DDL-REVIEW-001 R-07）
+     */
+    private byte[] phoneCipher;
+
+    /**
+     * 手机号 HMAC-SHA256 指纹（64 hex，D-09 / DDL-REVIEW-001 R-06）
+     */
+    private String phoneHash;
+
+    /**
+     * 手机号掩码（I1-04）
+     */
+    private String phoneMask;
+
+    /**
+     * 是否开启二次验证（0 否 / 1 是，I1-04）
+     */
+    private Integer mfaEnabled;
+
+    /**
+     * 会话版本（停用 / 重置密码后自增，I1-04 / SC-046）
+     */
+    private Integer sessionVersion;
+
 
     public SysUser(Long userId) {
         this.userId = userId;

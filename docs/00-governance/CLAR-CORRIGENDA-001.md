@@ -2,19 +2,22 @@
 project_id: shanliuxue
 doc_id: CLAR-CORRIGENDA-001
 doc_type: GAP
-spec_version: 0.1.0
+spec_version: 0.2.0
 status: 草稿
 owner: 文档治理
-updated_at: 2026-12-20
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-20 | 新建 PRE-03 读时纠偏：确认 CLAR-REG-001 的 17 条已确认结论；盘点仍写「CLAR 未决/待确认」的过时表述并给出建议修正文字；区分 1.0.0 冻结快照与应回写工作件。不修改既有文档。
+  - 0.2.0 | 2026-12-23 | 随三端原生决策（CLAR-001 修订/CLAR-018/ADR-013 v2）增加废止横幅与 §10：本文件中所有「Flutter 单代码库 / Dart / Riverpod / go_router / Dio / Drift / flutter test」的现行性断言（§2 CLAR-001/015 及各历史建议替换文字）均已被三端原生结论替代；历史引文保留用于追溯，当前以 SDD-002-app 2.0.0、TDD-002-app 2.0.0 与 CLAR-REG 0.2.0 为准。
 ---
 
 # CLAR 过期表述读时纠偏 CLAR-CORRIGENDA-001
 
 > **用途**：用户 2026-12-17 回复「继续」，确认 [CLAR-REG-001](CLAR-REG-001.md) 的 17 条，并将文档基线冻结为 1.0.0。此后多份文档仍保留确认前写的「CLAR-xxx 未决/待确认」字句。本文给出：17 条现行结论、过期条目的位置、建议替换文字，以及如何区分 1.0.0 历史快照与仍需纠偏的现行文档。
 >
-> **边界**：本文是 0.1.0 工作产物（GAP），只做读时纠偏索引；**不改任何既有文档、不新增裁决、不改变 CLAR-REG-001 的状态、不新开 CLAR**。行号以 2026-12-20 的 HEAD `0921b51` 为准。当前是否允许开发，以用户最新指示及 [PRE-DEV-001](PRE-DEV-001.md) 为准（用户 2026-12-20 已指示暂停开发、先补齐文档）。
+> **边界**：本文是工作产物（GAP），只做读时纠偏索引；不新增裁决、不改变 CLAR-REG-001 的状态。行号以 2026-12-20 的 HEAD `0921b51` 为准。当前是否允许开发，以用户最新指示及 [PRE-DEV-001](PRE-DEV-001.md) 为准。
+>
+> **⚠️ 2026-12-23 重大覆盖（先读）**：用户已决策「移动端三端全部原生」，CLAR-001 由 Flutter 单代码库修订为三端原生（CLAR-018、ADR-013 v2），并同批确认 B4/B5/B6/B7/C2/C3（CLAR-019）。本文件下文（含 §2 的 CLAR-001/CLAR-015 现行结论、§4–§8 各「建议替换文字」中的 Flutter/Dart/Riverpod/go_router/Dio/Drift/flutter test 表述）**仅为 2026-12-17/20 的历史纠偏记录，不得再作为现行技术结论或回写模板**。当前口径见文末 **§10** 与 `SDD-002-app.md` 2.0.0、`TDD-002-app.md` 2.0.0、`CLAR-REG-001.md` 0.2.0。1.0.0 冻结快照中的 Flutter 原文不改字（历史），现行文档以 2.0.0 等升版为准。
 
 ## 1. 结论与依据
 
@@ -30,7 +33,7 @@ changelog:
 
 | CLAR | 现行结论（已确认） |
 |---|---|
-| CLAR-001 | App 端采用 **Flutter 3.x 单代码库（iOS/Android）+ Dart + Riverpod + go_router + Dio**；独立 `shanliuxue-app` 工程尚未创建（见 SDD-002 / ADR-013）。 |
+| CLAR-001 | **【2026-12-23 已修订，见 §10】** 历史结论（2026-12-17）：App 端采用 **Flutter 3.x 单代码库（iOS/Android）+ Dart + Riverpod + go_router + Dio**；独立 `shanliuxue-app` 工程尚未创建。现行结论：三端原生（iOS Swift+UIKit / Android Kotlin+Compose / HarmonyOS ArkTS+ArkUI Stage），ADR-013 v2。 |
 | CLAR-002 | 按方案 A 将 App PRD V1.2 拆为 **REQ-APP-001..085、US-APP-001..085、BDD-002（SC-090..174）、TC-104..188**；编号已确认。 |
 | CLAR-003 | 接受 `ADM-Mxx-yy` 与 `REQ-ADM-001..080` 的一对一分段映射（按 PRD 出现顺序）；源号永久保留为 `legacy_id`。 |
 | CLAR-004 | 38 条无 BDD 的管理端 REQ 已全部补齐：**BDD-ADM-052..089 / SC-052..089 / TC-052..089**；优先级按 PRD §11。 |
@@ -44,7 +47,7 @@ changelog:
 | CLAR-012 | core 判定规则：**全部 P0 场景 + 仅有一条场景的 P1 需求的首条场景**；结果：REQ 170 行 core=是、4 条 P1 多场景为否、NFR 20 行为否。 |
 | CLAR-013 | 全体系共用一个 `spec_version`；满足 G1–G4 前不冻结、不宣称就绪。**已于 2026-12-17 按此规则以 1.0.0 冻结**。 |
 | CLAR-014 | PRD 原文**全部 NFR 阈值（含【建议值】）纳入 1.0.0 基线**；测试不达标时走 CR 校准；未实测不得宣称达标。 |
-| CLAR-015 | App 验收采用 **Flutter 测试（flutter test / integration_test / golden）**；测试环境/账号在工程建立后补齐。 |
+| CLAR-015 | **【2026-12-23 已修订，见 §10】** 历史结论（2026-12-17）：App 验收采用 **Flutter 测试（flutter test / integration_test / golden）**。现行结论：iOS XCTest/XCUITest、Android JUnit5+MockK+Turbine+Compose UI Test、HarmonyOS Hypium/ohosTest，共用契约夹具与 mock/沙箱（TDD-002 2.0.0）；测试环境/账号仍待工程建立后补齐。 |
 | CLAR-016 | 管理员名单、角色分配与审批人名单由**业务方上线前提供**，作为发布前置条件；不阻断文档冻结。 |
 | CLAR-017 | 沿用 **TDD §5.2 原权限码文案**（`content:…` / `cert:…` 等），不擅自加 `shlx:` 前缀；API-001 的 `x-permission` 原样保留。 |
 
@@ -316,4 +319,19 @@ grep -rnE --exclude='CLAR-CORRIGENDA-001.md' 'CLAR-[0-9]{3}.*(未决|未确认|�
 ~~~
 
 - 复跑前请以最新 HEAD 为准；如果行号漂移，以引文定位（本文的引文比行号稳）。
-- **本文件没有改动任何既有文档，也没有 git commit。** 需要把「建议修正文字」落盘时，必须按 CR/FREEZE 规则另开变更并更新相应 changelog；不能直接把本文件当作已回写。
+- 本文 0.1.0 为历史读时纠偏记录；2026-12-23 的 §10 为现行覆盖声明。除 §10 与头部横幅、§2 两行标注外，不回改历史引文。
+
+## 10. 2026-12-23 三端原生决策对 Flutter 断言的覆盖（现行）
+
+> 依据：用户 2026-12-23 决策原文、[CLAR-REG-001](CLAR-REG-001.md) 0.2.0（CLAR-001 修订、CLAR-018、CLAR-019）、ADR-013 v2（[SDD-002-app.md](../02-design/SDD-002-app.md) 2.0.0）。本节是读时纠偏的**最新权威**：若本文其它章节（§2–§9）或 1.0.0 冻结快照仍出现 Flutter 技术栈/测试/本地库表述，均为历史记录，不得据此实现或回写。
+
+| 历史断言（2026-12-17/20） | 2026-12-23 现行口径 | 写回位置 |
+|---|---|---|
+| Flutter 3.x 单代码库（iOS/Android）+ Dart + Riverpod + go_router + Dio（CLAR-001/ADR-013 v1） | **撤销**。三端原生：iOS Swift+UIKit（MVVM-C/Coordinator、SPM）；Android Kotlin+Jetpack Compose（单 Activity+Navigation、Hilt、Retrofit/OkHttp）；HarmonyOS ArkTS+ArkUI Stage（EntryAbility、Navigation/NavPathStack、ohpm）。Android UI 体系已在 SDD-002 §2.2 拍板 Compose（备选 View 对比）。 | SDD-002 2.0.0 §2、APP-TECH-README 2.0.0 |
+| Flutter 测试 flutter test/integration_test/golden（CLAR-015） | 三端分层测试：XCTest/XCUITest；JUnit5+MockK+Turbine+Compose UI Test；Hypium/ohosTest；共用 API-002 契约夹具与 mock/沙箱。 | TDD-002 2.0.0 |
+| Drift(SQLite)/flutter_secure_storage/shared_preferences/cached_network_image | iOS GRDB/Keychain/Kingfisher；Android Room/EncryptedSharedPreferences/DataStore/Coil；HarmonyOS relationalStore/HUKS/preferences/图片库。搜索历史与草稿仅本地。 | DATA-002 2.0.0 §6、SDD-002 §7.2 |
+| 「Flutter token 从 JSON 生成 Dart 常量」（DESIGN-TOKEN-DECISION 旧动作） | 撤销 Dart 生成路径；token 落 iOS `SLX*`+Assets、Android Compose Theme/`colors.xml`、HarmonyOS `$r`/`SLX*`；JSON v2.0.0 仍为唯一真源。 | DESIGN-TOKEN-DECISION-001 0.2.0 §5.2、CROSS_PLATFORM_SPEC |
+| 售后 Tab、学生活体、年龄/敏感字段等旧文案（CLAR-019 前） | B5：删 App 售后 Tab 走客服；学生 OCR+人工、无活体，老师保留活体。C2：≥14 门禁，14–18 关个性化/营销+敏感动作监护人同意，<14 不开放。C3：列表掩码、完整值经 X-Sensitive-Token+留痕、导出审批+水印+24h。B4：9 个 P0 缺页/缺态组件级低保真+直接实现、设计后审。B6/B7：依赖重映射锁版本、第三方适配器+mock/沙箱。 | UI-001 2.0.0 §6–7、PDD-001 2.0.0 §4–5、SDD-002 §8.3/§12–13、DATA-002、API-002、CONST-001 1.0.1、PIA-001 0.2.0 |
+
+- 仍有 Flutter 字样但**不在本任务文件清单**的位置（如 `docs/README.md`、`AGENTS.md`、DIFF/PACKAGE/READINESS/IDREG、PRD/US 等），由主控/对应 owner 安排 CR 与一致性清理；本分支不改这些文件。
+- 1.0.0 冻结基线与 git 历史中的 Flutter 原文不删除（可追溯）；现行文档通过 MAJOR 升版（SDD/TDD/UI/PDD/DATA/API/APP-TECH 2.0.0）与本纠偏声明体现替代关系。CR 登记由主控在 CR-REG-001 办理。

@@ -268,3 +268,9 @@ justauth:
       client-id: 10**********6
       client-secret: 1f7d08**********5b7**********29e
       redirect-uri: ${justauth.address}/social-callback?source=gitea
+
+# 闪留学后台账号手机号加密（I1-04 / D-09；仅 dev 配置提供本地联调默认值，prod 必须通过环境变量 SHLX_PHONE_CRYPTO_KEY 注入）
+shlx:
+  phone-crypto:
+    # Base64 编码的 32 字节密钥：AES-256-GCM 加密 + HMAC-SHA256 指纹派生。本值为本机开发样例，不是生产密钥。
+    key: ${SHLX_PHONE_CRYPTO_KEY:TJQgSjebHuy5g1M4t0DX1EjwNrmX2aUs5IOgrA9PGxQ=}

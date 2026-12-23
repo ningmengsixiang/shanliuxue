@@ -119,6 +119,68 @@ public class SysOperLogBo {
      */
     private Long costTime;
 
+    // ------------------------------------------------------------------ I1-05 审计留痕扩展（REQ-ADM-077 / SC-044）
+
+    /**
+     * 操作人用户 ID
+     */
+    private Long operatorId;
+
+    /**
+     * 操作模块
+     */
+    private String module;
+
+    /**
+     * 动作枚举名
+     */
+    private String action;
+
+    /**
+     * 业务对象类型
+     */
+    private String bizType;
+
+    /**
+     * 业务对象 ID
+     */
+    private Long bizId;
+
+    /**
+     * 权限码
+     */
+    private String permissionCode;
+
+    /**
+     * 请求 ID
+     */
+    private String requestId;
+
+    /**
+     * 变更前快照 JSON
+     */
+    private String beforeJson;
+
+    /**
+     * 变更后快照 JSON
+     */
+    private String afterJson;
+
+    /**
+     * 字段级差异 JSON
+     */
+    private String diffJson;
+
+    /**
+     * User-Agent
+     */
+    private String userAgent;
+
+    /**
+     * 耗时毫秒
+     */
+    private Long durationMs;
+
     /**
      * 请求参数
      */

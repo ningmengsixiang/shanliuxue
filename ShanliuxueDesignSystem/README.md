@@ -1,7 +1,12 @@
-# 闪留学 (Shanliuxue) Brand & Swift UIKit Design System
+# 闪留学 (Shanliuxue) 三端原生设计系统
 
-> **基准画布**：`375 × 812 pt`（设计稿 `750 × 1624 px @2x`）  
-> **适用端**：iOS 原生（Swift 5.9+ / UIKit，iOS 15.0+）  
+> **基准画布**：`375 × 812`（iOS `pt` / Android `dp` / HarmonyOS `vp`；设计稿 `750 × 1624 px @2x`）  
+> **适用端（2026-12-23 确认，ADR-013 v2）**：
+> - **iOS**：Swift + UIKit（MVVM-C / Coordinator，iOS 最低版本在 B6 依赖评审锁定；1.0.0 基线建议 iOS 13+）
+> - **Android**：Kotlin + Jetpack Compose（Material3 + 自建 `SLX*` 主题；单 Activity + Navigation）
+> - **HarmonyOS**：ArkTS + ArkUI，Stage 模型（`EntryAbility` / `Navigation`）
+>
+> 三端 token 与组件一一映射见 [`CROSS_PLATFORM_SPEC.md`](CROSS_PLATFORM_SPEC.md)；机读真源为 [`AI_SPEC/design-tokens.json`](AI_SPEC/design-tokens.json) **v2.0.0**（CLAR-010 已确认）。本 README 正文的色值/字号提取以 iOS 参考实现为叙述主线，Android/HarmonyOS 落地分别见 `Android/`、`HarmonyOS/` 目录与 CROSS 规范。
 > **覆盖版本**：学生端（首页 / AI小闪 / 圈子 / 翻译 / 我的）及老师端（圈子 / AI小闪 / 我的学生 / 我的）
 
 ---
