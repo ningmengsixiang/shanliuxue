@@ -96,13 +96,29 @@
       '<div class="nav-right">' + (opts.right || '') + '</div></div>';
   };
   SLX.tabbar = function (role, active) {
-    const tabs = role === 'teacher'
-      ? [['home', '首页', 'home'], ['students', '学生', 'users'], ['messages', '消息', 'message'], ['me', '我的', 'user']]
-      : [['home', '首页', 'home'], ['college', '院校库', 'school'], ['community', '圈子', 'chat'], ['messages', '消息', 'message'], ['me', '我的', 'user']];
-    return '<nav class="tabbar">' + tabs.map((t) =>
-      '<a class="tab ' + (active === t[0] ? 'on' : '') + '" href="#/' + role + '/' + t[0] + '">' + SLX.icon(t[2], 24) + '<span>' + t[1] + '</span></a>'
-    ).join('') + '</nav>';
+    if (role === 'teacher') {
+      const ttabs = [['home', '首页', 'home'], ['students', '学生', 'users'], ['messages', '消息', 'message'], ['me', '我的', 'user']];
+      return '<nav class="tabbar">' + ttabs.map((t) =>
+        '<a class="tab ' + (active === t[0] ? 'on' : '') + '" href="#/' + role + '/' + t[0] + '">' + SLX.icon(t[2], 24) + '<span>' + t[1] + '</span></a>'
+      ).join('') + '</nav>';
+    }
+    // 学生端 5 Tab（按设计稿）：首页 / AI小闪 / 圈子 / 翻译 / 我的
+    const tabs = [
+      ['home', '首页', 'tab-home', 'tab-home-on'],
+      ['ai', 'AI小闪', 'tab-ai', ''],
+      ['community', '圈子', 'tab-circle', ''],
+      ['translate', '翻译', 'tab-translate', ''],
+      ['me', '我的', 'tab-me', 'tab-me-on']
+    ];
+    return '<nav class="tabbar tabbar-img">' + tabs.map((t) => {
+      const on = active === t[0];
+      const src = SLX.img(on && t[3] ? t[3] : t[2]);
+      return '<a class="tab ' + (on ? 'on' : '') + '" href="#/' + role + '/' + t[0] + '">' +
+        '<img class="tab-ic' + (on && !t[3] ? ' darken' : '') + '" src="' + src + '" alt=""><span>' + t[1] + '</span></a>';
+    }).join('') + '</nav>';
   };
+  // 图片资源：js/assets.js 由 tools/upload_assets.py 生成（assets/* -> 平台托管 URL）
+  SLX.img = function (name) { return ((window.SLX_ASSETS || {})[name] || ''); };
   SLX.uniCover = function (u, cls) {
     return '<div class="uni-cover ' + (cls || '') + '" style="background:' + u.color + '"><span>' + SLX.esc(u.name.slice(0, 1)) + '</span><b>' + SLX.esc(u.en) + '</b></div>';
   };
@@ -132,7 +148,7 @@
     let html = '';
     try { html = view(m.params) || ''; } catch (e) { console.error(e); html = '<div class="page"><div class="empty"><b>页面渲染出错</b><p>' + SLX.esc(e.message) + '</p><button class="btn btn-primary" onclick="SLX.go(\'' + SLX.state.role + '/home\')">返回首页</button></div></div>'; }
     const tabRole = m.key.startsWith('teacher/') ? 'teacher' : 'student';
-    const isTab = /^(student|teacher)\/(home|college|community|messages|me|students)$/.test(m.key);
+    const isTab = /^(student\/(home|ai|community|translate|me)|teacher\/(home|students|messages|me))$/.test(m.key);
     const tabActive = isTab ? m.key.split('/')[1] : '';
     app.innerHTML = '<div class="frame">' + html + (isTab ? SLX.tabbar(tabRole, tabActive) : '') + '</div>';
     const sheet = document.getElementById('explore-sheet');

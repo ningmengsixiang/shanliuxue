@@ -102,96 +102,122 @@
     SLX.tmp.collegeQ = q; go('college');
   };
   SLX.views['student/home'] = function () {
-    const uList = D.universities.slice().sort((a, b) => a.qs - b.qs);
-    const features = [
-      ['录取率测试', 'graph', 1, "student/quiz"],
-      ['AI 小闪', 'ai', 1, "student/ai"],
-      ['翻译助手', 'translate', 0, "student/translate"],
-      ['排名大全', 'trophy', 0, "student/rankings"],
-      ['全球案例', 'star', 0, "student/cases"],
-      ['招生项目', 'booking', 0, "student/projects"],
-      ['资深名师', 'users', 0, "student/teachers"],
-      ['科研讲座', 'play', 0, "student/lectures"]
+    const img = SLX.img;
+    const grid = [
+      ['录取率测试', 'ico-quiz', 'student/quiz'],
+      ['排名大全', 'ico-rank', 'student/rankings'],
+      ['专业库', 'ico-major', 'student/majors'],
+      ['全球案例', 'ico-case', 'student/cases'],
+      ['招生项目', 'ico-project', 'student/projects']
     ];
+    const ranks = [
+      { t: '泰晤士高等教育', s: '2025世界大学排名' },
+      { t: '泰晤士高等教育', s: '2025世界大学排名' },
+      { t: '泰晤士高等教育', s: '2025世界大学排名' }
+    ];
+    const schools = [
+      { n: '范德堡大学', en: 'Vanderbilt University', b: 'school-vanderbilt' },
+      { n: '布里斯托大学', en: 'University of Bristol', b: 'school-bristol' },
+      { n: '卡尔加里大学', en: 'University of Calgary', b: 'school-calgary' }
+    ];
+    const lecs = [0, 1, 2, 3];
     return `
-    <div class="hero">
-      <div class="hero-top">
-        <div class="brand"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TeRNbAciMolCqMxpqgTcqGltnCf" alt=""><span>闪留学</span></div>
-        <div class="row gap6">
-          <button class="nav-iconbtn" onclick="SLX.toast('暂无新消息提醒') " style="position:relative">${icon('bell', 22)}<span class="dot" style="position:absolute;top:8px;right:8px"></span></button>
+    <div class="h2">
+      <div class="h2-hero">
+        <img class="h2-gif" src="${img('xiaoshan-peek')}" alt="小闪">
+        <div class="h2-bubble">
+          <div class="h2-b1">Hello,Jane Bron欢迎您使用</div>
+          <div class="h2-b2"><b>闪留学</b><span class="h2-pill"><img src="${img('home-avatars')}" alt=""><b>10w+留学生都在用</b></span></div>
         </div>
       </div>
-      <div style="position:relative;padding-right:96px">
-        <div class="hero-title">你好，${esc(D.me.name)}<br>今天想去哪里读？</div>
-        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" alt="小闪" style="position:absolute;right:-8px;top:-4px;width:96px">
-      </div>
-      <div class="search" style="margin-top:6px" onclick="SLX.go('college')">
-        ${icon('search', 18)}<span class="grow">搜索院校、专业、案例</span><span class="tag tag-b">院校库</span>
-      </div>
-      <div class="grid-4">
-        ${features.map((f) => `<a href="#/${f[3]}"><span class="gi ${f[2] ? 'dark' : ''}">${icon(f[1], 24)}</span><span>${f[0]}</span></a>`).join('')}
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="card-dark" style="display:flex;gap:12px;align-items:center" onclick="SLX.go('student/quiz')">
-        <div class="grow">
-          <div class="row gap6"><span class="ytag">今日任务</span><span class="f12" style="color:#bbb">约 2 分钟</span></div>
-          <div class="f16 bold mt8">测一测你的梦校录取率</div>
-          <div class="f12 mt4" style="color:#bbb">5 道题，生成你的专属选校梯度方案</div>
+      <div class="h2-sheet">
+        <div class="h2-searchrow">
+          <a class="h2-search" href="#/student/college">${icon('search', 17)}<span>综合搜索</span></a>
+          <button class="h2-chatbtn" onclick="SLX.go('student/ai')" aria-label="智能小闪">${icon('message', 24)}</button>
         </div>
-        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IcbabmGfaoSEPLxvZlPctSpfnEg" style="width:74px;border-radius:12px" alt="">
-        <span style="color:var(--yellow)">${icon('right', 22)}</span>
-      </div>
-    </div>
+        <div class="h2-duo">
+          <a class="h2-big h2-big-white" href="#/student/college">
+            <b>院校库</b>
+            <p>Precision college<br>recommendation</p>
+            <span class="h2-arrow">&#10230;</span>
+            <img src="${img('home-building')}" alt="">
+          </a>
+          <a class="h2-big h2-big-dark" href="javascript:void(0)" onclick="SLX.toast('学分转化功能演示中，即将上线')">
+            <b>学分转化</b>
+            <p>AI intelligent<br>recommendation</p>
+            <span class="h2-arrow">&#10230;</span>
+            <img src="${img('home-star')}" alt="">
+          </a>
+        </div>
+        <div class="h2-gridcard">
+          <div class="h2-grid">
+            ${grid.map((g) => `<a href="#/${g[2]}"><img src="${img(g[1])}" alt="">${g[0]}</a>`).join('')}
+          </div>
+          <div class="h2-dots"><i class="on"></i><i></i></div>
+        </div>
+        <a class="h2-banner" href="javascript:void(0)" onclick="SLX.toast('考虫CPA公开直播课 · 演示报名')">
+          <img src="${img('home-banner')}" alt="考虫CPA公开直播课">
+        </a>
 
-    <div class="section">
-      <div class="section-head"><div class="section-title">名校推荐 <span class="f12 t3" style="font-weight:400">QS 2026</span></div><button class="section-more" onclick="SLX.go('student/rankings')">排名大全${icon('right', 14)}</button></div>
-      <div class="hscroll">
-        ${uList.slice(0, 5).map((u) => `
-          <a class="mcard" href="#/student/university/${u.id}">
-            <div class="mc-top" style="background:${u.color}">${esc(u.name.slice(0, 1))}</div>
-            <b class="ellipsis">${esc(u.name)}</b>
-            <div class="row between f11 t2"><span>${esc(u.country)} · QS ${u.qs}</span><span style="color:var(--orange);font-weight:700">${u.stats.rate}</span></div>
-          </a>`).join('')}
-      </div>
-    </div>
+        <div class="h2-sec">
+          <div class="h2-sechead">
+            <div class="h2-sectitle">热门排名</div>
+            <a class="h2-more" href="#/student/rankings">更多${icon('right', 14)}</a>
+          </div>
+          ${ranks.map((r) => `
+            <a class="h2-rank" href="#/student/rankings">
+              <img src="${img('home-rank-badge')}" alt="">
+              <div><span>${r.t}</span><b>${r.s}</b></div>
+            </a>`).join('')}
+        </div>
 
-    <div class="section">
-      <div class="section-head"><div class="section-title">全球案例</div><button class="section-more" onclick="SLX.go('student/cases')">全部${icon('right', 14)}</button></div>
-      <div class="hscroll">
-        ${D.cases.map((c) => `
-          <a class="mcard" style="width:168px" href="#/student/case/${c.id}">
-            <div class="unibadge" style="height:64px;border-radius:8px;background:var(--yellow-soft);display:grid;place-items:center;font-weight:900;font-size:14px;line-height:1.3;text-align:center;padding:4px">${esc(c.offer)}</div>
-            <b class="ellipsis">${esc(c.name)}</b>
-            <div class="f11 t2 clamp2">${esc(c.school)} · GPA ${esc(c.gpa)}</div>
-            <span class="tag tag-y">${esc(c.year)}</span>
-          </a>`).join('')}
-      </div>
-    </div>
+        <div class="h2-sec">
+          <div class="h2-sechead">
+            <div class="h2-sectitle">热门院校</div>
+            <a class="h2-more" href="#/student/college">更多${icon('right', 14)}</a>
+          </div>
+          <div class="h2-schools">
+            ${schools.map((s) => `
+              <a class="h2-school" href="#/student/college">
+                <div class="h2-sc"><img src="${img(s.b)}" alt=""><b>${s.n}</b><span>${s.en}</span></div>
+              </a>`).join('')}
+          </div>
+        </div>
 
-    <div class="section">
-      <div class="section-head"><div class="section-title">资深名师</div><button class="section-more" onclick="SLX.go('student/teachers')">全部${icon('right', 14)}</button></div>
-      <div class="hscroll">
-        ${D.teachers.map((t) => `
-          <a class="mcard" style="width:140px" href="#/student/teacher/${t.id}">
-            <div class="row gap8"><span class="avatar" style="background:${t.color}">${esc(t.name.slice(0, 1))}</span><div><b class="ellipsis" style="display:block">${esc(t.name)}</b><span class="f11 t3">${esc(t.title)}</span></div></div>
-            <div class="f11 t2">好评 ${t.rate} · 服务 ${esc(t.served)}</div>
-            <span class="tag tag-o">可预约</span>
-          </a>`).join('')}
-      </div>
-    </div>
+        <div class="h2-sec">
+          <div class="h2-sechead">
+            <div class="h2-sectitle">推荐案例</div>
+            <a class="h2-more" href="#/student/cases">更多${icon('right', 14)}</a>
+          </div>
+          <a class="h2-case" href="#/student/cases">
+            <div class="h2-case-top"><b>英国本科 理科工科专业</b><span>255人点赞</span></div>
+            <div class="h2-case-tags"><i class="k">本科</i><i>教育学</i><i>设计与艺术应用</i></div>
+            <div class="h2-case-score"><em>GPA:</em> 3.5 <em style="margin-left:8px">雅思:</em> 0.0</div>
+            <div class="h2-case-cards">
+              <div class="h2-case-card"><img src="${img('school-vanderbilt')}" alt=""><b>范德堡大学</b><span>本科申请</span></div>
+              <div class="h2-case-card"><img src="${img('school-vanderbilt')}" alt=""><b>范德堡大学</b><span>本科申请</span></div>
+            </div>
+          </a>
+        </div>
 
-    <div class="section">
-      <div class="section-head"><div class="section-title">圈子动态</div><button class="section-more" onclick="go('community')">去圈子${icon('right', 14)}</button></div>
-      ${D.posts.slice(0, 2).map((p) => `
-        <a class="post" href="#/student/post/${p.id}" style="display:block">
-          <div class="row gap8"><span class="avatar sm">${esc(p.avatar)}</span><span class="f13 semi">${esc(p.author)}</span><span class="tag">${esc(p.tag)}</span><span class="f11 t3" style="margin-left:auto">${esc(p.time)}</span></div>
-          <div class="f15 semi mt8">${esc(p.title)}</div>
-          <div class="f13 t2 clamp2 mt4">${esc(p.text)}</div>
-        </a>`).join('')}
-    </div>
-    <div style="height:16px"></div>`;
+        <div class="h2-sec">
+          <div class="h2-sechead">
+            <div class="h2-sectitle">科研讲座</div>
+            <a class="h2-more" href="#/student/lectures">更多${icon('right', 14)}</a>
+          </div>
+          <div class="h2-lec">
+            ${lecs.map(() => `
+              <a class="h2-lec-item" href="#/student/lectures">
+                <div class="h2-lec-cover">
+                  <img src="${img('home-lecture')}" alt="">
+                </div>
+                <p>ABROAD-新闻研究-论环保对世界经济政治的影响...</p>
+              </a>`).join('')}
+          </div>
+        </div>
+        <div class="h2-bottom-pad"></div>
+      </div>
+    </div>`;
   };
 
   /* ================= 录取率测试 ================= */
@@ -341,6 +367,24 @@
         ${SLX.tr.history.length ? `<div class="section-title f15 mt20">翻译历史</div>${SLX.tr.history.slice(0, 5).map((h) => `<div class="card mt8"><div class="f12 t2 ellipsis">${esc(h.text)}</div><div class="f13 semi mt4 clamp2">${esc(h.out)}</div></div>`).join('')}` : ''}
         <div style="height:20px"></div>
       </div>
+    </div>`;
+  };
+
+  /* ================= 专业库列表（首页 5 宫格入口） ================= */
+  SLX.views['student/majors'] = function () {
+    return `
+    <div class="page">
+      ${nav('专业库')}
+      <div class="page-pad" style="padding-top:12px">
+        <div class="search mb12">${icon('search', 17)}<span class="grow t3">搜索专业名称 / 方向</span></div>
+        ${D.majors.map((m) => `
+          <a class="card row gap12 mb8" href="#/student/major/${m.id}" style="padding:12px">
+            <span class="cell-ic" style="background:${m.color || 'var(--yellow-soft)'};color:#000">${icon('book', 20)}</span>
+            <div class="grow"><b class="f15">${esc(m.name)}</b><div class="f12 t3 ellipsis">${esc(m.en || '')} · ${esc(m.field || '')}</div></div>
+            <span class="tag tag-y">${esc(m.hot || '热门')}</span>
+          </a>`).join('')}
+      </div>
+      <div style="height:16px"></div>
     </div>`;
   };
 })();
