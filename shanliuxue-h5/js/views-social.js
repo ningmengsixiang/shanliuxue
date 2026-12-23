@@ -18,7 +18,7 @@
   }
   function emptyState(title, desc, btnText, btnPath) {
     return '<div class="empty">' +
-      '<img src="assets/xiaoshan.png" alt="小闪">' +
+      '<img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" alt="小闪">' +
       '<b>' + esc(title) + '</b>' +
       (desc ? '<p>' + esc(desc) + '</p>' : '') +
       (btnText ? '<button class="btn btn-primary" onclick="SLX.go(\'' + btnPath + '\')">' + esc(btnText) + '</button>' : '') +
@@ -408,7 +408,7 @@
           if (m.from === 'ai') {
             return `
             <div class="msg ai">
-              <img src="assets/xiaoshan.png" style="width:32px;height:32px;border-radius:50%;border:1.5px solid #000" alt="小闪">
+              <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" style="width:32px;height:32px;border-radius:50%;border:1.5px solid #000" alt="小闪">
               <div class="bubble">${esc(m.text)}</div>
             </div>`;
           }
@@ -418,7 +418,7 @@
             <div class="bubble">${esc(m.text)}</div>
           </div>`;
         }).join('') : `
-          <div class="empty"><img src="assets/xiaoshan.png" alt=""><b>开始聊天吧</b><p>发送第一条消息</p></div>`}
+          <div class="empty"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" alt=""><b>开始聊天吧</b><p>发送第一条消息</p></div>`}
       </div>
       <div class="chat-inputbar">
         <input id="chat-input" placeholder="输入消息…" onkeydown="if(event.key==='Enter')SLX.sendChat('${id}')">

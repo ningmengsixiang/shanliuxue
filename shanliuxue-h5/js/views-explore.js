@@ -24,7 +24,7 @@
 
   function emptyHTML(title, desc, btn) {
     return `<div class="empty">
-      <img src="assets/xiaoshan.png" alt="小闪">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" alt="小闪">
       <b>${esc(title)}</b>
       <p>${esc(desc)}</p>
       ${btn || ''}

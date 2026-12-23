@@ -9,7 +9,7 @@ cd shanliuxue-h5
 python3 -m http.server 5173
 # 浏览器打开 http://localhost:5173/index.html （建议用 Chrome DevTools 切 375×812 手机视口）
 ```
-或直接打开**单文件版** `dist/index.html`（`python3 build.py` 生成，CSS/JS/图片全部内联，离线可双击打开）。
+或直接打开**单文件版** `dist/index.html`（`python3 build.py` 生成，CSS/JS 已内联，图片走平台托管 URL，双击即可打开）。
 
 - 电脑浏览器访问时自动居中为 430px 手机画布；手机访问为全屏。
 - 首次进入为登录页；勾选协议后可登录 → 选择「学生 / 老师」身份进入。
@@ -17,7 +17,7 @@ python3 -m http.server 5173
 
 ## 设计规范落地
 - `design-tokens v2.0.0` 全量落为 CSS 变量（`css/app.css` 顶部 `:root`）：电光黄 `#FFF202`、2px 纯黑描边 + 硬阴影、页面底 `#F7F7F7`、深色卡 `#1A1A1A`、语义色（橙/蓝/青/紫/绿/红）、圆角 4/8/12/16/24/999、字号 24/18/16/14/12/11/10、间距 2/4/8/12/16/24/32。
-- 品牌资产：`assets/app-icon.png`（启动图标）、`assets/xiaoshan.png`（小闪透明底）、`assets/xiaoshan-yellow.png`（小闪黄底）。
+- 品牌资产：`assets/app-icon.png`（启动图标）、`assets/xiaoshan.png`（小闪透明底）、`assets/xiaoshan-yellow.png`（小闪黄底）；均已通过 `lark-cli drive +html-image-upload` 上传为托管 URL 写进代码（本地副本保留在 `assets/` 便于替换）。
 
 ## 页面 / 路由清单
 路由采用 hash 路由（`#/<path>`），壳由 `js/app.js` 提供，视图见 `js/views-core.js`（核心）、`js/views-explore.js`（院校探索）、`js/views-social.js`（圈子/我的/老师端）。
@@ -66,7 +66,7 @@ python3 -m http.server 5173
 3. **页面内容**：三个视图文件按模块拆分：`views-core.js`（登录/身份/首页/测试/小闪/翻译）、`views-explore.js`（院校探索）、`views-social.js`（圈子/消息/我的/老师端）；每个路由一个函数，改对应 `SLX.views['<路由>']` 即可。
 4. **首页宫格**：`views-core.js` 中 `features` 数组（图标、名称、顺序、跳转）。
 5. **登录拦截**：`SLX.doLogin` / `SLX.quickLogin` 中的协议校验（当前必须勾选）。
-6. **品牌素材**：替换 `assets/xiaoshan.png`、`assets/app-icon.png`。
+6. **品牌素材**：替换 `assets/` 下原图后，重跑 `lark-cli drive +html-image-upload --file assets/xxx.png` 并把返回 URL 替换到 `js/*.js`（或让我来做）。
 7. **未接后端**：所有数据为 `localStorage` 维持的本地状态（登录、收藏、选校、点赞、发帖、预约）；接真实后端时替换为 API-002-app 接口。
 8. **占位说明**：大学封面为渐变色块 + 校名首字（无真实校徽/实景图，后续可替换为图片）；AI 回复与翻译为规则/示例 mock。
 

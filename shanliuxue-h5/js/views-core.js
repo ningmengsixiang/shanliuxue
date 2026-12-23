@@ -24,10 +24,10 @@
     return `
     <div class="auth">
       <div class="auth-hero">
-        <div class="auth-logo"><img src="assets/app-icon.png" alt="闪留学"><span>闪留学</span></div>
+        <div class="auth-logo"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TeRNbAciMolCqMxpqgTcqGltnCf" alt="闪留学"><span>闪留学</span></div>
         <h1>留学路上，<br>有<i style="color:#000;font-style:normal;background:#111;color:var(--yellow);padding:0 6px;border-radius:6px">小闪</i>陪你</h1>
         <p style="max-width:236px;line-height:1.55">院校查询 · AI 规划 · 名师咨询，一站式留学助手</p>
-        <img src="assets/xiaoshan.png" alt="小闪" style="position:absolute;right:6px;bottom:-8px;width:132px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" alt="小闪" style="position:absolute;right:6px;bottom:-8px;width:132px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))">
       </div>
       <div class="auth-body">
         <div class="auth-tabs">
@@ -65,7 +65,7 @@
     return `
     <div class="page">
       <div class="auth-hero" style="padding:56px 24px 28px">
-        <div class="auth-logo"><img src="assets/app-icon.png" alt="闪留学"><span>闪留学</span></div>
+        <div class="auth-logo"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TeRNbAciMolCqMxpqgTcqGltnCf" alt="闪留学"><span>闪留学</span></div>
         <h1 style="font-size:26px">你是</h1>
         <p>选择身份，开启专属于你的留学体验</p>
       </div>
@@ -116,14 +116,14 @@
     return `
     <div class="hero">
       <div class="hero-top">
-        <div class="brand"><img src="assets/app-icon.png" alt=""><span>闪留学</span></div>
+        <div class="brand"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TeRNbAciMolCqMxpqgTcqGltnCf" alt=""><span>闪留学</span></div>
         <div class="row gap6">
           <button class="nav-iconbtn" onclick="SLX.toast('暂无新消息提醒') " style="position:relative">${icon('bell', 22)}<span class="dot" style="position:absolute;top:8px;right:8px"></span></button>
         </div>
       </div>
       <div style="position:relative;padding-right:96px">
         <div class="hero-title">你好，${esc(D.me.name)}<br>今天想去哪里读？</div>
-        <img src="assets/xiaoshan.png" alt="小闪" style="position:absolute;right:-8px;top:-4px;width:96px">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" alt="小闪" style="position:absolute;right:-8px;top:-4px;width:96px">
       </div>
       <div class="search" style="margin-top:6px" onclick="SLX.go('college')">
         ${icon('search', 18)}<span class="grow">搜索院校、专业、案例</span><span class="tag tag-b">院校库</span>
@@ -140,7 +140,7 @@
           <div class="f16 bold mt8">测一测你的梦校录取率</div>
           <div class="f12 mt4" style="color:#bbb">5 道题，生成你的专属选校梯度方案</div>
         </div>
-        <img src="assets/xiaoshan-yellow.png" style="width:74px;border-radius:12px" alt="">
+        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IcbabmGfaoSEPLxvZlPctSpfnEg" style="width:74px;border-radius:12px" alt="">
         <span style="color:var(--yellow)">${icon('right', 22)}</span>
       </div>
     </div>
@@ -272,12 +272,12 @@
       ${nav('AI 小闪', { right: `<button class="btn-link f12" onclick="SLX.go('student/quiz')">去做测试</button>` })}
       <div class="grow page-pad" style="padding-top:14px;padding-bottom:10px">
         <div class="row gap8 mb12">
-          <img src="assets/xiaoshan.png" style="width:34px" alt="">
+          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" style="width:34px" alt="">
           <span class="tag tag-y">在线 · 秒回</span>
         </div>
         ${SLX.aiMsgs.map((m) => `
           <div class="msg ${m.from === 'me' ? 'me' : 'ai'}">
-            ${m.from === 'me' ? `<span class="avatar sm" style="background:var(--dark);color:var(--yellow)">${esc(D.me.avatar)}</span>` : `<img src="assets/xiaoshan.png" style="width:32px" alt="">`}
+            ${m.from === 'me' ? `<span class="avatar sm" style="background:var(--dark);color:var(--yellow)">${esc(D.me.avatar)}</span>` : `<img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" style="width:32px" alt="">`}
             <div class="bubble">${esc(m.text)}</div>
           </div>`).join('')}
         <div class="chip-scroll" style="margin:4px -16px 0;padding:4px 16px">
