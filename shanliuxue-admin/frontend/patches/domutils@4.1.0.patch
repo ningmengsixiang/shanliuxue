@@ -1,0 +1,41 @@
+diff --git a/dist/index.d.ts b/dist/index.d.ts
+index c55fb099d336a6ce734af89296e6e9538ceafb7b..5449792b0b7b79a20b537633fa72c450e155945c 100644
+--- a/dist/index.d.ts
++++ b/dist/index.d.ts
+@@ -5,4 +5,12 @@ export * from "./manipulation.js";
+ export * from "./querying.js";
+ export * from "./stringify.js";
+ export * from "./traversal.js";
++export {
++  isTag,
++  isCDATA,
++  isText,
++  isComment,
++  isDocument,
++  hasChildren,
++} from "domhandler";
+ //# sourceMappingURL=index.d.ts.map
+\ No newline at end of file
+diff --git a/dist/index.js b/dist/index.js
+index 6ad123e0a01223041414bdc70c94fc6e0815e1c2..40f32ffddea9a87a887c13cfe95e0ba69771c855 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -5,4 +5,18 @@ export * from "./manipulation.js";
+ export * from "./querying.js";
+ export * from "./stringify.js";
+ export * from "./traversal.js";
++
++// [shlx-patch] domutils@4 moved node type guards to domhandler but no longer
++// re-exports them from the main entry. css-select@5 / cheerio@1.2 adapter
++// still relies on domutils.isTag (and friends), which caused
++// "adapter.isTag is not a function" during the Vite importmap HTML transform.
++// Restore the domutils@3 exports for backward compatibility.
++export {
++  isTag,
++  isCDATA,
++  isText,
++  isComment,
++  isDocument,
++  hasChildren,
++} from "domhandler";
+ //# sourceMappingURL=index.js.map

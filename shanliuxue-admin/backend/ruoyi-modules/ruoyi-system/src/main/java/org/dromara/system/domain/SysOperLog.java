@@ -112,4 +112,66 @@ public class SysOperLog implements Serializable {
      */
     private Long costTime;
 
+    // ------------------------------------------------------------------ I1-05 审计留痕扩展（REQ-ADM-077 / SC-044）
+
+    /**
+     * 操作人用户 ID
+     */
+    private Long operatorId;
+
+    /**
+     * 操作模块（@Log.title）
+     */
+    private String module;
+
+    /**
+     * 动作枚举名（@Log.businessType().name()）
+     */
+    private String action;
+
+    /**
+     * 业务对象类型
+     */
+    private String bizType;
+
+    /**
+     * 业务对象 ID
+     */
+    private Long bizId;
+
+    /**
+     * 权限码（@SaCheckPermission）
+     */
+    private String permissionCode;
+
+    /**
+     * 请求 ID（X-Request-Id）
+     */
+    private String requestId;
+
+    /**
+     * 变更前快照 JSON（脱敏后）
+     */
+    private String beforeJson;
+
+    /**
+     * 变更后快照 JSON（脱敏后）
+     */
+    private String afterJson;
+
+    /**
+     * 字段级差异 JSON（脱敏后）
+     */
+    private String diffJson;
+
+    /**
+     * User-Agent
+     */
+    private String userAgent;
+
+    /**
+     * 耗时毫秒
+     */
+    private Long durationMs;
+
 }

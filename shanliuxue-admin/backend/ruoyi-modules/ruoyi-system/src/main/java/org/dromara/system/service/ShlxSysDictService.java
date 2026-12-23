@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.constant.CacheNames;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.log.context.AuditLogContext;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.system.domain.SysDictData;
 import org.dromara.system.domain.SysDictType;
@@ -30,6 +31,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -127,6 +129,7 @@ public class ShlxSysDictService {
             throw new ServiceException("字典 code 已存在：" + code, 40002);
         }
         evictTypeCache(code);
+        AuditLogContext.record("sys_dict_type", entity.getDictId(), null, dictTypeSnapshot(entity));
         return toTypeVo(entity, 0);
     }
 
@@ -137,6 +140,7 @@ public class ShlxSysDictService {
             throw new ServiceException("请求体不能为空", 40001);
         }
         SysDictType existing = requireDict(id);
+        Map<String, Object> beforeSnapshot = dictTypeSnapshot(existing);
         String name = requireText(bo.getName(), "name", 100);
         checkStatus(bo.getStatus());
         checkLength(bo.getRemark(), "remark", 255);
@@ -155,6 +159,7 @@ public class ShlxSysDictService {
         dictTypeMapper.updateById(patch);
         SysDictType after = requireDict(id);
         evictTypeCache(after.getDictType());
+        AuditLogContext.record("sys_dict_type", id, beforeSnapshot, dictTypeSnapshot(after));
         return toTypeVo(after, countItemsForType(after.getDictType()));
     }
 
@@ -205,6 +210,7 @@ public class ShlxSysDictService {
             throw new ServiceException("同字典内 itemKey 已存在：" + itemKey, 40002);
         }
         evictDictCache(type.getDictType());
+        AuditLogContext.record("sys_dict_data", data.getDictCode(), null, dictItemSnapshot(data));
         return toItemVo(data, type);
     }
 
@@ -222,6 +228,7 @@ public class ShlxSysDictService {
         if (type == null) {
             throw new ServiceException("字典项所属字典类型不存在：" + existing.getDictType(), 40401);
         }
+        Map<String, Object> beforeSnapshot = dictItemSnapshot(existing);
         if (bo.getDictId() != null) {
             Long claimed = parseId(bo.getDictId(), "dictId");
             if (!Objects.equals(claimed, type.getDictId())) {
@@ -257,6 +264,7 @@ public class ShlxSysDictService {
         }
         SysDictData after = dictDataMapper.selectById(id);
         evictDictCache(existing.getDictType());
+        AuditLogContext.record("sys_dict_data", id, beforeSnapshot, dictItemSnapshot(after));
         return toItemVo(after, type);
     }
 
@@ -389,6 +397,36 @@ public class ShlxSysDictService {
         } catch (JsonProcessingException e) {
             throw new ServiceException("extJson 不是合法 JSON 对象", 40001);
         }
+    }
+
+    /** I1-05：字典类型审计快照。 */
+    private Map<String, Object> dictTypeSnapshot(SysDictType d) {
+        Map<String, Object> snapshot = new LinkedHashMap<>();
+        if (d == null) {
+            return snapshot;
+        }
+        snapshot.put("dictId", d.getDictId());
+        snapshot.put("dictType", d.getDictType());
+        snapshot.put("dictName", d.getDictName());
+        snapshot.put("status", d.getStatus());
+        snapshot.put("remark", d.getRemark());
+        return snapshot;
+    }
+
+    /** I1-05：字典项审计快照（extJson 解析为对象，敏感键由 AuditLogContext 递归脱敏）。 */
+    private Map<String, Object> dictItemSnapshot(SysDictData d) {
+        Map<String, Object> snapshot = new LinkedHashMap<>();
+        if (d == null) {
+            return snapshot;
+        }
+        snapshot.put("dictCode", d.getDictCode());
+        snapshot.put("dictType", d.getDictType());
+        snapshot.put("dictValue", d.getDictValue());
+        snapshot.put("dictLabel", d.getDictLabel());
+        snapshot.put("dictSort", d.getDictSort());
+        snapshot.put("status", d.getStatus());
+        snapshot.put("extJson", readExtJson(d.getExtJson()));
+        return snapshot;
     }
 
     private Object readExtJson(String raw) {

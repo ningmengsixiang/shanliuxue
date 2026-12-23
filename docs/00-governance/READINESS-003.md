@@ -5,9 +5,11 @@ doc_type: READINESS
 spec_version: 0.1.0
 status: 草稿
 owner: 文档治理
-updated_at: 2026-12-20
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-20 | 用户要求开发前全量补齐：重评当前状态；取代 READINESS-002 旧快照作为入口；仍不可恢复开发
+  - 0.1.1 | 2026-12-22 | 后记：I1-03/I1-04 切片落地；新增 TC-087/EVD-002、TC-046/EVD-003 通过（3/194）
+  - 0.1.2 | 2026-12-23 | 后记：I1-04 前端后台账号页（PR #40）与 I1-05 操作日志（PR #41）提交待评审；HTTP 验收 57 项通过；TC-044 前置属 I2 仍保持未执行（未新增 EVD/MATRIX 未改）
 ---
 
 # 开发前就绪度重评 READINESS-003（当前入口）
@@ -18,7 +20,7 @@ changelog:
 
 - 用户 2026-12-20 指示：**暂停开发，先把没有的全部补全，再开发**。
 - 当前状态：**文档性缺口已补齐到可评审；仍待用户/法务确认，未恢复开发**。PRE-DEV-001 的 10 项交付已产出；RF-01..19 有裁决，1.2.0 延后项在 RF-ADDENDUM-001。
-- 已有实现切片（I1-01 系统参数/预约 SLA、I1-02 角色权限种子）保留；其余产品开发不再进行。
+- 已有实现切片（I1-01 系统参数/预约 SLA、I1-02 角色权限种子、I1-03 数据字典、I1-04 后台账号）保留；其余产品开发不再进行。
 
 ## 2. 已具备的事实
 
@@ -26,7 +28,7 @@ changelog:
 - API-001 v1.1.0：282/282 operation 字段增补指针 + FIELD-MAP + x-required-headers（148 写 operation）；API-002 155 op；OpenAPI 门禁 PASS。
 - 数据 DDL 文档：DDL-001（已应用 slx_appointment/sys_role）+ DDL-002（剩余 84 NEW_SLX + 6 EXTEND 草案）；全 95 表映射；尚无完整正式迁移。
 - 治理：`scripts/ai-gates/run_all.sh` ALL DOC GATES PASS；CI docs-gates success。
-- 已通过验收：TC-089 / EVD-001、TC-087 / EVD-002 共 2 条；192 条未执行（必须开发后实测，不属于前置）。
+- 已通过验收：TC-089 / EVD-001、TC-087 / EVD-002、TC-046 / EVD-003 共 3 条；191 条未执行（必须开发后实测，不属于前置）。
 - 新增前置文档：DDL-REVIEW-001、CLAR-CORRIGENDA-001、DESIGN-TOKEN-DECISION-001、PERMISSION-MAP-001、TEST-DATA-001、PIA-001、DESIGN-TRACE-001、RELEASE-READINESS-001、CONTRACT-GAPS-001。
 
 ## 3. 尚未关闭（恢复开发前必须处理）
@@ -35,8 +37,26 @@ changelog:
 - 需用户/产品确认：角色码（PRD legacy vs I1-02 seed）、数据范围、权限只读冲突、设计缺页、x-extension 等。
 - 需法务/DPO 确认：PIA-001 / 未成年人 / 出境 / 保留期。
 - 需架构确认：DDL-REVIEW-001 的 R-01..R-13 以及 F-01/F-02 发现（appointment id 类型/列数文档差）。
-- App 工程未建、193 TC/EVD、性能实测、正式 DB 迁移等，只能开发阶段后补。
+- App 工程未建、191 TC/EVD、性能实测、正式 DB 迁移等，只能开发阶段后补。
 
 ## 4. 判定
 
 文档性前置已补齐；按用户「全部补齐后再开发」标准，仍需用户/必要负责人对 RF/DDL/法务确认项签认后才能恢复开发。
+
+## 5. 后记（2026-12-22）
+
+- 用户 2026-12-22 指示「继续」后按 I1 切片推进：I1-03 数据字典（REQ-ADM-076，PR #32–#35，已合并）、I1-04 后台账号（REQ-ADM-074，`feat/i1-04-admin-user`，PR 待评审）。
+- 新增通过验收：TC-087 / EVD-002（数据字典维护与停用）、TC-046 / EVD-003（停用账号后原令牌返回 40101 且 session_version 加一）。
+- I1 门禁剩余：BDD-ADM-001/002/044 等基础门禁、权限负向（40301）用例、审计留痕、二次验证 / X-Sensitive-Token、前端后台账号页接入（见 `shanliuxue-admin/reports/validation/I1-04-后台账号接口-WIP.md` §5）。
+- 本文件 §1–§4 为 2026-12-20 快照结论，保留不改写；最新推进以本后记与 MATRIX/EVD 为准。
+
+## 6. 后记（2026-12-23）
+
+- 用户 2026-12-23 指示「先用多 Agent 快速开发，开发完之后再做相应的测试，然后提交到 GitHub」后，I1 剩余切片并行推进并提交 PR（均以 `feat/i1-04-admin-user` 为基线，默认只创建 PR、未自动合并）：
+  - I1-04 前端后台账号页：`feat/i1-04-admin-user-frontend`（PR #40），`views/system/user` 切到 `/shlx/sys/users`；`pnpm lint` / `pnpm check:type` / `pnpm test:unit`（315 例）通过；未做浏览器 UI 联调。
+  - I1-05 操作日志（审计留痕）：`feat/i1-05-audit-log`（PR #41），`sys_oper_log` 扩 12 列 + 2 索引、`LogAspect`/事件采集扩展字段与脱敏快照、只读 `GET /shlx/sys/audit-logs`（`sys:audit:view`）；契约 3 例 + 集成 3 例 + Shlx 回归 32 例通过；HTTP 验收 57 项断言全 PASS（记录见 `shanliuxue-admin/reports/validation/assets/I1-05-操作日志HTTP验收-verify.log`）。
+- 本轮未新增 EVD、未改 MATRIX：TC-044 前置「运营通过一个教师入驻审核」依赖 I2 教师入驻审核接口（尚未实现）；以等价写操作（后台账号创建/更新/停用）在 HTTP 层验证「操作人、对象、前后状态、IP、请求 ID、无删除接口」断言，TC-044 仍为「未执行」，待 I2 后按原场景补跑。
+- 权限负向（40301）HTTP 实测：内容运营（role 102）调 `/shlx/sys/audit-logs`、`/shlx/sys/users`、`POST /shlx/sys/users` 均返回 40301；运营负责人（role 101）`GET /shlx/sys/audit-logs` 返回 200（`sys:audit:view` 只读授权生效）。
+- 权限映射缺口（属 PERMISSION-MAP-001 PM-OPEN-03 待确认，未擅改种子）：系统管理员（role 108）已种 `sys:user:edit`/`sys:audit:view`/`sys:param:edit`，但 `GET /shlx/sys/users`、`GET /shlx/sys/params` 因缺 `sys:user:view` / `sys:param:view` 返回 40301；需产品/架构确认 view 码落点后再补种子。
+- I1 门禁剩余（更新）：BDD-ADM-001/002（教师入驻审核、用户列表属 I2 接口）、审计日志前端页与导出、X-Sensitive-Token 二次验证（OTP 发送/校验未实现）、权限 view 码种子与角色授权确认（PM-OPEN-03/07）、登录日志 / 敏感访问日志 / 导出审批 / 审批中心切片。
+- 本文件 §1–§5 为历史快照，保留不改写；最新推进以本后记与 MATRIX/EVD 为准。
