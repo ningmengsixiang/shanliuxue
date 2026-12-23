@@ -38,7 +38,10 @@
 - **不使用代码生成器**，不新增依赖、不新建共享包、不留无使用方字段/接口/配置。
 - 后端：新业务模块放 `backend/ruoyi-modules/`（仿 `ruoyi-demo`，三处 pom 接线）；权限用 `@SaCheckPermission`，写操作加 `@Log` 与 `@RepeatSubmit`；domain extends `TenantEntity`，BO/VO + `BaseMapperPlus`；跨模块不直接改表。
 - 数据落库闭环：DDL、菜单、字典、角色授权等必须数据同时追加 `backend/script/sql/base/ry_vue_5.X.sql` 与 `full/ry_vue_5.X.sql`；业务演示数据只入 `full/`；新菜单追加进 `sys_tenant_package.menu_ids` 并同步套餐；`sys_menu.component` 必须与 `views/` 路径一致；新图标名登记 `iconMap`。
-- 需求与验收口径以《闪留学运营管理端PRD_V1.1》《技术方案与开发规格_TDD_V1.1》《BDD验收与AI自主开发校验规范_V1.1》及《闪留学 AI 开发测试验收整体规范》为准；提交说明必须携带需求编号，如 `feat(admin): 教师入驻审核 [ADM-M03-02]`。
+- 需求与验收口径以 `docs/` 当前基线为准：`docs/01-requirements/PRD-002-admin.md` 1.1.0、`docs/02-design/SDD-001.md` 1.1.0、`docs/02-design/API-001.yaml` 1.2.0、`docs/02-design/DATA-001.md` 1.2.0、`docs/03-quality/BDD-001-*.feature`、`docs/03-quality/TC-001-admin.md`、`docs/03-quality/MATRIX.csv`；`docs/00-governance/` 下的 READINESS-003、CR-REG-001、PERMISSION-MAP-001 为准；提交说明必须携带需求编号，如 `feat(admin): 教师入驻审核 [REQ-ADM-###] [SC-###]`。
+- **RBAC（2026-12-23 拍板）**：角色码 canonical 为 `superadmin / operation_lead / content_operator / content_auditor / certification_auditor / finance / customer_service / data_analyst / system_admin`（PRD legacy 旧码作废）；权限点以 `PERMISSION-MAP-001.md` 2.0 为准（131 个 F 点 = API-001 1.2.0 唯一非空 `x-permission` + `sys:export:apply`）；`sys_role.biz_data_scope` 限定行级数据范围；`sys:role:edit` 超管+系统管理员可编辑，服务层硬校验仅超管可改动超管/授予超管角色；`@SaCheckPermission` 必须与权限点逐一对应。
+- **App 适配层（B2）**：App 专用接口 `/api/app/*` 在新增独立模块 `backend/ruoyi-modules/ruoyi-shlx-app` 承载（三处 pom 接线同 `ruoyi-demo` 范式），复用共享领域服务，不直接改其他模块的表；接口契约 `docs/02-design/API-002-app.yaml` 2.0.0，架构见 `docs/02-design/SDD-002-app.md` 2.0.0 与 `docs/02-design/APP-PACKAGE-MASTER-DESIGN-001.md`。
+- **移动端三端全部原生**（iOS Swift+UIKit / Android Kotlin+Jetpack Compose / HarmonyOS ArkTS+ArkUI Stage）——Flutter 假设已撤销；App 不使用本工程前端栈（Vben）。
 - 流程类业务参照 `ruoyi-business` 采购审批范式，接入 Flowable；待审批、审批记录与当前节点展示按 `wiki/通用/审批流程方案.md` 执行。
 
 ## 数据与演示规范
@@ -55,7 +58,7 @@
 
 - 开发/改动类任务开始前，先让用户选择验收方式：① AI 无头浏览器自测；② AI 给出用例由用户自测；③ 完成后用户自测。用户已指定方式的，按指定方式执行。
 - 常驻服务用 detached 启动：`(cd <目录> && nohup <命令> > <日志> 2>&1 < /dev/null &)`，用 `pgrep` 与端口探针确认存活，验收后按端口停进程。详见 `.qoder/skills/start-acceptance/SKILL.md`。
-- 合并前必须通过 `pnpm lint && pnpm check:type` 与任务相关测试；AI 开发的门禁、证据与报告要求见《闪留学 AI 开发测试验收整体规范》。
+- 合并前必须通过 `pnpm lint && pnpm check:type` 与任务相关测试；依赖审计门禁必须为 0 漏洞（`pnpm audit --audit-level=high --registry=https://registry.npmjs.org`）；AI 开发的门禁、证据与报告要求见《闪留学 AI 开发测试验收整体规范》与 `scripts/ai-gates/run_all.sh`（`PYTHONPATH` 需含 pyyaml、openapi-spec-validator，结果必须 `ALL DOC GATES PASS`）。
 
 ## 文档与能力分层
 
