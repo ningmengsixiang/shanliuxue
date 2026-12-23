@@ -2,6 +2,7 @@ package org.dromara.system.service;
 
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.exception.ServiceException;
+import org.dromara.common.log.context.AuditLogContext;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
@@ -97,6 +98,12 @@ public class ShlxSystemParamService {
                 throw new ServiceException("系统参数必须为非负整数：" + e.getKey());
             }
         }
+        // I1-05：写入前记录每个请求参数的旧值（批量更新无单一 bizId，bizType=sys_config，差异按 configKey 展开）。
+        Map<String, Object> before = new LinkedHashMap<>();
+        for (String key : items.keySet()) {
+            String oldValue = configService.selectConfigByKey(key);
+            before.put(key, oldValue == null ? "" : oldValue.trim());
+        }
         for (Map.Entry<String, String> e : items.entrySet()) {
             String v = e.getValue() == null ? "" : e.getValue().trim();
             org.dromara.system.domain.bo.SysConfigBo bo = new org.dromara.system.domain.bo.SysConfigBo();
@@ -104,6 +111,11 @@ public class ShlxSystemParamService {
             bo.setConfigValue(v);
             configService.updateConfig(bo);
         }
+        Map<String, Object> after = new LinkedHashMap<>();
+        for (Map.Entry<String, String> e : items.entrySet()) {
+            after.put(e.getKey(), e.getValue() == null ? "" : e.getValue().trim());
+        }
+        AuditLogContext.record("sys_config", null, before, after);
     }
 
     private void requireAllowedKey(String key) {

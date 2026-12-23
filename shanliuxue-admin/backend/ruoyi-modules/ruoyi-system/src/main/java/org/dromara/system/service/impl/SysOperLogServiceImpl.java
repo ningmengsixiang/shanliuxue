@@ -44,6 +44,10 @@ public class SysOperLogServiceImpl implements ISysOperLogService {
     @EventListener
     public void recordOper(OperLogEvent operLogEvent) {
         SysOperLogBo operLog = MapstructUtils.convert(operLogEvent, SysOperLogBo.class);
+        // I1-05：duration_ms 缺省时由模板 cost_time 兜底（旧事件/非 Shlx 链路）
+        if (operLog.getDurationMs() == null && operLog.getCostTime() != null) {
+            operLog.setDurationMs(operLog.getCostTime());
+        }
         // 远程查询操作地点
         operLog.setOperLocation(AddressUtils.getRealAddressByIP(operLog.getOperIp()));
         insertOperlog(operLog);
