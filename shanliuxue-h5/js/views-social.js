@@ -997,6 +997,8 @@
   };
   SLX.trBackHome = function () { SLX.tr.mode = 'home'; SLX.render(); };
   SLX.trCopy = function (t) { toast('已复制：' + (t || '译文')); };
+  SLX.trCopyField = function (side) { SLX.trCopy(side === 'result' ? SLX.tr.result : SLX.tr.text); };
+  SLX.trDoIdx = function (i) { const h = (SLX.tr.history || [])[i]; if (h) SLX.trDo(h.text); };
   SLX.trSpeak = function () { toast('朗读中（演示）'); };
   SLX.views['student/translate'] = function () {
     if (SLX.tr.mode === 'result') {
@@ -1011,13 +1013,13 @@
         <div class="so-tr-card">
           <div class="so-tr-block">
             <div class="so-tr-txt">${esc(SLX.tr.text)}</div>
-            <button class="so-tr-copy" onclick="SLX.trCopy('${esc(SLX.tr.text).replace(/'/g, "\\'")}')">${soIcon('copy', 22)}</button>
+            <button class="so-tr-copy" onclick="SLX.trCopyField('text')">${soIcon('copy', 22)}</button>
             <button class="so-tr-spk" onclick="SLX.trSpeak()">${soIcon('speaker', 19, 2)}</button>
           </div>
           <div class="so-tr-divider"></div>
           <div class="so-tr-block">
             <div class="so-tr-txt en">${esc(SLX.tr.result)}</div>
-            <button class="so-tr-copy" onclick="SLX.trCopy('${esc(SLX.tr.result).replace(/'/g, "\\'")}')">${soIcon('copy', 22)}</button>
+            <button class="so-tr-copy" onclick="SLX.trCopyField('result')">${soIcon('copy', 22)}</button>
             <button class="so-tr-spk" onclick="SLX.trSpeak()">${soIcon('speaker', 19, 2)}</button>
           </div>
         </div>
@@ -1062,8 +1064,8 @@
 
       <div class="so-tr-hist">
         <div class="so-sec-h"><b>历史翻译</b><button class="so-hist-range">近3天 ${icon('down', 14)}</button></div>
-        ${(SLX.tr.history || []).slice(0, 4).map((h) => `
-          <div class="so-hist-card" onclick="SLX.trDo('${esc(h.text).replace(/'/g, "\\'")}')">
+        ${(SLX.tr.history || []).slice(0, 4).map((h, hi) => `
+          <div class="so-hist-card" onclick="SLX.trDoIdx(${hi})">
             <b>${esc(h.text)}</b>
             <p>${esc(h.out)}</p>
           </div>`).join('')}
