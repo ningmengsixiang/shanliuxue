@@ -1,0 +1,57 @@
+EVD-003 TC-046 verification transcript (local, 2026-12-22 Asia/Shanghai)
+tested_commit: 0167a5077e0253c65c1af29995018af2899eaf3a
+environment: local macOS; OpenJDK 17; MySQL shanliuxue_admin; Redis db2; API http://localhost:8085 (ruoyi-admin.jar built from 0167a50, profile dev)
+command: node /tmp/tc046_verify.mjs (password/captcha login flow via /auth/code + Redis captcha + RSA/AES encrypted /auth/login first)
+
+=== HTTP FLOW ===
+=== TC-046 HTTP 验收开始 2026-12-22T04:21:17.718Z ===
+LOGIN admin -> code=200 操作成功
+HTTP POST /shlx/sys/users -> 200 code= 200 msg= 操作成功 len= 447
+PASS admin create temp user
+USER_ID=2135229171545223169
+PASS create returns phoneMasked
+PASS create returns phone=null (X-Sensitive-Token 未接入边界)
+PASS create returns status=enabled
+PASS create returns roles=[102]
+PASS create returns sessionVersion=0
+PASS list keyword finds temp user
+HTTP GET /shlx/sys/users/2135229171545223169 -> 200 code= 200 msg= 操作成功 len= 447
+PASS detail returns roleIds incl 102
+DB_ROW ["0","0","138****5678","39","1","$2a$","1"]
+PASS DB: new user status=0, session_version=0/NULL
+PASS DB: phone_mask persisted
+PASS DB: phone_cipher non-empty (IV+cipher)
+PASS DB: phone_hash is 64-hex
+PASS DB: password is bcrypt
+LOGIN tci104_mxy757o6 -> code=200 操作成功
+HTTP GET /system/user/getInfo -> 200 code= 200 msg= 操作成功 len= 803
+PASS temp user token works before disable (GET /system/user/getInfo)
+HTTP POST /shlx/sys/users/2135229171545223169/disable -> 200 code= 200 msg= 操作成功 len= 149
+PASS disable returns status=disabled, sessionVersion=1, disabledAt
+HTTP GET /system/user/getInfo -> 200 code= 40101 msg= 未登录或令牌无效 len= 43
+PASS TC-046: old token rejected with code 40101
+DB_AFTER_DISABLE ["1","1"]
+PASS TC-046: DB session_version +1 (0->1) and status=1(disabled)
+HTTP POST /shlx/sys/users/2135229171545223169/disable -> 200 code= 200 msg= 操作成功 len= 145
+PASS disable is idempotent (sessionVersion stays 1)
+PASS DB session_version still 1 after 2nd disable
+LOGIN tci104_mxy757o6 -> code=500 对不起，您的账号：tci104_mxy757o6 已禁用，请联系管理员
+PASS disabled user cannot login again
+HTTP POST /shlx/sys/users/2135229171545223169/reset-password -> 200 code= 200 msg= 操作成功 len= 155
+PASS reset-password bumps sessionVersion 1->2
+PASS DB session_version=2 after reset-password
+RESULT PASS fails=0
+CLEANUP deleted temp user 2135229171545223169
+CLEANUP verify remaining=0
+=== TC-046 HTTP 验收结束 2026-12-22T04:21:20.712Z fails=0 ===
+
+=== DB EVIDENCE AND CLEANUP ===
+sys_oper_log rows (title like 后台账号%): 8 (2 rounds x create/disable/disable/reset-password)
+sys_user rows after cleanup: 9 (status '0' = 9; no tci104/tc046 rows)
+sys_user_role rows after cleanup: 12
+sys_user with session_version > 0 after cleanup: 0
+
+=== TEST SUMMARY ===
+ShlxSysUserIntegrationTest: Tests run 6, Failures 0, Errors 0, Skipped 0; BUILD SUCCESS
+ShlxSysUserContractTest: Tests run 2, Failures 0, Errors 0, Skipped 0; BUILD SUCCESS
+Shlx existing regression (6 classes: Appointment/Dict/Param x Integration+Contract+Service): Tests run 18, Failures 0, Errors 0; BUILD SUCCESS

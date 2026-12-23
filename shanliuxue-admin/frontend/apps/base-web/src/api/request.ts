@@ -70,10 +70,12 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     },
   });
 
-  // RuoYi 认证失败返回的是 HTTP 200 + body.code=401,需在业务码层拦截并回登录页
+  // 后端认证失败返回 HTTP 200 + body.code：40101 未登录或令牌无效、40102 令牌过期
+  // （API-001 x-error-codes；兼容旧 401），需在业务码层拦截并回登录页
   client.addResponseInterceptor({
     fulfilled: async (response) => {
-      if ((response?.data as any)?.code === 401) {
+      const code = (response?.data as any)?.code;
+      if (code === 401 || code === 40_101 || code === 40_102) {
         await doReAuthenticate();
         throw new Error((response.data as any)?.msg || '认证失败');
       }

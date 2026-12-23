@@ -1,7 +1,8 @@
 # doc_id: BDD-002
-# spec_version: 1.0.0
+# spec_version: 2.0.0
 # status: 已冻结
 # language: zh-CN
+# 三端验收覆盖（2.0.0）：iOS（Swift + UIKit）/ Android（Kotlin + Jetpack Compose）/ HarmonyOS（ArkTS + ArkUI Stage）原生实现；本场景业务断言三端一致，设备/系统版本前置、自动化框架与证据要求见 TC-003/TC-004；当前未执行。
 Feature: App 招生项目 验收场景
 
   # BDD-APP-022 | SC-111 ↔ TC-125

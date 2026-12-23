@@ -2,12 +2,13 @@
 project_id: shanliuxue
 doc_id: API-001-FIELDS-005
 doc_type: API-FIELDS
-spec_version: 1.0.0
+spec_version: 1.2.0
 status: 已批准
 owner: 架构
-updated_at: 2026-12-18
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-18 | 第二批字段级契约增补：测试与智能 / 社区治理 49 个 operation；未改冻结 API-001 原文，待 CR-002 并入
+  - 1.2.0 | 2026-12-23 | 随 API-001 1.2.0（CR 授权）：RF-12 采纳回写——rate_rule_regression_run/rate_rule_base_config/translation_config/city_config 为 DATA 1.2.0 新表候选（RF-ADDENDUM A-03），本版不新增 op、不伪造持久化；rate_rule_version.updatedAt 按 RF-12 裁决以 createdAt 兜底展示（不新造列）。
 ---
 
 # API-001 字段级契约增补 005：测试与智能 / 社区治理
@@ -1175,8 +1176,13 @@ PRD REQ-ADM-030：城市列表（启用、热门城市排序）+ 是否按城市
 9. **config_json 命名**：TDD §4.12 的 config_json 示例为 snake_case（academic_grades、language_levels、admission_rate_min 等），TDD §5.1 要求字段小驼峰；本文件按小驼峰 API 化（§2.6），并入实现需认可转写映射。
 10. **p hd 缺失**：TDD §4.12 的 fields 示例只有 bachelor/master；PRD 031 说硕士与博士并存。本文件把 phd 列为设计建议新增的 stage 键。
 11. **ai_config 是键值表**：TDD §4.6 `ai_config(config_key, config_value JSON)` 未定义 config_key 拆分/各 JSON 结构；§2.15 为聚合视图（设计建议）。同样 `rate_rule_version.config_json` 的 schema 无正式 JSON Schema，§2.6 是从 §4.12 示例转写。
-12. **时间列缺省**：TDD §4.6 `other_test`/`other_test_question`/`other_test_result_band` 未逐表列 created_at/updated_at（§4.1 说所有表都有）；本批对这些列一律标设计建议。`rate_rule_version` 没有 updated_at，本文件不输出 updatedAt。
+12. **时间列缺省（RF-12 已裁决）**：TDD §4.6 `other_test`/`other_test_question`/`other_test_result_band` 未逐表列 created_at/updated_at（§4.1 说所有表都有）；本批对这些列一律标设计建议。`rate_rule_version` 无 `updated_at` 物理列，RF-12 裁决：响应 `updatedAt` 以 `createdAt` 兜底展示（不新造列）；1.2.0 字段表按此口径输出。
 13. **请求动作枚举**：TDD 只给存储状态值（§4.13），未给请求动作枚举；本文件 pass/take_down/restore、approve/reject、valid/invalid、warning/mute/ban 等均为设计建议。
 14. **回滚版本号/回滚原因**：PRD 033 只说基于历史版本生成新版本；versionNo 生成规则、value 依据、reason 必填均为设计建议。
 
-> 本文件只创建 `docs/02-design/API-001-FIELDS-005.md` 一个文件；没有修改既有文档（尤其 API-001.yaml 1.0.0 冻结基线），也无 git commit。
+### 4.2 RF-12 1.2.0 采纳回写（2026-12-23）
+
+- `rate_rule_regression_run`、`rate_rule_base_config`、`translation_config`、`city_config` 四张候选表（RF-ADDENDUM A-03）经 RF-12 裁决列入 **DATA-001 1.2.0 增补**；本 API 版本不新增对应 HTTP operation（RF-09/B-01 为 P1 候选，未在本批造接口），现有 `RegressionRun`/`RateRuleBaseConfig`/`TranslationConfig`/`CityConfig` 响应对象在物理表落地前保持「设计建议/派生」标注，不宣称持久化。
+- `rate_rule_version.updatedAt` 按 RF-12 以 `createdAt` 兜底返回，不新增 `updated_at` 列（见 §4.1 第 12 条）。
+
+> 本文件初版仅创建于 0.1.0；1.2.0 随 API-001 CR 授权修订（字段采纳与口径更正），修改记录见 frontmatter changelog。
