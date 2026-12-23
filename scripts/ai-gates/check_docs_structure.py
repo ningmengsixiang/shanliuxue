@@ -28,7 +28,8 @@ def main():
         if dt not in WORK_TYPES:
             frozen += 1
             if st != '已冻结': errors.append(f'{rel}: 基线文档 status={st} 非 已冻结')
-            if sv != '1.0.0': errors.append(f'{rel}: 基线文档 spec_version={sv} 非 1.0.0')
+            # 2026-12-23 起基线文档允许经 CR 批准后升版（semver）；版本号与 CR 记录的一致性由 CR-REG-001 与 READINESS 治理
+            if not re.match(r'^\d+\.\d+\.\d+$', sv): errors.append(f'{rel}: 基线文档 spec_version={sv} 非 X.Y.Z')
         else:
             work += 1
     # links (all md + root docs)
@@ -47,6 +48,8 @@ def main():
         for k in ['doc_id','spec_version','status','language']:
             if f'# {k}:' not in t: errors.append(f'{p.relative_to(ROOT)}: feature 缺 {k}')
         if '# status: 已冻结' not in t: errors.append(f'{p.relative_to(ROOT)}: feature 未冻结')
+        m_sv = re.search(r'^# spec_version:\s*(\S+)', t, re.M)
+        if m_sv and not re.match(r'^\d+\.\d+\.\d+$', m_sv.group(1)): errors.append(f'{p.relative_to(ROOT)}: feature spec_version 非 X.Y.Z')
         tags = [x for x in re.findall(r'@sc-(\d{3})\b', t)]
         for x in tags:
             if x in tagsc: errors.append(f'duplicate SC tag {x}')
