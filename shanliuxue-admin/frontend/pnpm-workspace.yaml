@@ -151,7 +151,8 @@ overrides:
   vue-i18n@>=9.0.0-beta.5 <11.4.14: '>=11.4.14'
   ws@>=8.0.0 <8.21.0: '>=8.21.0'
   ws@>=8.0.0 <8.23.0: '>=8.23.0'
-
+patchedDependencies:
+  domutils@4.1.0: patches/domutils@4.1.0.patch
 catalog:
   '@ast-grep/napi': ^0.42.3
   '@bpmn-io/properties-panel': ^3.60.3
@@ -321,6 +322,7 @@ catalog:
   yaml-eslint-parser: ^2.0.0
   zod: ^4.6.6
   zod-defaults: 0.2.3
+
 publicHoistPattern:
   - lefthook
   - eslint
