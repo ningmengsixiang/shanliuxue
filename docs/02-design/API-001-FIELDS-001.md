@@ -2,18 +2,21 @@
 project_id: shanliuxue
 doc_id: API-001-FIELDS-001
 doc_type: API-FIELDS
-spec_version: 1.0.0
+spec_version: 1.2.0
 status: 已批准
 owner: 架构
-updated_at: 2026-12-18
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-18 | 首批字段级契约增补：Auth 6 + Dashboard 3（9 个 operation）；未改冻结 API-001 原文，待 CR-002 并入
+  - 1.2.0 | 2026-12-23 | 随 API-001 1.2.0（用户 2026-12-23 CR 授权）：新增 API-AUTH-CODE 验证码 op（§3.10）；按后端 AuthController/PasswordAuthStrategy/ApiEncrypt 校准 API-AUTH-LOGIN 请求字段（tenantId/username/password/code/uuid/clientId/grantType）、encrypt-key 加密流程与 snake_case 响应（§2.1/§3.1）；原 captchaCode/captchaUuid/expiresIn 等设计建议字段以真实实现为准更正。
 ---
 
 # API-001 字段级契约增补 001：Auth 与 Dashboard
 
 > 配合 [API-001.yaml](API-001.yaml) 1.0.0 使用的字段级补充草案。冻结基线原文不改；待 [CR-002](../../docs/00-governance/CR-REG-001.md) 批准后并入 API-001 下一版。
-> 范围：**API-AUTH-LOGIN、API-AUTH-REFRESH、API-AUTH-LOGOUT、API-AUTH-ME、API-AUTH-OTP-SEND、API-AUTH-OTP-VERIFY、API-DASHBOARD-TODOS、API-DASHBOARD-OVERVIEW、API-DASHBOARD-FUNNEL**（9/282）。
+> 范围：**API-AUTH-CODE、API-AUTH-LOGIN、API-AUTH-REFRESH、API-AUTH-LOGOUT、API-AUTH-ME、API-AUTH-OTP-SEND、API-AUTH-OTP-VERIFY、API-DASHBOARD-TODOS、API-DASHBOARD-OVERVIEW、API-DASHBOARD-FUNNEL**（10/283）。
+
+> **1.2.0 口径更正（2026-12-23，以后端真实实现为准）**：登录请求体为 `tenantId/username/password/code/uuid/clientId/grantType`（`code/uuid` 即图形验证码，不是旧稿的 `captchaCode/captchaUuid`；`mfaCode` 在当前 `PasswordLoginBody` 中不存在，未实现 MFA 前不作为已交付字段）；登录响应 `LoginVo` 经 `@JsonProperty` 输出 **snake_case**（`access_token/refresh_token/expire_in/refresh_expire_in/client_id/scope/openid`）。本文件其余资源仍按 lowerCamel，认证令牌响应是经后端注解的例外。
 
 ## 1. 通用约定（本批）
 
@@ -24,15 +27,21 @@ changelog:
 
 ## 2. 共享对象
 
-### 2.1 AuthTokenPair（响应）
+### 2.1 AuthTokenPair（登录响应 data；1.2.0 按后端 LoginVo 改为 snake_case）
+
+> 后端 `org.dromara.web.domain.vo.LoginVo` 字段经 `@JsonProperty` 输出为下列 snake_case。password 登录策略当前仅写入 `access_token/expire_in/client_id`；`refresh_token/refresh_expire_in/scope/openid` 在该策略下可能为 `null`，前端不得假设恒非空。TDD §2.1 的 JWT RS256/30 分钟/7 天等为目标口径，实际有效期以 `sys_client`/Sa-Token 配置与 `expire_in` 为准。
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `accessToken` | string | 是 | 访问令牌；TDD §2.1 规定 JWT RS256，30 分钟 |
-| `refreshToken` | string | 是 | 刷新令牌；7 天；刷新时轮换，旧 refresh 失效 |
-| `tokenType` | string（固定 `Bearer`） | 是 | Authorization 头前缀 |
-| `expiresIn` | integer | 是 | accessToken 剩余秒数（30 分钟=1800） |
-| `refreshExpiresIn` | integer | 是 | refreshToken 剩余秒数（7 天=604800） |
+| `access_token` | string | 是 | 访问令牌（Sa-Token）；后续请求放 `Authorization: Bearer <access_token>` |
+| `refresh_token` | string\|null | 否 | 刷新令牌；password 策略当前可能为 null |
+| `expire_in` | integer(int64) | 是 | access_token 剩余有效期（秒），来自 `StpUtil.getTokenTimeout()` |
+| `refresh_expire_in` | integer(int64)\|null | 否 | refresh_token 剩余有效期（秒）；可能为 null |
+| `client_id` | string | 否 | 客户端 ID |
+| `scope` | string\|null | 否 | 令牌权限范围；可能为 null |
+| `openid` | string\|null | 否 | 第三方登录 openid；账号密码登录为 null |
+
+> 旧稿 lowerCamel 名称（`accessToken/refreshToken/expiresIn/refreshExpiresIn/tokenType`）为 1.0.0 设计建议，1.2.0 以后端真实序列化字段为准；`tokenType` 后端不返回，固定由前端按 Bearer 处理。
 
 ### 2.2 AdminMe（响应，用于 `/auth/me` 及登录可选项）
 
@@ -56,19 +65,35 @@ changelog:
 
 ## 3. 逐 operation 字段
 
-### 3.1 API-AUTH-LOGIN — POST /shlx/auth/login（公开）
+### 3.1 API-AUTH-LOGIN — POST /shlx/auth/login（公开；1.2.0 按后端实现校准）
 
-**请求体（application/json，required）**
+**请求头**：`encrypt-key: <RSA 加密的 Base64(AES 密钥)>`（`@ApiEncrypt` 强制；缺失时 CryptoFilter 以 403「没有访问权限，请联系管理员授权」拒绝）。
+
+**请求体**：原始 HTTP body 为 AES-128-ECB 加密后 Base64 的密文（`Content-Type: application/json`）；解密后的明文 JSON 字段如下（对应后端 `PasswordLoginBody` 继承 `LoginBody`）：
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `username` | string | 是 | 后台账号，1–50 |
-| `password` | string | 是 | 密码明文只在 TLS 请求体传输；writeOnly，不写日志/审计 |
-| `captchaCode` | string | 否 | 开启登录验证码时必填 |
-| `captchaUuid` | string | 否 | 与 captchaCode 配对；验证码机制以实际模板配置为准 |
-| `mfaCode` | string | 否 | 账号 `mfaEnabled=true` 时必填的二次验证码 |
+| `tenantId` | string | 否 | 租户 ID；为空时由租户上下文/默认租户处理。 |
+| `username` | string | 是 | 后台账号，2–30（`@Length`）。 |
+| `password` | string | 是 | 密码，5–30；明文只存在于加密请求体与 TLS 通道，不写日志/审计。 |
+| `code` | string | 条件必填 | 图形验证码；`captchaEnabled=true` 时必填，与 `uuid` 配对，Redis 一次性消费（错误/过期分别抛 CaptchaException/CaptchaExpireException）。 |
+| `uuid` | string | 条件必填 | 验证码唯一标识，来自 `GET /auth/code`。 |
+| `clientId` | string | 是 | 客户端 ID（`@NotBlank`），须存在于 `sys_client` 且状态正常、`grantType` 在其授权范围内。 |
+| `grantType` | string | 是 | 授权类型；密码登录为 `password`（`@NotBlank`）。 |
 
-**响应 data**：`AuthTokenPair`。error default 沿用 API-001 ErrorResponse（401xx 登录/令牌类，403xx 权限类；具体错误码见 TDD §5.4）。
+> 旧稿 `captchaCode/captchaUuid/mfaCode` 与当前后端不一致：验证码字段为 `code/uuid`；`mfaCode` 在 `PasswordLoginBody` 中不存在，MFA 二次验证未在当前登录链路实现，不作为已交付字段（若后续启用需另立契约）。
+
+**加密流程（与 `CryptoFilter`/`DecryptRequestBodyWrapper` 一致）**：
+
+1. 客户端生成 16 字节随机 AES 密钥（AES-128）。
+2. 对 AES 密钥先 Base64，再用服务端 RSA 公钥（`api-decrypt.publicKey`，前端加密公钥见 `application.yml` 注释）按 RSA/ECB/PKCS1Padding 加密，结果 Base64 放入请求头 `encrypt-key`。
+3. 将上表 JSON 用 AES/ECB/PKCS5Padding 加密（Hutool `SecureUtil.aes`，密文 Base64）作为请求体。
+4. 服务端用 RSA 私钥解密 `encrypt-key` 并 Base64 解码得到 AES 密钥，再解密 body，交给 `AuthController.login`。
+5. 解密失败、密钥长度非法或缺少 `encrypt-key` 的处理以后端过滤器/全局异常为准（当前缺头为 403 业务码、`ServiceException`）。
+
+**响应 data**：`AuthTokenPair`（§2.1，snake_case）；外层为 `R<LoginVo>`，成功 `code=200`。
+
+**错误语义**：`40101` 未登录/令牌无效（无令牌、吊销、停用、被踢）、`40102` 令牌过期、`40301` 无权限；**当前后端实际由 `SaTokenExceptionHandler` 回 `code=401/403` 与通用 msg，40101/40102/40301 业务码细分待后端异常映射 CR**（见 API-001 `info.x-auth-contract.error_code_alignment`）。验证码错误/过期当前为业务异常（登录失败日志），目标码 40104。
 
 ### 3.2 API-AUTH-REFRESH — POST /shlx/auth/refresh（公开）
 
@@ -139,8 +164,24 @@ changelog:
 **响应 data**：`{ dateFrom, dateTo, identity:string|null, stages: FunnelStage[] }`。
 `FunnelStage`：`key`（string，必填，固定顺序：`rate_test_completed → report_viewed → teacher_profile_viewed → appointment_submitted → teacher_responded → completed`）、`label`（string，必填）、`count`（integer≥0，必填）、`conversionFromPrevious`（number\|null，0–1；首阶段 null）。
 
+### 3.10 API-AUTH-CODE — GET /shlx/auth/code（公开；1.2.0 新增 x-extension）
+
+> 后端 `CaptchaController#getCode`（`@SaIgnore`，无权限码、无需登录）。TDD §5.2 未列，1.2.0 按真实实现补为公开扩展 op（`x-extension=true`，已纳入正式范围）。
+
+**查询参数**：无。
+
+**响应 data（`CaptchaVo`）**：
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `captchaEnabled` | boolean | 是 | 是否开启验证码；`false` 时 `uuid/img` 为 `null`，前端应隐藏验证码输入。 |
+| `uuid` | string\|null | 否 | 验证码唯一标识；登录时作为 `uuid` 回传，Redis key 为 `captcha_codes:<uuid>`（具体前缀以 `GlobalConstants.CAPTCHA_CODE_KEY` 为准）。 |
+| `img` | string\|null | 否 | 验证码图片 Base64（后端 `captcha.getImageBase64()`；是否含 `data:image/...;base64,` 前缀以实际输出为准）。 |
+
+**约束**：验证码一次性使用（登录校验后删除），有效期由 `Constants.CAPTCHA_EXPIRATION` 决定；同一 IP 限流（`@RateLimiter(time=60,count=10)`，仅开启验证码时的 `getCodeImpl` 生效）。该接口不写操作日志、不要求 `encrypt-key`（GET 无请求体）。
+
 ## 4. 实现约束 / 验收提示
 
 - 所有错误响应仍用 `ErrorResponse`，HTTP 200 承载业务错误的口径以 API-001/CLAR-009 的确认结果为准。
-- 本批 9 个 operation 在 API-001 的 `x-schema-status` 原为 `待完善`；并入时将一并改为 `已完成` 并引用本文件定义的 components。
+- 本批 10 个 operation（1.2.0 新增 API-AUTH-CODE）在 API-001 的 `x-schema-status` 为 `已补充（见 x-field-contract-doc）`，并引用本文件定义的 components。
 - 未确认的字段枚举（如 sys_admin_user.status）不在此臆造；统一引用 TDD §4 / DATA-001 的实际列语义。

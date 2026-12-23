@@ -1,0 +1,101 @@
+=== I1-05 操作日志 HTTP 验收（TC-044 等价能力 + 权限负向）开始 2026-12-23T11:31:46.855Z ===
+LOGIN admin -> code=200 操作成功
+HTTP POST /shlx/sys/users -> status 200 code= 200 msg= 操作成功 len= 444
+PASS create temp user A
+HTTP PUT /shlx/sys/users/2135699896253042689 -> status 200 code= 200 msg= 操作成功 len= 445
+PASS update temp user A realName
+HTTP POST /shlx/sys/users/2135699896253042689/disable -> status 200 code= 200 msg= 操作成功 len= 149
+PASS disable temp user A
+HTTP GET /shlx/sys/audit-logs?requestId=IT-I105-my01yo87-create -> status 200 code= 200 msg= 查询成功 len= 1152
+PASS audit-logs query by requestId(create) returns row
+PASS create log: logId string
+PASS create log: operatorId=1
+PASS create log: operatorName=admin
+PASS create log: module=后台账号
+PASS create log: action=INSERT
+PASS create log: permissionCode=sys:user:edit
+PASS create log: requestMethod=POST
+PASS create log: requestPath includes /shlx/sys/users
+PASS create log: requestId matches X-Request-Id header
+PASS create log: bizType=sys_user & bizId=userId
+PASS create log: ip recorded
+PASS create log: userAgent recorded
+PASS create log: success=true
+PASS create log: durationMs recorded
+PASS create log: createdAt recorded
+PASS create log: afterJson.realName=审计临时A
+PASS create log: afterJson has NO plaintext phone
+PASS create log: afterJson has NO plaintext password
+PASS create log: afterJson keeps masked phone 138****5678
+PASS create log: beforeJson null on create
+HTTP GET /shlx/sys/audit-logs?requestId=IT-I105-my01yo87-update -> status 200 code= 200 msg= 查询成功 len= 999
+PASS audit-logs query by requestId(update) returns row
+PASS update log: module=后台账号, action=UPDATE
+PASS update log: bizId=userId
+PASS update log: beforeJson.realName=审计临时A
+PASS update log: afterJson.realName=审计临时A改
+PASS update log: diffJson.realName {before,after}
+PASS update log: snapshots have NO plaintext phone
+HTTP GET /shlx/sys/audit-logs?requestId=IT-I105-my01yo87-disable -> status 200 code= 200 msg= 查询成功 len= 1056
+PASS audit-logs query by requestId(disable) returns row
+PASS disable log: module=后台账号-停用, action=UPDATE
+PASS disable log: before status=enabled, after status=disabled
+PASS disable log: diffJson has status diff
+HTTP GET /shlx/sys/audit-logs?keyword=IT-I105-my01yo87&action=UPDATE&success=true&page=1&pageSize=10 -> status 200 code= 200 msg= 查询成功 len= 2011
+PASS audit-logs filter keyword+action=UPDATE+success=true -> 2 rows (update, disable)
+HTTP GET /shlx/sys/audit-logs?module=%E5%90%8E%E5%8F%B0%E8%B4%A6%E5%8F%B7&keyword=IT-I105-my01yo87 -> status 200 code= 200 msg= 查询成功 len= 2107
+PASS audit-logs module exact match 后台账号 -> create+update rows (disable has 后台账号-停用)
+HTTP GET /shlx/sys/audit-logs?keyword=IT-I105-my01yo87&page=1&pageSize=2 -> status 200 code= 200 msg= 查询成功 len= 2011
+PASS audit-logs pagination pageSize=2
+HTTP GET /shlx/sys/audit-logs?keyword=IT-I105-my01yo87&sortBy=createdAt&sortOrder=asc -> status 200 code= 200 msg= 查询成功 len= 3119
+PASS audit-logs sort createdAt asc
+HTTP GET /shlx/sys/audit-logs?pageSize=1000 -> status 200 code= 40001 msg= pageSize 必须在 1-100 之间 len= 56
+PASS audit-logs invalid param pageSize=1000 -> 40001
+HTTP GET /shlx/sys/audit-logs?sortBy=evil -> status 200 code= 40001 msg= 不支持的排序字段：evil len= 48
+PASS audit-logs invalid param sortBy=evil -> 40001
+HTTP GET /shlx/sys/audit-logs?success=maybe -> status 200 code= 40001 msg= success 只能为 true/false len= 57
+PASS audit-logs invalid param success=maybe -> 40001
+HTTP GET /shlx/sys/audit-logs?createdAtFrom=not-a-date -> status 200 code= 40001 msg= createdAtFrom 不是合法的日期时间 len= 58
+PASS audit-logs invalid param createdAtFrom=bad -> 40001
+HTTP POST /shlx/sys/audit-logs -> status 200 code= 405 msg= Request method 'POST' is not supported len= 71
+PASS no POST endpoint on /shlx/sys/audit-logs
+HTTP PUT /shlx/sys/audit-logs -> status 200 code= 405 msg= Request method 'PUT' is not supported len= 70
+PASS no PUT endpoint on /shlx/sys/audit-logs
+HTTP DELETE /shlx/sys/audit-logs -> status 200 code= 405 msg= Request method 'DELETE' is not supported len= 73
+PASS no DELETE endpoint on /shlx/sys/audit-logs
+HTTP PATCH /shlx/sys/audit-logs -> status 200 code= 405 msg= Request method 'PATCH' is not supported len= 72
+PASS no PATCH endpoint on /shlx/sys/audit-logs
+DB_AUDIT_ROW ["1","后台账号","UPDATE","sys_user","2135699896253042689","sys:user:edit","IT-I105-my01yo87-update","0","27","18","审计临时A改"]
+PASS DB sys_oper_log row matches (operator/module/action/biz/perm/requestId/status/snapshot)
+PASS DB sys_oper_log has >=3 rows for prefix
+HTTP POST /shlx/sys/users -> status 200 code= 200 msg= 操作成功 len= 408
+PASS create perm-test user B (role 102)
+LOGIN iti105b_my01yo87 -> code=200 操作成功
+HTTP GET /shlx/sys/audit-logs -> status 200 code= 40301 msg= 没有访问权限，请联系管理员授权 len= 50
+PASS role102 GET /shlx/sys/audit-logs -> 40301
+HTTP GET /shlx/sys/users -> status 200 code= 40301 msg= 没有访问权限，请联系管理员授权 len= 50
+PASS role102 GET /shlx/sys/users -> 40301
+HTTP POST /shlx/sys/users -> status 200 code= 40301 msg= 没有访问权限，请联系管理员授权 len= 50
+PASS role102 POST /shlx/sys/users -> 40301
+HTTP POST /shlx/sys/users -> status 200 code= 200 msg= 操作成功 len= 407
+PASS create perm-test user C (role 101)
+LOGIN iti105c_my01yo87 -> code=200 操作成功
+HTTP GET /shlx/sys/audit-logs?page=1&pageSize=5 -> status 200 code= 200 msg= 查询成功 len= 5084
+PASS role101 GET /shlx/sys/audit-logs (sys:audit:view 只读) -> 200
+HTTP GET /shlx/sys/users -> status 200 code= 40301 msg= 没有访问权限，请联系管理员授权 len= 50
+INFO role101 GET /shlx/sys/users (no sys:user:view seed) {"code":40301}
+HTTP DELETE /shlx/sys/audit-logs -> status 200 code= 405 msg= Request method 'DELETE' is not supported len= 73
+PASS role101 DELETE /shlx/sys/audit-logs rejected
+HTTP POST /shlx/sys/users -> status 200 code= 200 msg= 操作成功 len= 405
+PASS create perm-test user D (role 108)
+LOGIN iti105d_my01yo87 -> code=200 操作成功
+HTTP GET /shlx/sys/audit-logs?page=1&pageSize=5 -> status 200 code= 200 msg= 查询成功 len= 4957
+INFO role108 GET /shlx/sys/audit-logs (expect 200: sys:audit:view seeded) {"code":200}
+HTTP GET /shlx/sys/users?page=1&pageSize=5 -> status 200 code= 40301 msg= 没有访问权限，请联系管理员授权 len= 50
+INFO role108 GET /shlx/sys/users (sys:user:view 未种，PM-OPEN-03 待确认) {"code":40301}
+HTTP GET /shlx/sys/params -> status 200 code= 40301 msg= 没有访问权限，请联系管理员授权 len= 50
+INFO role108 GET /shlx/sys/params (sys:param:view 未种，PM-OPEN-03 待确认) {"code":40301}
+RESULT PASS fails=0
+CLEANUP deleted temp users 2135699896253042689,2135699909179887617,2135699916700274689,2135699924052889602
+CLEANUP verify temp users remaining=0, audit logs remaining=0
+=== I1-05 HTTP 验收结束 2026-12-23T11:31:57.718Z fails=0 ===

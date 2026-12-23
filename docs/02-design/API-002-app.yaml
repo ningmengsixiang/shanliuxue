@@ -1,23 +1,23 @@
 openapi: 3.1.0
 info:
-  title: 闪留学 App 端 API（草稿）
-  version: 1.0.0
-  summary: App 学生端 + 教育从业者端消费端 API 核心流程契约草稿（建议假设版）
+  title: 闪留学 App 端接口契约 API-002
+  version: 2.0.0
+  summary: App 学生端 + 教育从业者端消费端 API 核心流程契约（三端原生客户端适配）
   description: |-
-    **状态：草稿，未冻结，未实现、未测试、未验收。** 本文件不是实现或验收依据。
+    **状态：2.0.0 已冻结（接口契约）；服务端实现、联调与测试证据尚未完成。** 本文件不是实现或验收证据。
 
     本契约覆盖 PRD-001-app 的 21 个模块 / 85 条 REQ-APP 的核心流程：登录与身份、首页与搜索、院校/排名/专业/案例/招生项目、名师预约、学分转化/服务方案、科研讲座、录取率/其他测试、圈子、消息、我的、商城订单、老师端、AI小闪、翻译、留资。
 
-    技术栈（Flutter 等）仅是 SDD-002 / ADR-013 的建议假设（待用户确认，CLAR-001）；本 API 与具体客户端技术无关。
+    客户端为三端原生（2026-12-23 用户决策，ADR-013 v2 / CLAR-001 修订）：iOS Swift+UIKit、Android Kotlin+Jetpack Compose、HarmonyOS ArkTS+ArkUI（Stage）。本契约与具体客户端技术无关，三端统一经 `/api/app/*` 访问，并携带统一平台/设备/请求头（见 x-client-headers）。
 
-    **与 API-001 的关系**：API-001 是管理端契约（现为 `paths: {}` 骨架，GAP-001-06 未关闭），路径约定 `/api/shlx/<域>/<实体>` + admin RBAC（Sa-Token）。本文件是 App 消费端契约：路径前缀 `/api/app/**`（本轮新增假设），使用消费端 Bearer 会话与 `x-access` 访问语义，不复用管理端会话/权限码。两者复用同一后端的共享领域服务与发布快照（见 x-shared-domain-services），不得各自维护数据真源。
+    **与 API-001 的关系**：API-001 是管理端契约，路径约定 `/api/shlx/<域>/<实体>` + admin RBAC（Sa-Token）。本文件是 App 消费端契约：路径前缀 `/api/app/**`，使用消费端 Bearer 会话与 `x-access` 访问语义，不复用管理端会话/权限码。两者复用同一后端的共享领域服务与发布快照（见 x-shared-domain-services），不得各自维护数据真源。
 
-    **接口不是全量**：部分子流程未展开、接口与共享领域服务尚未对齐，详见 x-gaps；尚未做任何实现/联调。
+    **接口不是全量**：部分子流程未展开、接口与共享领域服务尚未对齐，详见 x-gaps；尚未做任何实现/联调。本版仅做客户端适配措辞、平台/设备头约定与版本升级；**operation 数量（155）、paths 数量（138）与全部 x-api-id 保持不变**；新增字段/错误码/接口由 contract agent 经 CR 与 API-INDEX-002.csv 同步。
   x-doc-id: API-002
-  x-spec-version: 1.0.0
+  x-spec-version: 2.0.0
   x-status: 已冻结
-  x-owner: 架构
-  x-updated-at: '2026-12-17'
+  x-owner: 接口/后端
+  x-updated-at: '2026-12-23'
   x-doc-type: API
   x-related-docs:
   - SDD-002-app.md
@@ -27,7 +27,38 @@ info:
   - SDD-001.md
   - API-001.yaml
   - DATA-001.md
-  x-adr: ADR-013（建议假设，待用户确认）
+  x-adr: ADR-013 v2（2026-12-23 三端原生：iOS Swift+UIKit / Android Kotlin+Jetpack Compose / HarmonyOS ArkTS+ArkUI Stage；替代 ADR-013 v1 Flutter 单代码库假设；CLAR-001 修订、CLAR-018）
+  x-client-headers:
+    description: 三端原生客户端对所有 /api/app/* 请求统一携带的公共请求头；鉴权与敏感查看头按接口要求可选/必选。具体字段是否落库、校验与限流由后端实现并经 CR 确认；本扩展不新增 operation。
+    common:
+      Authorization:
+        required: true
+        format: 'Bearer <accessToken>'
+        note: 公开接口可省略；access token 过期按 40102 单飞刷新。
+      X-Platform:
+        required: true
+        enum: [ios, android, harmonyos]
+        note: 客户端平台；服务端用于灰度、推送通道与兼容策略，不作为鉴权依据。
+      X-App-Version:
+        required: true
+        format: 语义化版本（如 2.0.0）+ 可选 build 号
+        note: 用于强制/可选升级与最低版本校验；服务端可通过 bootstrap/config 下发 minSupportedVersion。
+      X-Device-Id:
+        required: false
+        note: 匿名/设备标识（仅在用户同意隐私政策并按平台合规要求采集后发送）；用于设备级风控与推送绑定，不得包含手机号/证件号等敏感信息；未同意前可不发送。
+      X-Os-Version:
+        required: false
+        note: 操作系统版本（iOS/Android/HarmonyOS 版本），用于兼容与问题定位。
+      X-Request-Id:
+        required: true
+        note: 客户端生成的请求追踪 ID（UUID）；响应回显，日志与 EVD 关联；服务端也可生成并覆盖。
+      Idempotency-Key:
+        required: false
+        note: 写操作（下单、支付、预约、发帖、汇款等）建议携带，幂等窗口按服务端配置（建议 24h）。
+    sensitive:
+      X-Sensitive-Token:
+        required: false
+        note: 仅管理端完整敏感值查看/导出场景由服务端签发的短时授权令牌；App 端不申请、不持有、不发送该头（C3）。
   x-api-id-rule: API-APP-<域>-<3位序号>；MATRIX.api_id 通过 docs/02-design/API-INDEX-002.csv 的 API-APP-* 主映射回链。本文件 155 个 operation 均有 x-api-id。
   x-stats:
     operations: 155
@@ -10081,6 +10112,9 @@ x-conventions: |-
   服务端权威：金额、积分、优惠、排名、录取率、预约状态由服务端算/改；客户端不传价格、折扣、状态。
   缓存：列表/详情可带 revision / updatedAt；serverTime 在 bootstrap 返回，倒计时以服务器时间为准。
   错误码列表见 x-error-codes；新错误码标记「候选」，不得视为已冻结。
+  三端客户端公共请求头见 info.x-client-headers（X-Platform/X-App-Version/X-Device-Id/X-Os-Version/X-Request-Id，写操作 Idempotency-Key）；平台头仅用于兼容、灰度与风控，鉴权仍以 Bearer 会话为准。
+  字段级可见（C3）：App 列表/详情默认返回掩码值；完整敏感值仅管理端经 X-Sensitive-Token 授权查看并留痕，导出需审批+水印+24h；App 不提供明文查看入口，也不缓存明文。
+  未成年人（C2）：服务端按年龄与 minorPolicy 决定功能、个性化推荐/营销与敏感动作监护人同意；App 只执行服务端策略，不本地放宽；年龄/同意字段的具体新增由契约 CR 评估。
 x-error-codes:
 - code: 40001
   meaning: 参数格式错误
