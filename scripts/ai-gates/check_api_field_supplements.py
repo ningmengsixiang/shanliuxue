@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""校验 API 字段级补充文档及 API-001 指针：282/282，x-api-id 唯一，CSV 映射一致。"""
+"""校验 API 字段级补充文档及 API-001 指针：全覆盖，x-api-id 唯一，CSV 映射一致。
+
+期望 operation 数以 API-001.yaml 实际解析结果（info.x-api-id-count 与 paths）为准，
+不再硬编码历史基线 282；新增/删除 op 时同步更新 info.x-field-contracts 与 FIELD-MAP。
+"""
 from pathlib import Path
 import csv, re, sys
 import yaml
@@ -21,10 +25,15 @@ def main():
             if x in seen: errs.append(f'{f.name}: duplicate {x}')
             seen[x]=f.stem; doc_by_api[x]=f.stem
         if '请求' not in t or '响应' not in t: errs.append(f'{f.name}: missing request/response field sections')
+    expected = len(ops)
+    declared_count = api.get('info',{}).get('x-api-id-count')
+    if declared_count is not None and declared_count != expected:
+        errs.append(f'info.x-api-id-count={declared_count} != actual ops {expected}')
     missing = set(ops) - set(seen)
     if missing: errs.append(f'missing field-level schema for {len(missing)} operations: {sorted(missing)[:20]}')
     fc=api.get('info',{}).get('x-field-contracts') or {}
-    if fc.get('coverage')!=282: errs.append(f'x-field-contracts.coverage={fc.get("coverage")}')
+    if fc.get('coverage')!=expected: errs.append(f'x-field-contracts.coverage={fc.get("coverage")} != {expected}')
+    if fc.get('total')!=expected: errs.append(f'x-field-contracts.total={fc.get("total")} != {expected}')
     for x,(m,p,o) in ops.items():
         d=o.get('x-field-contract-doc')
         if d != doc_by_api.get(x): errs.append(f'{x}: x-field-contract-doc={d} != {doc_by_api.get(x)}')
@@ -37,7 +46,7 @@ def main():
     if MAP.exists():
         rows=list(csv.DictReader(MAP.open(encoding='utf-8')))
         mm={r['api_id']:r for r in rows}
-        if len(rows)!=282 or set(mm)!=set(ops): errs.append(f'FIELD-MAP rows {len(rows)} != 282 or mismatch')
+        if len(rows)!=expected or set(mm)!=set(ops): errs.append(f'FIELD-MAP rows {len(rows)} != {expected} or mismatch')
         for x,r in mm.items():
             if r['field_doc_id']!=doc_by_api.get(x): errs.append(f'FIELD-MAP {x}: doc mismatch')
             if r['method']!=ops[x][0] or r['path']!=ops[x][1]: errs.append(f'FIELD-MAP {x}: method/path mismatch')
