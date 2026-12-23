@@ -2,23 +2,24 @@
 project_id: shanliuxue
 doc_id: DATA-002
 doc_type: DATA
-spec_version: 1.0.0
-schema_version: 0.1.0
+spec_version: 2.0.0
+schema_version: 0.2.0
 status: 已冻结
 owner: 架构/数据
-updated_at: 2026-12-17
+updated_at: 2026-12-23
 changelog:
   - 0.1.0 | 2026-12-17 | 初始 App 数据模型草稿：App 对象、TDD 逻辑表关系、数据获取契约、缓存/清理、PII/保留与 TDD 缺表登记
   - 1.0.0 | 2026-12-17 | 用户回复「继续」确认采纳假设；冻结 1.0.0 基线
+  - 2.0.0 | 2026-12-23 | 随三端原生（ADR-013 v2）更新本地存储映射（Keychain/Keystore+EncryptedSharedPreferences/HUKS；GRDB/Room/relationalStore）；8 类服务端 App 表（关注、收藏/点赞、选校、翻译历史、讲座进度、签到、设备推送 token、同意记录）改引 `DATA-001-DDL-002.md` 0.2.0 的 `slx_app_*` 增补；搜索历史/草稿明确仅本地；同步 B5（学生 OCR+人工、老师活体）、C2（年龄/监护人同意）、C3（掩码与 X-Sensitive-Token 留痕/导出）。字段级 DDL 与 API 字段由 ddl/contract agent 经 CR 落地，本文件不提供可执行 DDL。
 ---
 
-# App 数据模型 DATA-002（草稿）
+# App 数据模型 DATA-002（三端原生）
 
-> **状态：草稿，未冻结，未落库。** `schema_version: 0.1.0` 是本文件的文档/逻辑契约候选版本，**不是已执行的 DDL 版本**。TDD 的 95 张逻辑表尚未映射到 `slx_*` 物理表（CLAR-007/011），本文件不提供可执行 DDL。
+> **状态：2.0.0 已冻结（文档/逻辑契约）；物理 DDL 未执行。** `schema_version: 0.2.0` 是本文件逻辑契约版本；服务端 8 类 `slx_app_*` 新表的字段、索引与迁移以 `DATA-001-DDL-002.md` 0.2.0（DDL agent 增补中）及 CR 评审为准。
 >
-> App 技术栈为「建议假设（待用户确认）」（ADR-013 / CLAR-001）。App 客户端没有独立数据库真源：**服务端为唯一真源**，本地只有可丢弃缓存与少量本地数据。
+> App 客户端**没有独立数据库真源**：服务端为唯一真源，本地只有可丢弃缓存、少量本地数据与安全存储的令牌。三端本地存储选型见 §6.1。
 >
-> 输入：`PRD-001-app.md`、App PRD V1.2 §6/§7/§9、`DATA-001.md`（TDD 逻辑表）、`SDD-002-app.md`、`API-002-app.yaml`、`UI-001.md`。
+> 输入：`PRD-001-app.md`、App PRD V1.2 §6/§7/§9、`DATA-001.md`（TDD 逻辑表）、`DATA-001-DDL-002.md`、`SDD-002-app.md` 2.0.0、`API-002-app.yaml` 2.0.0、`UI-001.md` 2.0.0。
 
 ## 1. 范围与建模约定
 
@@ -31,12 +32,12 @@ changelog:
 
 ## 2. schema_version 与版本规则
 
-| 版本字段 | 值（候选） | 说明 |
+| 版本字段 | 值 | 说明 |
 |---|---|---|
-| 本文 `spec_version` / `schema_version` | `0.1.0` | 逻辑数据契约版本；与全体系同 `spec_version`；**未冻结、未落库** |
-| API 契约版本 | `API-002` 的 `x-spec-version: 0.1.0` | 与本文同版；接口变化需同步 |
-| 客户端本地 DB schema | `app_db_schema_version: 1` | 仅本地缓存库；建议用 Drift 的 `schemaVersion=1`；升级需迁移/清缓存 |
-| 服务端物理 schema | 未定（`schema_version` 待 DATA-001 落） | 依赖 CLAR-007/011；不得引用本文件当 DDL |
+| 本文 `spec_version` / `schema_version` | `2.0.0` / `0.2.0` | 文档版本 2.0.0；逻辑数据契约候选 0.2.0（随三端原生与 8 类 App 表调整）；**未执行 DDL** |
+| API 契约版本 | `API-002` 的 `x-spec-version: 2.0.0` | 与本文同版；接口变化需同步 |
+| 客户端本地 DB schema | 三端各自 `app_db_schema_version` 从 1 起（iOS GRDB / Android Room / HarmonyOS relationalStore） | 仅本地缓存库；升级需迁移/清缓存 |
+| 服务端物理 schema | 8 类 App 新表见 `DATA-001-DDL-002.md` 0.2.0；其余 `slx_*` 映射见 DATA-001-mapping.csv | DDL 评审/执行前不得当已落库事实 |
 
 规则：
 1. 数据契约变更：先改 DATA-002/API-002 → 评审 → 升版本；重大变更走 CR（CR 模板缺，GAP-001-24）。
@@ -58,7 +59,7 @@ changelog:
 |---|---|---|
 | AuthSession | accessToken、refreshToken、expiresAt、userId、identity | 无独立 TDD 表（服务端会话，建议 Redis）；AUTH-* |
 | UserProfile / MeSummary | userId、昵称、头像、签名、邮箱（脱敏回显）、身份、关注/粉丝数、认证状态、积分概览 | `app_user`、`student_certification`、`teacher_profile`；ME-001/010 |
-| Agreement / Consent | 协议 code、类型、版本、生效时间、正文；同意版本 ID、时间 | `agreement`(+ 缺用户同意表，见 §6) |
+| Agreement / Consent | 协议 code、类型、版本、生效时间、正文；同意版本 ID、同意时间、撤回；**未成年人年龄与监护人同意状态（C2）** | `agreement` + `slx_app_consent`（见 §4.3-08）；LEGAL-001/002/003 |
 | HomeSnapshot | identity、blocks[]（type/title/order/可见/items/更多）、banner | `app_config_version` + 各内容表；HOME-001 |
 | University | id、中英文名、缩写、Logo、地区、世界/区域排名、浏览量；详情含排名三源（year/rank/source）、媒体、招生面板、院系计数 | `university` `university_ranking` `university_media` `university_admission_profile`；UNIV-001/002 |
 | Faculty / UniversityProgram | 院系名、专业数、学士/硕士/博士项目、项目名、学制、学费 | `faculty` `faculty_major` `university_program`；UNIV-003/004 |
@@ -70,8 +71,8 @@ changelog:
 | TeacherProfile | 姓名、头像、认证徽章、城市、标签、擅长阶段/国家/业务、关注/粉丝、offer 墙、动态 | `teacher_profile` `offer_wall_item` `app_user`；TEACHER-001/002 |
 | OfferWallItem | 院校、offer 数、录取年份、截图（经审核后展示）、审核状态/驳回原因 | `offer_wall_item`；TCH-008..010 |
 | Appointment | 预约 ID、学生、老师、12 项表单字段、状态、响应时间、驳回原因 | `appointment` `appointment_log`；APPT-001..005 |
-| StudentCertification | 姓名、证件号（仅掩码）、有效期、证件影像 fileId、状态、驳回原因 | `student_certification`；CERT-001..003 |
-| TeacherCertification | 实名+学历（证书、编号、发证时间）、活体结果（仅状态）、审核状态 | `teacher_certification`；TCH-005..007 |
+| StudentCertification | 姓名（掩码）、证件号（仅掩码）、有效期、证件影像 fileId、OCR 结果状态、人工审核状态、驳回原因；**学生不采集/不存储活体结果（B5）** | `student_certification`；CERT-001..003 |
+| TeacherCertification | 实名+学历（证书、编号、发证时间）、**活体结果仅存状态/结论**（B5：老师保留活体）、审核状态 | `teacher_certification`；TCH-005..007 |
 | CreditProject | 项目/院校/性质/服务费（RMB）/地区/简介 | `credit_project` `credit_intro_page`；CT-001/002 |
 | ServicePlan | 名称、适用人群、包含服务、价格区间、国家、申请阶段 | `service_plan`；PLAN-001/002 |
 | Lecture / LectureProgress | 标题、封面、时长、播放量、发布日期、简介、相关院校/老师；播放位置 | `lecture`（进度缺表，§6）；LECTURE-001..003 |
@@ -89,9 +90,10 @@ changelog:
 | AiSession / AiMessage | 会话、消息、角色、内容、免责声明；quota 用量 | `ai_session` `ai_message` `ai_usage_daily`；AI-* |
 | TranslationRecord | 原文/译文、语言对、场景、OCR 来源、时间 | **无 TDD 表（§6）**；TRANS-* |
 | InvitationConfig / AboutInfo | 活动文案、面额、规则、有效期；关于我们、协议入口 | `app_config_version` `agreement`；INVITE-001、ABOUT-001 |
-| Local: SearchHistory | keyword、scope、时间 | 仅本地 Drift，不上传 |
-| Local: PostDraft | 标题、正文、分类、话题、图片 fileId、地点 | 仅本地 Drift，不上传（建议） |
-| Local: DeviceRegistration | platform、pushToken、appVersion | 服务端需设备表（§6）；MSG-005/006 |
+| Local: SearchHistory | keyword、scope、时间 | **仅本地**（iOS GRDB / Android Room / HarmonyOS relationalStore），不上传；用户清空/登出清 |
+| Local: PostDraft | 标题、正文、分类、话题、图片 fileId、地点 | **仅本地**（同上），不上传；用户删除/登出清（清前提示） |
+| DevicePushToken | platform（ios/android/harmonyos）、pushToken、deviceId、appVersion、osVersion、登记/解绑时间 | 服务端 `slx_app_device_token`（§4.3-07）；MSG-005/006；登出/注销解绑 |
+| AgeGate / MinorPolicy | 出生日期或年龄结论、门禁结果、minorPolicy 版本、监护人同意状态/时间（C2） | 服务端 `slx_app_user` 年龄字段 + `slx_app_consent`；客户端只缓存最近一次策略用于离线展示，不做权威判定 |
 
 > 所有「字段字典」以 PRD V1.2 §6 与 API-002 schema 为准；本表只列 App 需要的摘要，不是全字段表。
 
@@ -152,23 +154,28 @@ changelog:
 
 `sys_*` 管理端账号/权限/菜单/日志/导出/审批；`content_source`；`sensitive_word`；`post_review_log`；`remittance_review_log`；`metric_*`；`outbox_event`；`push_task` `push_send_log`；`message_template`；以及管理端审批/数据看板等全部管理表。App 不调用 `/api/shlx/**`。
 
-### 4.3 TDD 95 表缺口（App 需要但无逻辑表，需主线补 DATA-001）
+### 4.3 App 新增服务端表（8 类，DDL 见 DATA-001-DDL-002 0.2.0）
 
-| 缺口候选 | App 对象/需求 | 现状与说明 | 建议 |
+> 2026-12-23 决策：以下 8 类对象由 DDL agent 在 **`DATA-001-DDL-002.md` 0.2.0** 增补为 `slx_app_*` 物理表（字段、索引、唯一键、保留期以该文件 CR 评审为准）。本文件只列对象、用途与数据规则，**不提供可执行 DDL、不臆造列定义**。旧版 §4.3 的「TDD 95 表缺口登记」作为需求来源保留在 git 历史（1.0.0），编号映射如下。
+
+| # | 服务端表类目（物理名以 DDL 0.2.0 为准） | 对应旧缺口 | App 用途与关键规则 |
 |---|---|---|---|
-| APP-DATA-GAP-01 | 用户/话题/老师 **关注关系**（REQ-APP-025/050/054/082/059） | 95 表无 follow 表；仅有 `lead_follow`（线索跟进，不同语义） | 新增逻辑表（如 user_follow/topic_follow）并做 `slx_*` 映射；不要复用 lead_follow |
-| APP-DATA-GAP-02 | **收藏（六类）**与用户级互动（点赞）（REQ-APP-061/052/021） | 无 favorite/user_reaction 表；内容表只有计数，无法判断本人是否已赞/已收藏 | 新增互动关系表或唯一键表 |
-| APP-DATA-GAP-03 | **我的选校**（REQ-APP-062/015） | 无 user_school_list 表；tier（冲刺/核心/保底）、上限 20、对比 | 新增选校表（user_id+university_id 唯一，tier，时间） |
-| APP-DATA-GAP-04 | **翻译历史**（REQ-APP-049） | 无 translation_record 表；PRD 定服务端保留 30 天、可单删/清空 | 新增翻译记录表（30 天清理作业） |
-| APP-DATA-GAP-05 | **讲座播放进度**（REQ-APP-033） | 无 lecture_progress 表 | 新增（user_id+lecture_id 唯一，position、updated_at） |
-| APP-DATA-GAP-06 | **签到/连续天数**（REQ-APP-060） | 无 checkin 表；`user_task_progress` 无连续签到语义 | 新增签到记录或补字段；不要硬塞 task |
-| APP-DATA-GAP-07 | **设备推送 token**（REQ-APP-057） | 无 device/push token 表 | 新增 device 表；登出/注销解绑 |
-| APP-DATA-GAP-08 | **同意记录**（REQ-APP-002/065） | `agreement` 仅协议版本，未含用户同意回执 | 新增 user_consent（user+version+time） |
-| APP-DATA-GAP-09 | 搜索历史（REQ-APP-041/054） | PRD 未要求服务端；建议**仅本地** | 本地 Drift，按用户隔离，登出清 |
-| APP-DATA-GAP-10 | 帖子草稿（REQ-APP-053） | PRD 未要求跨端；建议**仅本地**（不上传未审内容） | 本地 Drift；登录用户；登出提示 |
-| APP-DATA-GAP-11 | 用户级内容点赞/关注状态、举报/申诉状态读取 | 无关系/状态表；报告返回仅靠消息 | 补关系表或返回字段；与 01/02 合并 |
+| 1 | `slx_app_follow`（关注：用户/话题/老师，或按对象类型分表） | APP-DATA-GAP-01 | 关注/取消；唯一键 `(user_id, target_type, target_id)`；不与线索表 `lead_follow` 混用。REQ-APP-025/050/054/082/059 |
+| 2 | `slx_app_reaction` / `slx_app_favorite`（点赞与收藏，六类收藏） | APP-DATA-GAP-02/11 | 本人互动状态；收藏类型（院校/专业/案例/帖子/课程/商品等，以枚举为准）；唯一键防重复。REQ-APP-061/052/021 |
+| 3 | `slx_app_school_list`（我的选校） | APP-DATA-GAP-03 | `user_id+university_id` 唯一；tier（冲刺/核心/保底）、上限 20、排序/更新时间。REQ-APP-062/015 |
+| 4 | `slx_app_translation_history`（翻译历史） | APP-DATA-GAP-04 | 服务端保留 30 天；单条删/清空；不存明文敏感证件类输入（AI/翻译脱敏，C3）。REQ-APP-049 |
+| 5 | `slx_app_lecture_progress`（讲座播放进度） | APP-DATA-GAP-05 | `user_id+lecture_id` 唯一；position、duration、updated_at；多端同步。REQ-APP-033 |
+| 6 | `slx_app_checkin`（签到/连续天数） | APP-DATA-GAP-06 | 用户+日期唯一；连续天数、积分发放记录（与 `points_ledger` 关联）；不硬塞进 `user_task_progress`。REQ-APP-060 |
+| 7 | `slx_app_device_token`（设备推送 token） | APP-DATA-GAP-07 | `user_id+platform+device_id` 维度；token、平台（ios/android/harmonyos）、appVersion、osVersion、最后活跃；登出/注销/换 token 解绑或更新。REQ-APP-057；MSG-005/006 |
+| 8 | `slx_app_consent`（用户同意/监护人同意记录） | APP-DATA-GAP-08；C2 | 用户+协议版本+同意类型（协议/隐私/个性化/未成年人监护人同意等）+同意时间+撤回时间+来源（设备/版本）；年龄门禁结果与 `minorPolicy` 版本可关联。REQ-APP-002/065；C2 |
 
-> 这些缺口只是登记，**没有**在 DATA-001 中改表，也没有建任何物理表。主线需把它们写回 DATA-001/GAP 并评审。
+**仅本地、不建服务端表**：
+
+- 搜索历史（旧 APP-DATA-GAP-09）：三端本地库（GRDB/Room/relationalStore），按用户 scope 隔离，用户清空/登出清除；不上传。
+- 帖子草稿（旧 APP-DATA-GAP-10）：仅本地；未审核内容不上传；登出/注销清除（清前提示）。
+- 旧 APP-DATA-GAP-11（点赞/关注/举报申诉状态读取）由 #1、#2 与既有举报/申诉表的状态字段共同满足；若 DDL 评审认为需要冗余状态列，以 DDL 0.2.0 为准。
+
+> DDL 0.2.0 尚未合并/评审时，上述表不得被当作已存在物理表；接口侧字段（如关注状态、`consentVersionIds`、`X-Sensitive-Token`）由 contract agent 在 API-002 2.0.0 之后的版本评估，本版不新增 operation。
 
 ## 5. 数据获取契约（App ↔ API-002）
 
@@ -196,15 +203,15 @@ changelog:
 
 ### 6.1 本地存储分层
 
-| 存储 | 内容 | 加密 | 清理 |
+| 存储（按端） | 内容 | 加密 | 清理 |
 |---|---|---|---|
-| flutter_secure_storage | accessToken、refreshToken、deviceId | Keychain/Keystore | 登出/注销/刷新失败 |
-| Drift(SQLite) `cache_entries` | 公开内容/用户视图缓存：key、scope、payload(json)、etag/revision、fetched_at、expires_at、schema_version | 应用沙箱（敏感字段不得进入；不存 S3/S4 明文） | TTL/LRU/登出/清缓存 |
-| Drift `search_history` | keyword、scope、time | 同用户沙箱 | 用户删除/清空/登出 |
-| Drift `post_drafts` | 本地草稿（未上传） | 沙箱 | 用户删除/登出提示；注销清 |
-| Drift `meta` | `app_db_schema_version`、last bootstrap revision | — | 升级迁移 |
-| shared_preferences | 非敏感 UI 偏好（语言、显示设置） | 否 | 清缓存/卸载 |
-| 图片缓存 | 图片（cached_network_image 默认目录） | 沙箱 | 7天后/LRU 200MB |
+| iOS Keychain；Android EncryptedSharedPreferences（Keystore）；HarmonyOS HUKS 加密存储 | accessToken、refreshToken、deviceId | 平台安全存储（Keychain 访问保护/Keystore AES/HUKS） | 登出/注销/刷新失败 |
+| iOS GRDB/SQLite、Android Room、HarmonyOS relationalStore：`cache_entries` | 公开内容/用户视图缓存：key、scope、payload(json)、etag/revision、fetched_at、expires_at、schema_version | 应用沙箱；敏感字段不得进入；不存 S3/S4 明文 | TTL/LRU/登出/清缓存 |
+| 同上：`search_history` | keyword、scope、time | 同用户沙箱 | 用户删除/清空/登出；**仅本地** |
+| 同上：`post_drafts` | 本地草稿（未上传） | 沙箱 | 用户删除/登出提示；注销清；**仅本地** |
+| 同上：`meta` | `app_db_schema_version`、last bootstrap revision | — | 升级迁移 |
+| iOS UserDefaults / Android DataStore / HarmonyOS preferences | 非敏感 UI 偏好（语言、显示设置） | 否 | 清缓存/卸载 |
+| 图片缓存（Kingfisher/Coil/鸿蒙图片库） | 图片（磁盘缓存目录） | 沙箱 | 7 天/LRU 200MB（建议，评审锁定） |
 | 内存 | AI 会话/翻译当前结果等 | — | 退出页面/进程结束 |
 
 ### 6.2 缓存键与隔离
@@ -237,7 +244,7 @@ post_drafts(id INTEGER PK, user_id TEXT, local_uuid TEXT UNIQUE, payload TEXT, u
 meta(key TEXT PK, value TEXT)
 ```
 
-> 这些是 App **本地**缓存表（不属于后端 TDD 95 表），不上传服务端；草稿/历史按用户隔离。
+> 这些是 App **本地**缓存表（不属于服务端 `slx_app_*` 表，也不属于 TDD 95 表映射），不上传服务端；草稿/历史按用户隔离。三端 ORM/建表方式不同（GRDB/Room/relationalStore），字段语义与隔离规则一致；DDL 草案仅表达意图，落地由各端实现与迁移评审负责。
 
 ## 7. PII、保留与删除
 
@@ -245,27 +252,29 @@ meta(key TEXT PK, value TEXT)
 |---|---|---|---|---|
 | 手机号（脱敏显示） | S2 | 否（仅内存/会话） | 按账号；修改手机号需验证 | 注销删/匿名化 |
 | 昵称、头像、学校、年级、目标国家、预约表单 | S2 | 仅业务必要字段 | 约取决于业务；预约资料本人与目标老师可见 | 注销/删除请求；超过期限匿名化 |
-| 身份证号、证件影像、学历证书、活体结果 | S3 | **不缓存** | 仅认证用途；期限待法务/PIA 确认（GAP-001-22） | 审核完/注销后删除；不得再用于其他目的 |
-| 银行卡号、预留手机号（汇款指引） | S3 | 不缓存 | 仅用于汇款指引/审核 | 注销删；财务记录按法定留存 |
+| 身份证号、证件影像、学历证书、活体结果 | S3 | **不缓存**；学生 OCR 影像仅短时签名 URL，**学生无活体结果采集**（B5）；老师活体仅存状态/结论 | 仅认证用途；期限待法务/PIA 确认（GAP-001-22） | 审核完/注销后删除；不得再用于其他目的 |
+| 银行卡号、预留手机号（汇款指引） | S3 | 不缓存；App 仅展示掩码（C3） | 仅用于汇款指引/审核 | 注销删；财务记录按法定留存 |
 | 汇款金额、支付流水 | S4 | 仅订单/汇款本人的必要状态 | **≥5 年**（SDD-001 §5，财务记录） | 到期按法务归档；不随注销立刻删 |
 | 订单、积分流水、优惠券、支付记录 | S4 | 缓存有 TTL | 财务 ≥5 年 | 注销后留存（匿名化展示） |
 | 审计/审核日志 | 管理端 | 不返回 | ≥18 个月（SDD-001 §5） | 不删 |
 | 翻译历史 | S2 | 可选缓存 24h | **30 天**（REQ-APP-049） | 到期清；支持单条删/清空 |
 | AI 会话消息 | S2 | 内存 | 未定（待法务；用户可删） | 用户删除会话 → 服务端删/匿名；注销清 |
 | 搜索历史 | S2 | 仅本地 | 本地保留至清空 / 登出 | 单条删/清空/登出 |
-| 推送 token / device | S2 | 服务端 | 至注销或换 token | 注销清 |
-| 埋点事件 | 去标识化 | 否 | 待业务口径（PRD §9.4 无时长） | 按留存策略；不得含 PII |
+| 推送 token / device | S2 | 服务端；本地仅当前 token | 至注销或换 token（`slx_app_device_token`） | 注销解绑/清 |
+| 同意记录、年龄与监护人同意（C2） | S2/S3（未成年人信息从严） | 本地仅最近一次策略快照（可失效） | 服务端 `slx_app_consent` 等；期限由法务/PIA 定 | 撤回/注销按法规处理；监护人同意留痕 |
+| 明文查看授权（X-Sensitive-Token）与导出记录（C3） | S4 相关审计 | App 不持有、不缓存敏感令牌 | 短时令牌 + 敏感访问留痕；导出审批/水印/24h 过期/下载日志 | 按审计留存；导出文件到期删除 |
+| 埋点事件 | 去标识化 | 否 | 待业务口径（PRD §9.4 无时长）；未成年人默认不做个性化画像（C2） | 按留存策略；不得含 PII |
 | 草稿 | S2 | 仅本地 | 直到用户删/登出 | 不上传 |
 
 - **注销**：进入 7 天冷静期 → 到期按法规删除或匿名化个人信息与认证影像；订单/积分按财务要求留存（REQ-APP-067 / SDD-001）。删除动作须有审计。
-- **未成年人**：高中生涉及未成年人，具体收集/展示/交易限制待产品法务策略（GAP-001-22）；App 只执行服务端 `minorPolicy`，不自行放宽。
+- **未成年人（C2，2026-12-23 拍板）**：年龄门禁 ≥14；14–18 默认关闭个性化推荐与营销、敏感动作需监护人同意；<14 不开放。年龄/同意记录写入 `slx_app_consent` 等（§4.3-08），具体收集字段、监护人验证方式与留存期待法务/PIA 定稿；App 只执行服务端 `minorPolicy`，不自行放宽、不本地持久化年龄结论为权威值。
+- **字段级可见（C3）**：App 列表/详情只取掩码值，不提供明文入口；完整值查看限超管与对应审核/财务，经 `X-Sensitive-Token` 授权并留痕；导出审批 + 水印 + 24h 过期。相关服务端字段、令牌与导出表由 DDL/contract agent 落地（见 `DATA-001-DDL-002.md` 0.2.0、API-002/API-001）。
 - **PIA 未做**（GAP-001-22）：本表为建议，需法务/安全评审后才可作为合规依据。
 - 不向外部模型/翻译供应商发送实名证件、银行卡、手机号等 S2–S4；发送前服务端做脱敏（SDD-002 §8.3）。
 
 ## 8. 未决与后续
 
-- `schema_version 0.1.0` 仅候选；未落库、未 DDL。物理 `slx_*` 映射（CLAR-007/011）仍是 DATA-001 的阻断。
-- §4.3 的 11 项缺口未写回 DATA-001；需主线补逻辑表并评审。
-- 保留期限中标注「待法务/PIA」的项，不得声称已合规。
-- 本地缓存 TTL/容量为建议值（非 PRD 硬约束），需评审。
-- CLAR-001（App 技术栈）未关闭，故本地存储选型（Drift 等）也是建议。
+- `schema_version 0.2.0` 为逻辑契约版本；8 类 `slx_app_*` 表的物理 DDL、索引与迁移以 `DATA-001-DDL-002.md` 0.2.0（DDL agent 增补）及 CR 为准；在 DDL 执行前不得当作已落库。
+- 本地缓存 TTL/容量、字段保留期（翻译 30 天等）为产品/建议值，需评审与法务确认；法定财务/审计留存不随注销删除。
+- 年龄采集与监护人同意（C2）、学生实名改 OCR+人工（B5）、C3 明文授权与导出的接口/表结构，需与 API-002 2.0.0 之后的契约版本、API-001、DDL 0.2.0 保持一致；REQ/SC/TC 变更由 acceptance agent 走 CR。
+- 三端本地 ORM 与加密实现（GRDB/Room/relationalStore、Keychain/Keystore/HUKS）在 B6 依赖评审与工程初始化时锁定；本文件不绑定具体三方包版本。
