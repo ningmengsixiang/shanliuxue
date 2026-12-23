@@ -57,7 +57,7 @@ const getJSON = url => new Promise((res, rej) => http.get(url, r => { let d=''; 
     if (key.includes(':id')) path = sample[':id'][key] ? key.replace(':id', sample[':id'][key]) : key.replace(':id', '1');
     await evalJS(`location.hash = '#/${path}'`);
     await sleep(120);
-    const res = await evalJS(`(async () => { await new Promise(r=>setTimeout(r,450)); const app=document.getElementById('app'); const txt=(app?.innerText||'').trim(); return JSON.stringify({ len: txt.length, undef: /undefined|NaN/.test(txt), tabbar: !!document.querySelector('.tabbar'), imgBroken: [...document.querySelectorAll('img')].filter(i=>!i.complete||i.naturalWidth===0).length }); })()`);
+    const res = await evalJS(`(async () => { await new Promise(r=>setTimeout(r,500)); await new Promise(r=>{const t=Date.now();(function p(){const im=[...document.querySelectorAll('img')];if(im.every(i=>i.complete)||Date.now()-t>4000)r();else setTimeout(p,100)})()}); const app=document.getElementById('app'); const txt=(app?.innerText||'').trim(); return JSON.stringify({ len: txt.length, undef: /undefined|NaN/.test(txt), tabbar: !!document.querySelector('.tabbar'), imgBroken: [...document.querySelectorAll('img')].filter(i=>!i.complete||i.naturalWidth===0).length }); })()`);
     const o = JSON.parse(res);
     const bad = o.len < 20 || o.undef || o.imgBroken > 0;
     if (bad) fail++;

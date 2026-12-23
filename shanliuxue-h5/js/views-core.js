@@ -102,147 +102,282 @@
     SLX.tmp.collegeQ = q; go('college');
   };
   SLX.views['student/home'] = function () {
-    const uList = D.universities.slice().sort((a, b) => a.qs - b.qs);
-    const features = [
-      ['录取率测试', 'graph', 1, "student/quiz"],
-      ['AI 小闪', 'ai', 1, "student/ai"],
-      ['翻译助手', 'translate', 0, "student/translate"],
-      ['排名大全', 'trophy', 0, "student/rankings"],
-      ['全球案例', 'star', 0, "student/cases"],
-      ['招生项目', 'booking', 0, "student/projects"],
-      ['资深名师', 'users', 0, "student/teachers"],
-      ['科研讲座', 'play', 0, "student/lectures"]
+    const img = SLX.img;
+    const grid = [
+      ['录取率测试', 'ico-quiz', 'student/quiz'],
+      ['排名大全', 'ico-rank', 'student/rankings'],
+      ['专业库', 'ico-major', 'student/majors'],
+      ['全球案例', 'ico-case', 'student/cases'],
+      ['招生项目', 'ico-project', 'student/projects']
     ];
+    const ranks = [
+      { t: '泰晤士高等教育', s: '2025世界大学排名' },
+      { t: '泰晤士高等教育', s: '2025世界大学排名' },
+      { t: '泰晤士高等教育', s: '2025世界大学排名' }
+    ];
+    const schools = [
+      { n: '范德堡大学', en: 'Vanderbilt University', b: 'school-vanderbilt' },
+      { n: '布里斯托大学', en: 'University of Bristol', b: 'school-bristol' },
+      { n: '卡尔加里大学', en: 'University of Calgary', b: 'school-calgary' }
+    ];
+    const lecs = [0, 1, 2, 3];
     return `
-    <div class="hero">
-      <div class="hero-top">
-        <div class="brand"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TeRNbAciMolCqMxpqgTcqGltnCf" alt=""><span>闪留学</span></div>
-        <div class="row gap6">
-          <button class="nav-iconbtn" onclick="SLX.toast('暂无新消息提醒') " style="position:relative">${icon('bell', 22)}<span class="dot" style="position:absolute;top:8px;right:8px"></span></button>
+    <div class="h2">
+      <div class="h2-hero">
+        <img class="h2-gif" src="${img('xiaoshan-peek')}" alt="小闪">
+        <div class="h2-bubble">
+          <div class="h2-b1">Hello,Jane Bron欢迎您使用</div>
+          <div class="h2-b2"><b>闪留学</b><span class="h2-pill"><img src="${img('home-avatars')}" alt=""><b>10w+留学生都在用</b></span></div>
         </div>
       </div>
-      <div style="position:relative;padding-right:96px">
-        <div class="hero-title">你好，${esc(D.me.name)}<br>今天想去哪里读？</div>
-        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" alt="小闪" style="position:absolute;right:-8px;top:-4px;width:96px">
-      </div>
-      <div class="search" style="margin-top:6px" onclick="SLX.go('college')">
-        ${icon('search', 18)}<span class="grow">搜索院校、专业、案例</span><span class="tag tag-b">院校库</span>
-      </div>
-      <div class="grid-4">
-        ${features.map((f) => `<a href="#/${f[3]}"><span class="gi ${f[2] ? 'dark' : ''}">${icon(f[1], 24)}</span><span>${f[0]}</span></a>`).join('')}
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="card-dark" style="display:flex;gap:12px;align-items:center" onclick="SLX.go('student/quiz')">
-        <div class="grow">
-          <div class="row gap6"><span class="ytag">今日任务</span><span class="f12" style="color:#bbb">约 2 分钟</span></div>
-          <div class="f16 bold mt8">测一测你的梦校录取率</div>
-          <div class="f12 mt4" style="color:#bbb">5 道题，生成你的专属选校梯度方案</div>
+      <div class="h2-sheet">
+        <div class="h2-searchrow">
+          <a class="h2-search" href="#/student/college">${icon('search', 17)}<span>综合搜索</span></a>
+          <button class="h2-chatbtn" onclick="SLX.go('student/ai')" aria-label="智能小闪">${icon('message', 24)}</button>
         </div>
-        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/IcbabmGfaoSEPLxvZlPctSpfnEg" style="width:74px;border-radius:12px" alt="">
-        <span style="color:var(--yellow)">${icon('right', 22)}</span>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-head"><div class="section-title">名校推荐 <span class="f12 t3" style="font-weight:400">QS 2026</span></div><button class="section-more" onclick="SLX.go('student/rankings')">排名大全${icon('right', 14)}</button></div>
-      <div class="hscroll">
-        ${uList.slice(0, 5).map((u) => `
-          <a class="mcard" href="#/student/university/${u.id}">
-            <div class="mc-top" style="background:${u.color}">${esc(u.name.slice(0, 1))}</div>
-            <b class="ellipsis">${esc(u.name)}</b>
-            <div class="row between f11 t2"><span>${esc(u.country)} · QS ${u.qs}</span><span style="color:var(--orange);font-weight:700">${u.stats.rate}</span></div>
-          </a>`).join('')}
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-head"><div class="section-title">全球案例</div><button class="section-more" onclick="SLX.go('student/cases')">全部${icon('right', 14)}</button></div>
-      <div class="hscroll">
-        ${D.cases.map((c) => `
-          <a class="mcard" style="width:168px" href="#/student/case/${c.id}">
-            <div class="unibadge" style="height:64px;border-radius:8px;background:var(--yellow-soft);display:grid;place-items:center;font-weight:900;font-size:14px;line-height:1.3;text-align:center;padding:4px">${esc(c.offer)}</div>
-            <b class="ellipsis">${esc(c.name)}</b>
-            <div class="f11 t2 clamp2">${esc(c.school)} · GPA ${esc(c.gpa)}</div>
-            <span class="tag tag-y">${esc(c.year)}</span>
-          </a>`).join('')}
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-head"><div class="section-title">资深名师</div><button class="section-more" onclick="SLX.go('student/teachers')">全部${icon('right', 14)}</button></div>
-      <div class="hscroll">
-        ${D.teachers.map((t) => `
-          <a class="mcard" style="width:140px" href="#/student/teacher/${t.id}">
-            <div class="row gap8"><span class="avatar" style="background:${t.color}">${esc(t.name.slice(0, 1))}</span><div><b class="ellipsis" style="display:block">${esc(t.name)}</b><span class="f11 t3">${esc(t.title)}</span></div></div>
-            <div class="f11 t2">好评 ${t.rate} · 服务 ${esc(t.served)}</div>
-            <span class="tag tag-o">可预约</span>
-          </a>`).join('')}
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-head"><div class="section-title">圈子动态</div><button class="section-more" onclick="go('community')">去圈子${icon('right', 14)}</button></div>
-      ${D.posts.slice(0, 2).map((p) => `
-        <a class="post" href="#/student/post/${p.id}" style="display:block">
-          <div class="row gap8"><span class="avatar sm">${esc(p.avatar)}</span><span class="f13 semi">${esc(p.author)}</span><span class="tag">${esc(p.tag)}</span><span class="f11 t3" style="margin-left:auto">${esc(p.time)}</span></div>
-          <div class="f15 semi mt8">${esc(p.title)}</div>
-          <div class="f13 t2 clamp2 mt4">${esc(p.text)}</div>
-        </a>`).join('')}
-    </div>
-    <div style="height:16px"></div>`;
-  };
-
-  /* ================= 录取率测试 ================= */
-  SLX.quizState = SLX.quizState || { step: 0, answers: [] };
-  SLX.quizPick = function (opt) { const q = SLX.quizState; q.answers[q.step] = opt; if (q.step < D.quiz.length - 1) { q.step++; SLX.render(); } else { SLX.tmp.quizReason = true; state.quizDone = true; save(); go('student/quiz-result'); } };
-  SLX.quizPrev = function () { if (SLX.quizState.step > 0) { SLX.quizState.step--; SLX.render(); } else SLX.back(); };
-  SLX.views['student/quiz'] = function () {
-    const q = SLX.quizState; const total = D.quiz.length; const cur = D.quiz[q.step];
-    return `
-    <div class="page">
-      ${nav('录取率测试')}
-      <div class="page-pad" style="padding-top:14px">
-        <div class="row between f12 t2"><span>第 ${q.step + 1} / ${total} 题</span><span>约 2 分钟</span></div>
-        <div class="progressbar mt8"><i style="width:${Math.round(((q.step + 1) / total) * 100)}%"></i></div>
-        <div class="card card-strong mt16" style="padding:18px;background:var(--yellow-soft)">
-          <div class="row gap8"><span class="num-badge">${q.step + 1}</span><div class="f16 bold">${esc(cur.q)}</div></div>
+        <div class="h2-duo">
+          <a class="h2-big h2-big-white" href="#/student/college">
+            <b>院校库</b>
+            <p>Precision college<br>recommendation</p>
+            <span class="h2-arrow">&#10230;</span>
+            <img src="${img('home-building')}" alt="">
+          </a>
+          <a class="h2-big h2-big-dark" href="javascript:void(0)" onclick="SLX.toast('学分转化功能演示中，即将上线')">
+            <b>学分转化</b>
+            <p>AI intelligent<br>recommendation</p>
+            <span class="h2-arrow">&#10230;</span>
+            <img src="${img('home-star')}" alt="">
+          </a>
         </div>
-        <div class="mt16">
-          ${cur.opts.map((o) => `<div class="option ${q.answers[q.step] === o ? 'on' : ''}" onclick="SLX.quizPick('${esc(o).replace(/'/g, '')}')"><span class="radio">${q.answers[q.step] === o ? icon('check', 12) : ''}</span><span>${esc(o)}</span></div>`).join('')}
+        <div class="h2-gridcard">
+          <div class="h2-grid">
+            ${grid.map((g) => `<a href="#/${g[2]}"><img src="${img(g[1])}" alt="">${g[0]}</a>`).join('')}
+          </div>
+          <div class="h2-dots"><i class="on"></i><i></i></div>
         </div>
-        <div class="row gap10 mt8">
-          <button class="btn btn-ghost" style="flex:1" onclick="SLX.quizPrev()">上一题</button>
+        <a class="h2-banner" href="javascript:void(0)" onclick="SLX.toast('考虫CPA公开直播课 · 演示报名')">
+          <img src="${img('home-banner')}" alt="考虫CPA公开直播课">
+        </a>
+
+        <div class="h2-sec">
+          <div class="h2-sechead">
+            <div class="h2-sectitle">热门排名</div>
+            <a class="h2-more" href="#/student/rankings">更多${icon('right', 14)}</a>
+          </div>
+          ${ranks.map((r) => `
+            <a class="h2-rank" href="#/student/rankings">
+              <img src="${img('home-rank-badge')}" alt="">
+              <div><span>${r.t}</span><b>${r.s}</b></div>
+            </a>`).join('')}
         </div>
-        <div class="f12 t3 mt16" style="text-align:center">结果仅供选校参考，不构成录取承诺</div>
+
+        <div class="h2-sec">
+          <div class="h2-sechead">
+            <div class="h2-sectitle">热门院校</div>
+            <a class="h2-more" href="#/student/college">更多${icon('right', 14)}</a>
+          </div>
+          <div class="h2-schools">
+            ${schools.map((s) => `
+              <a class="h2-school" href="#/student/college">
+                <div class="h2-sc"><img src="${img(s.b)}" alt=""><b>${s.n}</b><span>${s.en}</span></div>
+              </a>`).join('')}
+          </div>
+        </div>
+
+        <div class="h2-sec">
+          <div class="h2-sechead">
+            <div class="h2-sectitle">推荐案例</div>
+            <a class="h2-more" href="#/student/cases">更多${icon('right', 14)}</a>
+          </div>
+          <a class="h2-case" href="#/student/cases">
+            <div class="h2-case-top"><b>英国本科 理科工科专业</b><span>255人点赞</span></div>
+            <div class="h2-case-tags"><i class="k">本科</i><i>教育学</i><i>设计与艺术应用</i></div>
+            <div class="h2-case-score"><em>GPA:</em> 3.5 <em style="margin-left:8px">雅思:</em> 0.0</div>
+            <div class="h2-case-cards">
+              <div class="h2-case-card"><img src="${img('school-vanderbilt')}" alt=""><b>范德堡大学</b><span>本科申请</span></div>
+              <div class="h2-case-card"><img src="${img('school-vanderbilt')}" alt=""><b>范德堡大学</b><span>本科申请</span></div>
+            </div>
+          </a>
+        </div>
+
+        <div class="h2-sec">
+          <div class="h2-sechead">
+            <div class="h2-sectitle">科研讲座</div>
+            <a class="h2-more" href="#/student/lectures">更多${icon('right', 14)}</a>
+          </div>
+          <div class="h2-lec">
+            ${lecs.map(() => `
+              <a class="h2-lec-item" href="#/student/lectures">
+                <div class="h2-lec-cover">
+                  <img src="${img('home-lecture')}" alt="">
+                </div>
+                <p>ABROAD-新闻研究-论环保对世界经济政治的影响...</p>
+              </a>`).join('')}
+          </div>
+        </div>
+        <div class="h2-bottom-pad"></div>
       </div>
     </div>`;
   };
-  SLX.views['student/quiz-result'] = function () {
-    const r = D.quizResult;
+
+  /* ================= 录取率测试（设计稿 2-11：引导 → 选择院校 → 选择成绩 → 正在测试 → 报告） ================= */
+  SLX.quizState = SLX.quizState || { step: 'intro', school: '', degree: '本科', lang: 'IELTS', s1: '', s2: '', s3: '' };
+  if (typeof SLX.quizState.step !== 'string') SLX.quizState = { step: 'intro', school: '', degree: '本科', lang: 'IELTS', s1: '', s2: '', s3: '' };
+  SLX.qzHot = ['香港中文大学', '伯克利音乐学院', '范德堡大学', '牛津大学', '剑桥大学', '澳门科技大学', '麻省理工学院', '哈佛大学', '哥伦比亚大学'];
+  SLX.qzShare = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/><path d="M14 4h6v6"/><path d="M20 4l-8 8"/></svg>';
+  SLX.qzGo = function (step) { SLX.quizState.step = step; SLX.render(); window.scrollTo(0, 0); };
+  SLX.qzPickSchool = function (name) { SLX.quizState.school = name || '范德堡大学'; SLX.quizState.step = 'score'; SLX.render(); window.scrollTo(0, 0); };
+  SLX.qzSearch = function () {
+    const el = document.getElementById('qz-search');
+    const v = (el && el.value || '').trim();
+    SLX.qzPickSchool(v || '范德堡大学');
+  };
+  SLX.qzSetDegree = function (d) { SLX.quizState.degree = d; SLX.quizState.lang = d === '本科' ? 'IELTS' : 'TOEFL'; SLX.render(); };
+  SLX.qzSetLang = function (l) { SLX.quizState.lang = l; SLX.render(); };
+  SLX.qzInput = function (k, el) { SLX.quizState[k] = el.value; };
+  SLX.qzStart = function () {
+    SLX.quizState.step = 'testing'; SLX.render(); window.scrollTo(0, 0);
+    clearTimeout(SLX._qzT);
+    SLX._qzT = setTimeout(function () { state.quizDone = true; save(); go('student/quiz-result'); }, 1600);
+  };
+  SLX.qzRestart = function () { SLX.quizState = { step: 'intro', school: '', degree: '本科', lang: 'IELTS', s1: '', s2: '', s3: '' }; go('student/quiz'); };
+
+  SLX.views['student/quiz'] = function () {
+    const q = SLX.quizState;
+    const shareBtn = `<button class="qz-ib" onclick="SLX.toast('已复制测试链接')" aria-label="分享">${SLX.qzShare}</button>`;
+    /* --- 1) 引导页 --- */
+    if (q.step === 'intro') {
+      const feeds = [
+        { av: 'quiz-av1', t: ['酸奶火龙果刚刚测试了'], l: 100, top: 219, tw: 140, tl: 100 },
+        { av: 'quiz-av2', t: ['明天谁做东刚刚测试了', '伯克利音乐学院录取率'], l: 173, top: 272, tw: 130, tl: 38 },
+        { av: 'quiz-av3', t: ['w王泽榕刚刚测试了', '伯克利音乐学院录取率'], l: 162, top: 356, tw: 120, tl: 38 },
+        { av: 'quiz-av4', t: ['用户123456刚刚测试了', '伯克利音乐学院录取率'], l: 175, top: 441, tw: 132, tl: 38 },
+        { av: 'quiz-av5', t: [], l: 325, top: 186, tw: 0, tl: 0, sm: 1 },
+        { av: 'quiz-av6', t: ['赵一铭刚刚测试了'], l: 324, top: 551, tw: 120, tl: 196, sm: 1 }
+      ];
+      return `
+      <div class="qz-page qz-intro">
+        <div class="qz-bigcircle"></div>
+        <span class="qz-dot" style="left:25px;top:120px"></span>
+        <span class="qz-dot" style="left:272px;top:165px"></span>
+        <span class="qz-dot" style="left:80px;top:205px"></span>
+        <span class="qz-dot" style="left:22px;top:505px"></span>
+        <div class="qz-nav">
+          <button class="qz-ib" onclick="SLX.back()" aria-label="返回">${icon('back', 24)}</button>
+          <div class="qz-nav-t">录取率测试</div>
+          <div class="qz-nav-r"><button class="qz-ib" onclick="SLX.toast('已收藏')" aria-label="收藏">${icon('heart', 22)}</button>${shareBtn}</div>
+        </div>
+        ${feeds.map((f) => `<img class="qz-av ${f.sm ? 'sm' : ''}" style="left:${f.l}px;top:${f.top}px" src="${SLX.img(f.av)}" alt="">` + (f.t.length ? `<div class="qz-feed" style="left:${f.tl}px;top:${f.top}px;width:${f.tw}px">${f.t.map((x) => `<span>${x}</span>`).join('')}</div>` : '')).join('')}
+        <img class="qz-planet" src="${SLX.img('quiz-planet')}" alt="">
+        <div class="qz-bottom">
+          <div class="qz-count">有18273893人使用闪留学测试录取率</div>
+          <button class="qz-cta" onclick="SLX.qzGo('pick')">立即测试</button>
+        </div>
+      </div>`;
+    }
+    /* --- 2) 选择院校 --- */
+    if (q.step === 'pick') {
+      return `
+      <div class="qz-page qz-pickpage">
+        <div class="qz-nav">
+          <button class="qz-ib" onclick="SLX.qzGo('intro')" aria-label="返回">${icon('back', 24)}</button>
+          <div class="qz-nav-t">选择院校</div>
+          <div class="qz-nav-r">${shareBtn}</div>
+        </div>
+        <div class="qz-searchwrap">
+          <div class="qz-search">
+            <input id="qz-search" placeholder="请输入您要测试的学校" onkeydown="if(event.key==='Enter')SLX.qzSearch()">
+            <button class="qz-go" onclick="SLX.qzSearch()" aria-label="搜索"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="qz-hot">
+          <div class="qz-hot-t">大家都在测</div>
+          <div class="qz-chips">${SLX.qzHot.map((n) => `<button class="qz-chip" onclick="SLX.qzPickSchool('${n}')">${n}</button>`).join('')}</div>
+        </div>
+      </div>`;
+    }
+    /* --- 3) 选择成绩 --- */
+    if (q.step === 'score') {
+      const isB = q.degree === '本科';
+      const rowScore = isB
+        ? `<div class="qz-row"><span class="qz-lb">高考总分<i>*</i></span><input class="qz-in" placeholder="满分700分" value="${esc(q.s1)}" oninput="SLX.qzInput('s1',this)"></div>
+           <div class="qz-row"><span class="qz-lb">高考成绩<i>*</i></span><input class="qz-in" placeholder="满分100分" value="${esc(q.s2)}" oninput="SLX.qzInput('s2',this)"></div>`
+        : `<div class="qz-row"><span class="qz-lb">学习成绩<i>*</i></span><input class="qz-in" placeholder="满分100分" value="${esc(q.s1)}" oninput="SLX.qzInput('s1',this)"></div>`;
+      return `
+      <div class="qz-page qz-score">
+        <div class="qz-nav">
+          <button class="qz-ib" onclick="SLX.qzGo('pick')" aria-label="返回">${icon('back', 24)}</button>
+          <div class="qz-nav-t">选择成绩</div>
+          <div class="qz-nav-r">${shareBtn}</div>
+        </div>
+        <div class="qz-card qz-school">
+          <img class="qz-crest" src="${SLX.img('school-vanderbilt')}" alt="">
+          <div class="qz-school-i"><b>${esc(q.school || '范德堡大学')}</b><span>Vanderbilt University</span></div>
+          <button class="qz-switch" onclick="SLX.qzGo('pick')">切换院校 <span>▾</span></button>
+        </div>
+        <div class="qz-card qz-form">
+          <div class="qz-row"><span class="qz-lb">申请项目<i>*</i></span>
+            <span class="qz-pick" onclick="SLX.qzSetDegree('${isB ? '硕士' : '本科'}')">${q.degree} <span class="qz-chev">›</span></span>
+          </div>
+          ${rowScore}
+          <div class="qz-row"><span class="qz-lb"><button class="qz-lang" onclick="SLX.qzSetLang('${q.lang === 'IELTS' ? 'TOEFL' : 'IELTS'}')">${q.lang} <span class="qz-chev">▾</span></button><i>*</i></span>
+            <input class="qz-in" placeholder="满分${q.lang === 'IELTS' ? '9' : '120'}分" value="${esc(q.s3)}" oninput="SLX.qzInput('s3',this)">
+          </div>
+        </div>
+        <div class="qz-note">*注释：如果您还未参加相应的考试，可以根据自身的实力评估一个大致的分数。</div>
+        <button class="qz-cta qz-start" onclick="SLX.qzStart()">开始测试</button>
+      </div>`;
+    }
+    /* --- 4) 正在测试 --- */
     return `
-    <div style="min-height:100vh;background:linear-gradient(180deg,#3F3492,#362771 46%,#F7F7F7 46.1%)">
-      ${nav('测试结果', { dark: true })}
-      <div class="page-pad" style="padding-top:8px;color:#fff;padding-bottom:10px;text-align:center">
-        <div class="f13" style="opacity:.85">你的梦校录取率评估</div>
-        <div style="font-size:64px;font-weight:900;line-height:1.1;letter-spacing:-1px">${r.rate}</div>
-        <div class="ytag" style="margin:6px auto 0;display:inline-flex">${esc(r.level)}</div>
+    <div class="qz-page qz-testing">
+      <div class="qz-nav">
+        <button class="qz-ib" onclick="SLX.qzGo('score')" aria-label="返回">${icon('back', 24)}</button>
+        <div class="qz-nav-t"></div>
+        <div class="qz-nav-r">${shareBtn}</div>
       </div>
-      <div class="page-pad" style="padding-top:16px">
-        <div class="card card-strong">
-          <div class="section-title f15" style="margin-bottom:8px">推荐选校梯度</div>
-          ${r.schools.map((s) => { const u = SLX.uid(s.uid); return `<a class="row between" href="#/student/university/${u.id}" style="padding:11px 0;border-bottom:1px solid var(--line)"><div class="row gap8"><span class="tag ${s.level === '冲刺' ? 'tag-o' : s.level === '稳妥' ? 'tag-y' : 'tag-g'}">${s.level}</span><b class="f14">${esc(u.name)}</b><span class="f11 t3">QS ${u.qs}</span></div><div class="row gap4"><b style="color:var(--orange)">${s.prob}</b>${icon('right', 14)}</div></a>`; }).join('')}
+      <div class="qz-ringwrap">
+        <div class="qz-ring"><div class="qz-ring2"><div class="qz-pct">85%</div></div></div>
+        <div class="qz-testing-t">正在测试中...</div>
+        <div class="qz-testing-s">请稍等</div>
+      </div>
+    </div>`;
+  };
+
+  SLX.views['student/quiz-result'] = function () {
+    const shareBtn = `<button class="qz-ib" onclick="SLX.toast('已复制测试链接')" aria-label="分享">${SLX.qzShare}</button>`;
+    const tt = (s) => `<span class="qz-tt">${s}<i></i></span>`;
+    const teachers = [0, 1, 2];
+    const paras1 = '根据提供的信息进行初步评估，再不考虑其他补充材料，例如获奖情况，实习/工作经历，专项技能证书等内容，申请人具有一定的本科阶段成绩，语言成绩尚未充分准备。';
+    const paras2 = '申请人本科成绩区间处于闪留学学历评估B4等级，语言水平处于闪留学语言评估系统的8级。在没有极具说服力的辅助材料作为申请支撑的情况下，对特定小范围的大学具有一定的申请成功率，而较高排名的院校，要求至少闪留学学历评估B2等级，语言成绩最低在6级。';
+    return `
+    <div class="qz-page qz-result">
+      <div class="qz-nav">
+        <button class="qz-ib" onclick="SLX.back()" aria-label="返回">${icon('back', 24)}</button>
+        <div class="qz-nav-t"></div>
+        <div class="qz-nav-r">${shareBtn}</div>
+      </div>
+      <div class="qz-rhead">
+        <div class="qz-rtitle">录取率测试报告</div>
+        <div class="qz-rsub">您的测试结果如下：</div>
+      </div>
+      <img class="qz-chart" src="${SLX.img('quiz-chart')}" alt="">
+      <div class="qz-cards">
+        <div class="qz-card qz-rcard">${tt('测试结果')}<p>${paras1}</p></div>
+        <div class="qz-card qz-rcard">${tt('评估意见')}<p>${paras2}</p></div>
+        <div class="qz-card qz-rcard">${tt('申请建议')}<p>1，申请人尽可能避免DIY申请，导致未能充分向意向院校录取委员会展示自身申请材料，或因材料准备欠佳被录取委员会判定为无效资料。</p><p>2，可以与闪留学教务组老师深入沟通，明确材料优化方向和补充内容，有效提升申请成功率。</p></div>
+        <div class="qz-card qz-rcard qz-tcard">
+          <div class="qz-tcard-t">名师推荐</div>
+          ${teachers.map(() => `<a class="qz-trow" href="#/student/teachers">
+            <img src="${SLX.img('quiz-teacher')}" alt="">
+            <div class="qz-tinfo">
+              <div class="qz-tname"><b>刘亦菲</b><span>${icon('pin', 12)}上海</span></div>
+              <div class="qz-tags"><em>大神</em><span>英美院校百科全书</span><span>百强名校申请专家</span></div>
+              <div class="qz-tline">擅长国家：本国本科硕士/英国本科硕士/中国...</div>
+              <div class="qz-tline">擅长业务：一站式留学规划/专业选择/澳大...</div>
+            </div></a>`).join('')}
         </div>
-        <div class="card card-strong mt12">
-          <div class="section-title f15" style="margin-bottom:8px">提升建议</div>
-          ${r.advice.map((a, i) => `<div class="row gap8" style="padding:6px 0"><span class="num-badge">${i + 1}</span><span class="f13">${esc(a)}</span></div>`).join('')}
-        </div>
-        <div class="row gap10 mt16">
-          <button class="btn btn-ghost" style="flex:1" onclick="SLX.quizState={step:0,answers:[]};SLX.go('student/quiz')">重新测试</button>
-          <button class="btn btn-primary" style="flex:1.4" onclick="SLX.go('student/teachers')">咨询规划师</button>
-        </div>
-        <button class="btn btn-ghost btn-block mt10" onclick="go('home')">返回首页</button>
+        <button class="qz-again" onclick="SLX.qzRestart()">重新测试</button>
       </div>
     </div>`;
   };
@@ -341,6 +476,24 @@
         ${SLX.tr.history.length ? `<div class="section-title f15 mt20">翻译历史</div>${SLX.tr.history.slice(0, 5).map((h) => `<div class="card mt8"><div class="f12 t2 ellipsis">${esc(h.text)}</div><div class="f13 semi mt4 clamp2">${esc(h.out)}</div></div>`).join('')}` : ''}
         <div style="height:20px"></div>
       </div>
+    </div>`;
+  };
+
+  /* ================= 专业库列表（首页 5 宫格入口） ================= */
+  SLX.views['student/majors'] = function () {
+    return `
+    <div class="page">
+      ${nav('专业库')}
+      <div class="page-pad" style="padding-top:12px">
+        <div class="search mb12">${icon('search', 17)}<span class="grow t3">搜索专业名称 / 方向</span></div>
+        ${D.majors.map((m) => `
+          <a class="card row gap12 mb8" href="#/student/major/${m.id}" style="padding:12px">
+            <span class="cell-ic" style="background:${m.color || 'var(--yellow-soft)'};color:#000">${icon('book', 20)}</span>
+            <div class="grow"><b class="f15">${esc(m.name)}</b><div class="f12 t3 ellipsis">${esc(m.en || '')} · ${esc(m.field || '')}</div></div>
+            <span class="tag tag-y">${esc(m.hot || '热门')}</span>
+          </a>`).join('')}
+      </div>
+      <div style="height:16px"></div>
     </div>`;
   };
 })();

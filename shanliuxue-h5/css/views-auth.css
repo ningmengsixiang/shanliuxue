@@ -1,0 +1,287 @@
+/* =====================================================================
+   views-auth.css · 登录 / 身份选择 1:1 还原（设计稿 750×1624，2x）
+   仅本文件使用 .au- 前缀；不改动 app.css。
+   ===================================================================== */
+
+/* 认证页去掉 .frame 为底部 Tab 预留的 64px padding */
+.frame:has(.au-page) { padding-bottom: 0; }
+
+:root {
+  --au-yellow: #FFF202;
+  --au-yellow-hero: #FFF321;
+  --au-ink: #000000;
+  --au-title: #1A1A1A;
+  --au-sub: #666666;
+  --au-placeholder: #B6B6B6;
+  --au-link: #5192FF;
+  --au-disabled-bg: #FFFCCC;
+  --au-disabled-tx: #9B9A86;
+  --au-radius-input: 16px;
+  --au-radius-card: 16px;
+  --au-radius-btn: 14px;
+}
+.au-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: var(--au-title);
+  background: linear-gradient(180deg, #FFFCCC 0%, #FFFDE3 30%, #FFFEF7 55%, #FFFFFF 74%);
+  overflow: hidden;
+}
+
+/* ---------- 通用：顶部返回 ---------- */
+.au-nav {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+.au-back {
+  width: 36px; height: 36px; margin-left: 4px;
+  display: grid; place-items: center;
+  border: 0; background: transparent; padding: 0; color: #000;
+  cursor: pointer;
+}
+.au-back .ic { width: 26px; height: 26px; stroke-width: 2.2; }
+.au-nav-title {
+  font-size: 22px; font-weight: 800; color: #000; letter-spacing: .2px;
+  margin-left: 6px;
+}
+
+/* ---------- 通用：Logo / 标题 / 输入框 ---------- */
+.au-logo {
+  width: 45px; height: 45px; display: block;
+  border-radius: 12px;
+}
+.au-title {
+  font-size: 21px; font-weight: 800; color: #000; letter-spacing: .2px;
+  margin: 0;
+}
+.au-fields { margin-top: 26px; }
+.au-field {
+  display: flex; align-items: center;
+  height: 48px;
+  background: #FFFFFF;
+  border-radius: var(--au-radius-input);
+  padding: 0 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.03);
+}
+.au-field input {
+  flex: 1; min-width: 0; height: 100%;
+  border: 0; outline: 0; background: transparent;
+  font-size: 16px; color: #000; letter-spacing: .2px;
+}
+.au-field input::placeholder { color: var(--au-placeholder); }
+.au-code-btn {
+  flex: none; border: 0; background: transparent; padding: 6px 0 6px 12px;
+  font-size: 15px; font-weight: 600; color: #000; white-space: nowrap; cursor: pointer;
+}
+.au-code-btn:disabled { color: #B6B6B6; }
+.au-forgot {
+  flex: none; border: 0; background: transparent; padding: 6px 0 6px 12px;
+  font-size: 15px; font-weight: 500; color: var(--au-link); white-space: nowrap; cursor: pointer;
+}
+.au-note {
+  margin: 2px 2px 0;
+  font-size: 14px; line-height: 1.5; color: var(--au-sub);
+}
+.au-hint {
+  margin: 16px 2px 0;
+  font-size: 13px; line-height: 1.5; color: var(--au-sub);
+}
+
+/* ---------- 主按钮 ---------- */
+.au-btn {
+  width: 100%; height: 46px;
+  border: 0; border-radius: var(--au-radius-btn);
+  background: var(--au-yellow); color: #000;
+  font-size: 18px; font-weight: 800; letter-spacing: 1px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer; transition: transform .06s, background .15s;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .09);
+}
+.au-btn:active { transform: scale(.985); background: #FFE600; }
+.au-btn[disabled], .au-btn.is-disabled {
+  background: var(--au-disabled-bg); color: var(--au-disabled-tx);
+  box-shadow: none; pointer-events: none;
+}
+.au-btn .au-arrow { width: 22px; height: 22px; }
+
+/* ---------- 协议 ---------- */
+.au-agree {
+  margin-top: auto;
+  display: flex; align-items: flex-start; gap: 9px;
+  padding: 24px 38px calc(42px + env(safe-area-inset-bottom));
+  font-size: 11.5px; line-height: 1.75; color: #9A9A9A;
+  cursor: pointer;
+}
+.au-agree a { white-space: nowrap; }
+.au-agree .au-check {
+  flex: none; width: 17px; height: 17px; margin-top: 3px;
+  border: 1.5px solid #C7C7C7; border-radius: 50%;
+  background: #fff; display: grid; place-items: center;
+}
+.au-agree .au-check svg { width: 11px; height: 11px; color: var(--au-yellow); opacity: 0; }
+.au-agree.on .au-check { background: #000; border-color: #000; }
+.au-agree.on .au-check svg { opacity: 1; }
+.au-agree a { color: var(--au-link); text-decoration: none; }
+.au-agree.shake { animation: au-shake .32s; }
+@keyframes au-shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+/* =====================================================================
+   1-1-1 登录入口
+   ===================================================================== */
+.au-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.au-entry {
+  background: linear-gradient(180deg,
+    #FFF202 0%, #FFF43A 18%, #FFF88E 40%,
+    #FFFBBC 56%, #FFFEF2 68%, #FFFFFF 78%);
+  padding: calc(20px + env(safe-area-inset-top)) 25px 0;
+}
+.au-entry-card {
+  display: block; width: 100%; height: auto;
+  border-radius: 20px;
+}
+.au-entry-btn {
+  margin: 34px 0 0;
+  height: 50px; border-radius: 16px;
+  font-size: 19px; letter-spacing: 2px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.10);
+}
+.au-entry-foot { height: calc(40px + env(safe-area-inset-bottom)); flex: none; }
+
+/* =====================================================================
+   1-1-2 一键登录底部弹层
+   ===================================================================== */
+.au-mask {
+  position: fixed; inset: 0; z-index: 40;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: au-fade .2s ease;
+}
+@keyframes au-fade { from { opacity: 0; } to { opacity: 1; } }
+.au-sheet {
+  width: 100%; max-width: 430px;
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  padding: 16px 30px calc(30px + env(safe-area-inset-bottom));
+  position: relative;
+  animation: au-up .28s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes au-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.au-sheet-close {
+  position: absolute; top: 18px; right: 20px;
+  width: 34px; height: 34px; border: 0; background: transparent;
+  display: grid; place-items: center; color: #1A1A1A; cursor: pointer;
+}
+.au-sheet-close .ic { width: 26px; height: 26px; stroke-width: 2.2; }
+.au-sheet-logo { width: 50px; height: 50px; border-radius: 13px; margin: 26px auto 0; display: block; }
+.au-sheet-phone {
+  text-align: center; margin-top: 22px;
+  font-size: 27px; font-weight: 800; letter-spacing: 1px; color: #000;
+}
+.au-sheet-carrier {
+  text-align: center; margin-top: 9px;
+  font-size: 14px; color: #9A9A9A;
+}
+.au-sheet .au-btn { margin-top: 34px; height: 50px; border-radius: 16px; font-size: 19px; }
+.au-sheet-other {
+  margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 20px;
+}
+.au-sheet-other button {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 0; background: transparent; padding: 4px 0;
+  font-size: 15px; color: #333; cursor: pointer;
+}
+.au-sheet-other .ic { width: 20px; height: 20px; stroke-width: 1.9; }
+.au-sheet-sep { width: 1px; height: 16px; background: #DDD; }
+.au-sheet-agree {
+  margin-top: 30px; padding: 0;
+  font-size: 12px; line-height: 1.7;
+}
+
+/* =====================================================================
+   1-1-3 / 1-1-4 验证码 / 密码登录
+   ===================================================================== */
+.au-auth-body {
+  flex: 1;
+  display: flex; flex-direction: column;
+  padding: 0 38px;
+}
+.au-auth-head { padding-top: 52px; }
+.au-auth-head .au-logo { margin-bottom: 20px; }
+.au-auth-head .au-title { margin-bottom: 4px; }
+.au-auth-body .au-fields { margin-top: 26px; }
+.au-auth-body .au-submit { margin-top: 30px; }
+.au-pwd-submit { margin-top: 22px !important; }
+
+/* 忘记密码 / 重置密码：顶部导航 + 大留白 */
+.au-reset-body { padding: 0 38px; flex: 1; display: flex; flex-direction: column; }
+.au-reset-body .au-fields { margin-top: 76px; }
+.au-reset-body .au-btn { margin-top: 26px; }
+.au-reset-body .au-hint { margin-top: 18px; }
+
+/* =====================================================================
+   身份选择
+   ===================================================================== */
+.au-identity {
+  background: linear-gradient(180deg, #FFFCCC 0%, #FFFDE6 34%, #FFFFFF 66%);
+  padding: calc(72px + env(safe-area-inset-top)) 34px 0;
+}
+.au-id-head { text-align: center; }
+.au-id-title {
+  width: 193px; max-width: 78%; height: auto; display: block; margin: 0 auto;
+}
+.au-id-sub {
+  margin-top: 12px;
+  font-size: 17px; font-weight: 500; color: #000; letter-spacing: .5px;
+}
+.au-id-grid {
+  margin-top: 46px;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 15px 12px;
+}
+.au-id-card {
+  height: 132px;
+  background: #FFFFFF;
+  border-radius: var(--au-radius-card);
+  box-shadow: 0 8px 22px rgba(0,0,0,.055);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 15px;
+  border: 0; padding: 10px 4px; cursor: pointer;
+  transition: transform .08s, background .15s, box-shadow .15s;
+}
+.au-id-card:active { transform: scale(.97); }
+.au-id-card img { height: 44px; width: auto; max-width: 52px; object-fit: contain; }
+.au-id-card span {
+  font-size: 15px; font-weight: 600; color: #333; white-space: nowrap;
+}
+.au-id-card.on {
+  background: var(--au-yellow);
+  box-shadow: 0 8px 22px rgba(255, 214, 0, .35);
+}
+.au-id-cta {
+  margin-top: auto;
+  margin-bottom: calc(50px + env(safe-area-inset-bottom));
+  height: 48px; border-radius: 15px; font-size: 17px; letter-spacing: .5px;
+}
+.au-id-cta .au-arrow { width: 22px; height: 22px; }
+
+/* 小屏（≤360）微调 */
+@media (max-height: 700px) {
+  .au-entry-card { max-height: 46vh; object-fit: contain; }
+  .au-id-grid { margin-top: 28px; }
+  .au-id-card { height: 118px; }
+}
