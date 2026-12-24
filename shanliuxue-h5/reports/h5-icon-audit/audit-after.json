@@ -1,0 +1,56 @@
+{
+ "routes": 49,
+ "checks": 98,
+ "imgStats": {
+  "A": {
+   "n": 0,
+   "routes": []
+  },
+  "B": {
+   "n": 0,
+   "routes": []
+  },
+  "C": {
+   "n": 0,
+   "routes": []
+  },
+  "D": {
+   "n": 0,
+   "routes": []
+  },
+  "E": {
+   "n": 0,
+   "routes": []
+  },
+  "F": {
+   "n": 0,
+   "routes": []
+  },
+  "W": {
+   "n": 2,
+   "routes": [
+    "student/orders",
+    "student/orders"
+   ]
+  }
+ },
+ "fail": [],
+ "warn": [
+  {
+   "route": "student/orders",
+   "vp": "390x844",
+   "warn": true,
+   "issues": [
+    "IMGWARN×1: t1 头像 alt 未含姓名「陈墨」（可能是商品/场景缩略图覆盖）：资深名师 1 对 1 咨询（60 分钟） @span.uni-logo.uni-real"
+   ]
+  },
+  {
+   "route": "student/orders",
+   "vp": "375x812",
+   "warn": true,
+   "issues": [
+    "IMGWARN×1: t1 头像 alt 未含姓名「陈墨」（可能是商品/场景缩略图覆盖）：资深名师 1 对 1 咨询（60 分钟） @span.uni-logo.uni-real"
+   ]
+  }
+ ]
+}

@@ -183,8 +183,14 @@
 .so-topic-ava-stack { display: flex; margin: 10px 0; }
 .so-topic-ava-stack span {
   width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff;
-  display: grid; place-items: center; font-size: 10px; color: #333; margin-left: -8px; font-weight: 800;
+  display: grid; place-items: center; font-size: 10px; color: #1A1A1A; margin-left: -8px; font-weight: 800;
 }
+.so-topic-ava-stack span:nth-child(6n+1) { background: #C9D6E8; }
+.so-topic-ava-stack span:nth-child(6n+2) { background: #D8E8D0; }
+.so-topic-ava-stack span:nth-child(6n+3) { background: #E6D5F0; }
+.so-topic-ava-stack span:nth-child(6n+4) { background: #D0E8E4; }
+.so-topic-ava-stack span:nth-child(6n+5) { background: #F6D9C8; }
+.so-topic-ava-stack span:nth-child(6n+6) { background: #F2E3A8; }
 .so-topic-ava-stack span:first-child { margin-left: 0; }
 .so-topic-intro {
   font-size: 12px; line-height: 1.6; opacity: .94; margin: 0;
@@ -205,6 +211,9 @@
 .so-topic-text { font-size: 13px; color: #555; line-height: 1.7; margin: 0 0 10px; }
 .so-topic-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
 .so-topic-imgs img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+/* 三图：左大图（封面）+ 右侧两张小图，首图面积确定最大且唯一 */
+.so-topic-imgs.n3 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.so-topic-imgs.n3 img:first-child { grid-row: span 2; aspect-ratio: auto; height: 100%; }
 .so-topic-meta { display: flex; align-items: center; gap: 18px; color: #999; font-size: 12px; }
 .so-meta-ic { display: inline-flex; align-items: center; gap: 4px; }
 
@@ -408,7 +417,9 @@
 /* ---------- 咨询记录 ---------- */
 .so-consult-list { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .so-consult-card { display: flex; gap: 12px; background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.04); cursor: pointer; }
-.so-consult-card > img { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; flex: none; }
+.so-consult-card > img, .so-consult-card > .so-consult-ava { width: 72px; height: 72px; border-radius: 14px; object-fit: cover; flex: none; }
+.so-consult-card > .so-consult-ava { border-radius: 50%; }
+.so-consult-card > .so-consult-ava.tch-avatar[data-logo="real"] img { object-fit: cover; }
 .so-consult-card b { font-size: 15px; font-weight: 900; }
 .so-consult-time { font-size: 12px; color: #B0B0B0; margin: 5px 0 8px; }
 .so-consult-card p { font-size: 13px; color: #777; margin: 0; }
@@ -569,9 +580,9 @@
 .so-tr-mini.chat { background: #F04438; color: #fff; }
 .so-tr-bottom .so-btn-y { height: 48px; }
 
-/* 话题头：整图（含文案）+ 透明热区 */
-.so-topic-hero { height: auto; overflow: visible; line-height: 0; }
-.so-topic-hero > img { height: auto; object-fit: fill; display: block; }
+/* 话题头：t1 整图（含文案）+ 透明热区；其他话题走固定高度封面 + 遮罩信息层 */
+.so-topic-hero.baked { height: auto; overflow: visible; line-height: 0; }
+.so-topic-hero.baked > img { height: auto; object-fit: fill; display: block; }
 .so-hot { position: absolute; background: transparent; border: 0; padding: 0; cursor: pointer; }
 .so-hot-back { left: 1.5%; top: 6%; width: 9%; height: 11%; }
 .so-hot-star { right: 25%; top: 5.5%; width: 8%; height: 11%; }

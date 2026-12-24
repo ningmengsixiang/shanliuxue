@@ -33,6 +33,22 @@
 }
 .tc-avatar-lg { width: 46px; height: 46px; font-size: 17px; }
 .tc-avatar-xl { width: 58px; height: 58px; font-size: 21px; }
+/* 字母头像：与公共 mono 徽章统一（正圆、无描边、--mono-bg 取色、SVG 缩放由容器负责） */
+.tc-mono-ava {
+  border: 0; background: var(--mono-bg, #FFF202);
+  display: inline-grid; place-items: center; line-height: 1;
+}
+.tc-avatar.tc-mono-ava { font-weight: 900; }
+/* 名师头像（公共 uni-logo 输出）在老师端各尺寸容器内铺满 */
+.tc-card-avatar.uni-logo,
+.tc-pd-ava.uni-logo,
+.tc-cm-ava.uni-logo,
+.tc-avatar-lg.uni-logo,
+.tc-avatar-xl.uni-logo,
+.tc-chat-ava.uni-logo,
+.tc-bb-ava.uni-logo { border: 0; }
+.tc-ai-school > .uni-logo { width: 50px; height: 50px; flex: none; }
+.tc-ai-school > .uni-real { border: 0; }
 
 .tc-tag {
   display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px;

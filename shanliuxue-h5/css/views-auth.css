@@ -264,7 +264,11 @@
   transition: transform .08s, background .15s, box-shadow .15s;
 }
 .au-id-card:active { transform: scale(.97); }
-.au-id-card img { height: 44px; width: auto; max-width: 52px; object-fit: contain; }
+/* 6 个身份图标原始比例/像素不一（47/41/49/52/44/37 ×44），统一 48×48 视觉框 + contain，
+   卡片本身 flex 纵向居中，保证图标与文案间距一致、不被拉伸变形 */
+.au-id-card img {
+  width: 48px; height: 48px; object-fit: contain; flex: none;
+}
 .au-id-card span {
   font-size: 15px; font-weight: 600; color: #333; white-space: nowrap;
 }
@@ -465,16 +469,33 @@ a.h2-case-card { display: block; }
 .cpa-box { background: #fff; border-radius: 18px; width: 100%; max-height: 88vh; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
 body.au-modal-open .au-mask { display: none; }
 
-/* 首页排名 CSS 徽标（替代固定 2025 角标图） */
-.h2-rank .h2-rank-logo {
-  flex: none; width: 48px; height: 48px; border-radius: 12px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: linear-gradient(135deg,#FF8A3D,#F05A28); color: #fff; line-height: 1;
-  font-weight: 900; font-size: 13px; letter-spacing: .3px;
+/* 首页排名：公共 SLX.rankPlate 文本牌（QS 橙 / THE 蓝 / USN 绿），此处仅保留首页尺寸覆盖；
+   旧版渐变与「2026」年份角标样式已废弃（配色统一由 .rk-qs/.rk-the/.rk-usn 提供） */
+.h2-rank .h2-rank-logo.rk-plate {
+  width: 48px; height: 48px; border-radius: 12px; font-size: 14px;
+  flex-direction: row; color: #fff;
 }
-.h2-rank .h2-rank-logo i { display: block; font-style: normal; font-size: 8.5px; font-weight: 700; opacity: .92; margin-top: 4px; line-height: 1; }
-.h2-rank .h2-rank-logo.the { background: linear-gradient(135deg,#3D7BF5,#1E4FD8); }
-.h2-rank .h2-rank-logo.usn { background: linear-gradient(135deg,#2FA86B,#137A4A); }
+/* 覆盖 app.css `.h2-rank span{color:#9A9A9A}`，保证文本牌文字为白色 */
+.h2-rank .h2-rank-logo.rk-plate b { color: #fff; }
+
+/* 首页热门院校：校徽由 <img> 改为 SLX.uniLogo 容器，沿用原绝对定位/62×62 圆形白底阴影 */
+.h2-school .h2-sc .uni-logo.h2-sc-logo {
+  position: absolute; left: 50%; top: -30px; transform: translateX(-50%);
+  width: 62px; height: 62px; border-radius: 50%;
+  background: #fff; border: 0; box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+/* 旧 `.h2-school .h2-sc img` 绝对定位规则会落到容器内的 img 上（相对 span 再偏移），重置为填充 */
+.h2-school .h2-sc .uni-logo.h2-sc-logo > img {
+  position: static; top: auto; left: auto; transform: none;
+  width: 100%; height: 100%; border-radius: 50%;
+  background: transparent; box-shadow: none; object-fit: cover;
+}
+
+/* quiz 报告「名师与讲座推荐」：SLX.teacherAvatar 容器沿用原 46×46 圆形头像尺寸 */
+.qd-trow .uni-logo.qd-tavatar { width: 46px; height: 46px; border-radius: 50%; border: 0; }
+
+/* quiz 成绩页主目标院校：SLX.uniLogo 沿用原 40×40 圆形白底（app.css .qz-crest 已给尺寸） */
+.qz-school .uni-logo.qz-crest { border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 .cpa-cover img { width: 100%; display: block; }
 .cpa-body { padding: 16px 18px calc(18px + env(safe-area-inset-bottom)); }
 .cpa-body h3 { margin: 0; font-size: 18px; font-weight: 800; }

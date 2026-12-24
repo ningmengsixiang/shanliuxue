@@ -1,6 +1,6 @@
 # 闪留学 H5 原型 · 演示说明（DEMO-GUIDE）
 
-> 版本：v1.0.0（2026-12-24，DEMO READY 全站打磨）｜ 工程：`shanliuxue-h5/` ｜ 在线应用：`app_17mjhq2jgz6`
+> 版本：v1.1.0（2026-12-24，图片/图标规范专项）｜ 工程：`shanliuxue-h5/` ｜ 在线应用：`app_17mjhq2jgz6`
 > 交付物：单文件 `dist/index.html`（`python3 build.py` 内联生成，图片走平台托管 URL）。
 > 形态：纯前端 Mock + `localStorage` 演示数据，**不接后端**；刷新不丢演示进度，可一键重置。
 
@@ -175,7 +175,10 @@
 3. 图片素材使用平台托管 URL（`js/assets.js`）；无设计稿的页面使用色块+首字头像/封面规则，不依赖外部图床。
 4. 仅适配移动端视口（375×812 / 390×844 基准，最大宽 430px 居中），未做平板/桌面单独布局。
 5. 招生项目报名生成的订单同时写入 `state.extOrders` 与 `D.orders`，确保「我的订单」立即可见；后续若统一订单模型可收口到同一数据结构。
-6. 翻译为 15 条常用留学短语词典 + 法/德/西/意/俄兜底规则；院校 logo 使用既有托管素材循环，并非按校逐一精确匹配（不裂图、无空 src）。
+6. 翻译为 15 条常用留学短语词典 + 法/德/西/意/俄兜底规则。
+7. **校徽**：设计稿仅提供 5 所院校真校徽（范德堡 / 布里斯托 / 卡尔加里 / 萨塞克斯 / 林肯，已重裁为 96×96 透明圆徽）；其余院校按 `SLX.UNI_MARKS` 显示品牌字母徽章（HAR / MIT / OXF / STA / NUS / SYD / UOT / HKU / LSE / ICL / MEL / COL，未知「校」），**不再循环套用别校 logo**。院校详情图集与 hero 的 3 张通用校园照为 illustrative 素材。
+8. **名师头像**：t1 陈墨为真人照片（`quiz-teacher`），t2–t6 为各自主题色 + 姓氏首字徽章；订单/消息/聊天/咨询记录/收藏/预约等同一实体同一头像。
+9. **封面**：讲座 6 张 `cover-lecture-N`、圈子 15 条 `cover-post-N`、话题 t2–t4 `cover-topic-N`、老师端 feed 6 张 `cover-feed-N` 均为一一对应的实体专属封面（生成素材，无文字/logo）。
 
 ---
 
@@ -183,5 +186,5 @@
 
 | 工具 | 命令 | 通过标准 |
 | --- | --- | --- |
-| 全站审计 | `node tools/audit.js --port 9904 --shots /tmp/slx-audit-final` | `AUDIT PASS`：49 路由 × 2 视口（390×844 / 375×812），0 渲染错误 / 0 空页 / 0 `undefined|NaN` / 0 裂图 / 0 溢出 / 0 JS error / 0「演示」占位入口 |
+| 全站审计 | `node tools/audit.js --port 9904 --shots /tmp/slx-audit-final --json out.json` | `AUDIT PASS`：49 路由 × 2 视口（390×844 / 375×812），0 渲染错误 / 0 空页 / 0 `undefined|NaN` / 0 裂图 / 0 溢出 / 0 JS error / 0「演示」占位入口，且图片/图标专项 **A–F 全 0**（A 校徽·老师·排名牌映射唯一 / B 图片不变形 / C 图标+文案居中 ≤1.25px / D tabbar 对齐 / E 列表不共用大图 / F 封面唯一） |
 | 端到端冒烟 | `rm -rf /tmp/slx-h5-chrome-profile && node tools/smoke.js http://127.0.0.1:5199/index.html /tmp/shot.png` | `SMOKE PASS`：49 路由逐页 + 老师端 **28** 条 + 全站交互链路 **29** 条（登录/首页/探索/排名/项目下单/预约/测验/圈子/订单支付/聊天/AI/翻译/持久化/重置），0 JS 错误 |

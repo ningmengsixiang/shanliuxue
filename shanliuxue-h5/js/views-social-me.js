@@ -16,6 +16,33 @@
   const commentCount = (...a) => SLX.so.commentCount(...a);
   const isStar = (...a) => SLX.so.isStar(...a);
 
+  /* 头像/缩略图实体映射：名师 → SLX.teacherAvatar（t1 真人，其余字母徽章）；
+     院校 → SLX.uniLogo（真校徽/字母徽章）；订单缩略图 alt 统一用订单名 */
+  function thumbAlt(html, alt) {
+    const a = SLX.esc(alt || '');
+    return html
+      .replace(/\salt="[^"]*"/, ' alt="' + a + '"')
+      .replace(/aria-label="[^"]*"/, 'aria-label="' + a + '"');
+  }
+  function orderThumb(o) {
+    const text = [o.name, o.teacher, o.time, o.desc].filter(Boolean).join(' ');
+    const teachers = D.teachers || [];
+    const t = teachers.find((x) => x.name && text.indexOf(x.name) >= 0) ||
+      (o.teacherId ? teachers.filter((x) => x.id === o.teacherId)[0] : null);
+    if (t) return thumbAlt(SLX.teacherAvatar(t, 'so-order-thumb'), o.name);
+    let u = o.uid ? SLX.uid(o.uid) : null;
+    if (!u) u = (D.universities || []).find((x) => x.name && text.indexOf(x.name) >= 0);
+    if (u) return thumbAlt(SLX.uniLogo(u, 'so-order-thumb'), o.name);
+    // 学分转化等无院校/名师实体的通用服务单：品牌化「校」字母徽章
+    return thumbAlt(SLX.uniLogo(null, 'so-order-thumb'), o.name);
+  }
+  // 会话/聊天头像：能匹配到名师（如陈墨）时走 teacherAvatar，其余联系人保留字母头像
+  function chatAvatar(c, sizeCls, logoCls) {
+    const t = (D.teachers || []).find((x) => c && c.name && x.name && c.name.indexOf(x.name) >= 0);
+    if (t) return SLX.teacherAvatar(t, logoCls || ('so-chat-ava ' + (sizeCls || '')));
+    return ava(c.avatar, sizeCls, c.color);
+  }
+
   /* ================= 通用：状态初始化 / 工具 ================= */
   function pad2(n) { return ('0' + n).slice(-2); }
   function todayStr(d) {
@@ -126,7 +153,7 @@
           const last = state.chatLast[c.id] || c.last || '';
           return `
           <div class="so-msg-row" onclick="SLX.go('student/chat/${c.id}')">
-            <span class="so-msg-ic">${ava(c.avatar, 'lg', c.color)}${unread ? `<i class="mc-badge">${unread > 99 ? '99+' : unread}</i>` : ''}</span>
+            <span class="so-msg-ic">${chatAvatar(c, 'lg', 'so-msg-ava')}${unread ? `<i class="mc-badge">${unread > 99 ? '99+' : unread}</i>` : ''}</span>
             <div class="grow">
               <div class="so-msg-top"><b>${esc(c.name)}</b><span>${esc(c.time || '')}</span></div>
               <p>${esc(last)}</p>
@@ -327,7 +354,7 @@
     <div class="so-page so-chat mc-chat">
       <div class="so-chat-nav">
         <button class="so-back" onclick="SLX.back()" aria-label="返回">${icon('back', 24)}</button>
-        ${isAI ? `<img class="so-chat-ava" src="${img('so-ai-robot')}" alt="">` : ava(c.avatar, 'sm', c.color)}
+        ${isAI ? `<img class="so-chat-ava" src="${img('so-ai-robot')}" alt="小闪">` : chatAvatar(c, 'sm', 'so-chat-ava')}
         <b>${esc(c.name)}</b>
         <span class="grow"></span>
         ${id === 'ch1' ? '<button class="so-chat-test" onclick="SLX.go(\'student/quiz\')">录取率测试</button>' : ''}
@@ -341,9 +368,9 @@
           if (m.from === 'ai') {
             return `<div class="so-bubble ai"><img class="so-bb-ava" src="${img('so-ai-robot')}" alt=""><div class="mc-bb-wrap"><div class="so-bb">${esc(m.text).replace(/\n/g, '<br>')}</div>${m.actions ? `<div class="mc-bb-acts">${m.actions.map((a) => `<button class="mc-bb-btn" onclick="SLX.go('${a.route}')">${esc(a.label)}</button>`).join('')}</div>` : ''}</div></div>`;
           }
-          return `<div class="so-bubble other">${ava(c.avatar, 'sm', c.color)}<div class="mc-bb-wrap"><div class="so-bb">${esc(m.text).replace(/\n/g, '<br>')}</div>${m.actions ? `<div class="mc-bb-acts">${m.actions.map((a) => `<button class="mc-bb-btn" onclick="SLX.go('${a.route}')">${esc(a.label)}</button>`).join('')}</div>` : ''}</div></div>`;
+          return `<div class="so-bubble other">${chatAvatar(c, 'sm', 'so-bb-ava')}<div class="mc-bb-wrap"><div class="so-bb">${esc(m.text).replace(/\n/g, '<br>')}</div>${m.actions ? `<div class="mc-bb-acts">${m.actions.map((a) => `<button class="mc-bb-btn" onclick="SLX.go('${a.route}')">${esc(a.label)}</button>`).join('')}</div>` : ''}</div></div>`;
         }).join('') : `<div class="so-empty"><img src="${img('so-empty-msg')}" alt=""><b>开始聊天吧</b><p>发送第一条消息</p></div>`}
-        ${typing ? `<div class="so-bubble other">${ava(c.avatar, 'sm', c.color)}<div class="so-bb mc-typing"><i></i><i></i><i></i></div></div>` : ''}
+        ${typing ? `<div class="so-bubble other">${chatAvatar(c, 'sm', 'so-bb-ava')}<div class="so-bb mc-typing"><i></i><i></i><i></i></div></div>` : ''}
       </div>
       <div class="mc-chat-quick">
         ${quick.map((q) => `<button class="so-hash-chip" onclick="SLX.mcChatQuick('${id}', this.dataset.q)" data-q="${esc(q)}">${esc(q)}</button>`).join('')}
@@ -900,6 +927,16 @@
     }));
     return booked.concat(orders).concat(seed);
   }
+  // 咨询记录按 teacherId 解析名师：头像走 SLX.teacherAvatar，显示名师姓名（消除同一咨询插画重复与「学员名+老师」语义冲突）
+  function consultTeacher(c) {
+    const ts = D.teachers || [];
+    const t = ts.filter((x) => x.id === (c && c.teacherId))[0];
+    return t || { id: (c && c.teacherId) || '', name: (c && c.name) || '预约顾问', color: '#FFF202' };
+  }
+  function consultName(c) {
+    const t = consultTeacher(c);
+    return t.id && t.name ? t.name + '老师' : ((c && c.name) || '预约顾问');
+  }
   SLX.mcOpenConsult = function (id) {
     const c = consultList().filter((x) => x.id === id)[0];
     if (!c) return;
@@ -907,9 +944,9 @@
       <div class="mc-sheet-body">
         <div class="mc-modal-h"><b>咨询详情</b><button class="mc-x" onclick="SLX.closeModal()">${icon('close', 18)}</button></div>
         <div class="mc-consult-detail">
-          <img src="${img(c.img)}" alt="">
+          ${SLX.teacherAvatar(consultTeacher(c), 'mc-consult-ava')}
           <div class="grow">
-            <b>${esc(c.name)}</b>
+            <b>${esc(consultName(c))}</b>
             <div class="mc-consult-time">${esc(c.time)}</div>
             <span class="tag ${c.status === '已完成' ? 'tag-g' : 'tag-o'}">${esc(c.status)}</span>
           </div>
@@ -933,9 +970,9 @@
       <div class="so-consult-list">
         ${list.length ? list.map((c) => `
           <div class="so-consult-card" data-id="${esc(c.id)}" onclick="SLX.mcOpenConsult('${esc(c.id)}')">
-            <img src="${img(c.img)}" alt="">
+            ${SLX.teacherAvatar(consultTeacher(c), 'so-consult-ava')}
             <div class="grow">
-              <div class="mc-consult-top"><b>${esc(c.name)}</b><span class="tag ${c.status === '已完成' ? 'tag-g' : 'tag-o'}">${esc(c.status)}</span></div>
+              <div class="mc-consult-top"><b>${esc(consultName(c))}</b><span class="tag ${c.status === '已完成' ? 'tag-g' : 'tag-o'}">${esc(c.status)}</span></div>
               <div class="so-consult-time">${esc(c.time)}</div>
               <p>${esc(c.desc)}</p>
             </div>
@@ -976,7 +1013,7 @@
         ${unis.map((u) => `
           <div class="so-fav-card">
             <a href="#/student/university/${u.id}" class="grow mc-fav-main">
-              ${SLX.uniCover(u)}
+              ${SLX.uniLogo(u, 'so-fav-logo')}
               <div class="grow" style="min-width:0">
                 <b class="ellipsis">${esc(u.name)}</b>
                 <div class="ellipsis so-sub">${esc(u.en)}</div>
@@ -1017,7 +1054,7 @@
       body = list.length ? `<div class="so-fav-list">${list.map((t) => `
         <div class="so-fav-card">
           <a href="#/student/teacher/${t.id}" class="grow mc-fav-main">
-            ${ava(t.name, 'lg', t.color)}
+            ${SLX.teacherAvatar(t, 'so-fav-teacher')}
             <div class="grow" style="min-width:0">
               <b class="ellipsis">${esc(t.name)} · ${esc(t.title)}</b>
               <div class="so-sub">${esc(t.school)} · 评分 ${esc(t.rating)}</div>
@@ -1150,6 +1187,7 @@
           return `
           <div class="so-choice-card mc-choice">
             <span class="so-rank">#${u.qs || (120 + i)}</span>
+            ${SLX.uniLogo(u, 'so-choice-logo')}
             <a href="#/student/university/${u.id}" class="grow" style="min-width:0">
               <b class="ellipsis">${esc(u.name)}</b>
               <p>${esc(u.country)} · ${esc(u.city)} · 已有 ${163 + i * 17} 人选择</p>
@@ -1345,7 +1383,7 @@
               <b class="${cls}">${esc(st)}</b>
             </div>
             <div class="so-order-goods">
-              <img src="${img('so-order-goods')}" alt="">
+              ${orderThumb(o)}
               <div class="grow">
                 <h4>${esc(o.name)}</h4>
                 <div class="so-order-time">${esc(o.time || '')}${o.teacher ? ' · ' + esc(o.teacher) : ''}</div>
@@ -1531,8 +1569,8 @@
     }
     const asks = AI_QUESTION_PAGES[state.aiQuickOffset || 0];
     const schools = [
-      { logo: 'school-vanderbilt', name: '范德堡大学', en: 'Vanderbilt University', world: '248', region: '25' },
-      { logo: 'school-calgary', name: '卡尔加里大学', en: 'University of Calgary', world: '200+', region: '10' }
+      { uid: 'u6', name: '范德堡大学', en: 'Vanderbilt University', world: '248', region: '25' },
+      { uid: 'u102', name: '卡尔加里大学', en: 'University of Calgary', world: '200+', region: '10' }
     ];
     const cats = ['留学问答', '学校推荐', '热门专业', '费用咨询'];
     return `
@@ -1580,8 +1618,8 @@
       <div class="so-ai-rec">
         <h2>AI推荐学校<span class="so-spark"></span></h2>
         ${schools.map((s) => `
-          <a class="so-ai-school" href="#/student/university/u6">
-            <img src="${img(s.logo)}" alt="">
+          <a class="so-ai-school" href="#/student/university/${s.uid}">
+            ${SLX.uniLogo(s.uid, 'so-ai-logo')}
             <div class="grow">
               <b>${s.name}</b>
               <p class="so-en">${s.en}</p>

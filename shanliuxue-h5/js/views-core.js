@@ -34,10 +34,10 @@
     return `
     <div class="auth">
       <div class="auth-hero">
-        <div class="auth-logo"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TeRNbAciMolCqMxpqgTcqGltnCf" alt="闪留学"><span>闪留学</span></div>
+        <div class="auth-logo"><img src="${SLX.img('auth-logo')}" alt="闪留学"><span>闪留学</span></div>
         <h1>留学路上，<br>有<i style="color:#000;font-style:normal;background:#111;color:var(--yellow);padding:0 6px;border-radius:6px">小闪</i>陪你</h1>
         <p style="max-width:236px;line-height:1.55">院校查询 · AI 规划 · 名师咨询，一站式留学助手</p>
-        <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" alt="小闪" style="position:absolute;right:6px;bottom:-8px;width:132px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))">
+        <img src="${SLX.img('xiaoshan-yellow')}" alt="小闪" style="position:absolute;right:6px;bottom:-8px;width:132px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))">
       </div>
       <div class="auth-body">
         <div class="auth-tabs">
@@ -75,7 +75,7 @@
     return `
     <div class="page">
       <div class="auth-hero" style="padding:56px 24px 28px">
-        <div class="auth-logo"><img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/TeRNbAciMolCqMxpqgTcqGltnCf" alt="闪留学"><span>闪留学</span></div>
+        <div class="auth-logo"><img src="${SLX.img('auth-logo')}" alt="闪留学"><span>闪留学</span></div>
         <h1 style="font-size:26px">你是</h1>
         <p>选择身份，开启专属于你的留学体验</p>
       </div>
@@ -336,9 +336,9 @@
       { id: 'usn', short: 'USN', cls: 'usn', org: 'U.S. News', title: 'U.S. News 2026 全球大学排名', sub: '美国新闻与世界报道 · 2026' }
     ];
     const schools = [
-      { n: '范德堡大学', en: 'Vanderbilt University', b: 'school-vanderbilt', uid: 'u6' },
-      { n: '布里斯托大学', en: 'University of Bristol', b: 'school-bristol', uid: 'u101' },
-      { n: '卡尔加里大学', en: 'University of Calgary', b: 'school-calgary', uid: 'u102' }
+      { n: '范德堡大学', en: 'Vanderbilt University', uid: 'u6' },
+      { n: '布里斯托大学', en: 'University of Bristol', uid: 'u101' },
+      { n: '卡尔加里大学', en: 'University of Calgary', uid: 'u102' }
     ];
     const case0 = D.cases[0] || {};
     const caseMajor = (case0.school || '').split('·')[1] || '计算机';
@@ -391,7 +391,7 @@
           </div>
           ${ranks.map((r) => `
             <a class="h2-rank" href="#/student/ranking/${r.id}">
-              <span class="h2-rank-logo ${r.cls}">${r.short}<i>2026</i></span>
+              ${SLX.rankPlate(r.id, 'h2-rank-logo')}
               <div class="grow">
                 <span>${esc(r.org)}</span>
                 <b>${esc(r.title)}</b>
@@ -408,7 +408,7 @@
           <div class="h2-schools">
             ${schools.map((s) => `
               <a class="h2-school" href="#/student/university/${s.uid}">
-                <div class="h2-sc"><img src="${img(s.b)}" alt="${esc(s.n)}"><b>${esc(s.n)}</b><span>${esc(s.en)}</span></div>
+                <div class="h2-sc">${SLX.uniLogo(s.uid, 'h2-sc-logo')}<b>${esc(s.n)}</b><span>${esc(s.en)}</span></div>
               </a>`).join('')}
           </div>
         </div>
@@ -448,7 +448,7 @@
             ${lecs.map((l) => `
               <a class="h2-lec-item" href="#/student/lecture/${l.id}">
                 <div class="h2-lec-cover">
-                  <img src="${img('home-lecture')}" alt="${esc(l.name)}">
+                  <img src="${img(SLX.lectureCover(l))}" alt="${esc(l.name)}">
                 </div>
                 <p>${esc(l.name)}</p>
               </a>`).join('')}
@@ -866,7 +866,7 @@
           <div class="qz-nav-r">${shareIcon}</div>
         </div>
         <div class="qz-card qz-school">
-          <img class="qz-crest" src="${SLX.img('school-vanderbilt')}" alt="">
+          ${SLX.uniLogo(primary.uid || primary, 'qz-crest')}
           <div class="qz-school-i"><b>${esc(primary.name || '目标院校')}</b><span>${esc(primary.uid && SLX.uid(primary.uid) ? SLX.uid(primary.uid).en : 'Primary target')}</span></div>
           <button class="qz-switch" onclick="SLX.qzGo('pick')">切换院校 <span>▾</span></button>
         </div>
@@ -1019,7 +1019,7 @@
           <div class="qd-rec-teachers">
             ${r.teachers.map((t) => `
               <a class="qd-trow" href="#/student/teacher/${t.id}">
-                <img src="${SLX.img('quiz-teacher')}" alt="">
+                ${SLX.teacherAvatar(t, 'qd-tavatar')}
                 <div class="qd-tinfo">
                   <b>${esc(t.name)}</b>
                   <span>${esc(t.title)} · 好评率 ${esc(t.rate)}</span>
@@ -1077,12 +1077,12 @@
       ${nav('AI 小闪', { right: `<button class="btn-link f12" onclick="SLX.go('student/quiz')">去做测试</button>` })}
       <div class="grow page-pad" style="padding-top:14px;padding-bottom:10px">
         <div class="row gap8 mb12">
-          <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" style="width:34px" alt="">
+          <img src="${SLX.img('xiaoshan-yellow')}" style="width:34px" alt="小闪">
           <span class="tag tag-y">在线 · 秒回</span>
         </div>
         ${SLX.aiMsgs.map((m) => `
           <div class="msg ${m.from === 'me' ? 'me' : 'ai'}">
-            ${m.from === 'me' ? `<span class="avatar sm" style="background:var(--dark);color:var(--yellow)">${esc(D.me.avatar)}</span>` : `<img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/KTEebLBPzoieOuxFgS7ckMxin0b" style="width:32px" alt="">`}
+            ${m.from === 'me' ? `<span class="avatar sm" style="background:var(--dark);color:var(--yellow)">${esc(D.me.avatar)}</span>` : `<img src="${SLX.img('xiaoshan-yellow')}" style="width:32px" alt="小闪">`}
             <div class="bubble">${esc(m.text)}</div>
           </div>`).join('')}
         <div class="chip-scroll" style="margin:4px -16px 0;padding:4px 16px">

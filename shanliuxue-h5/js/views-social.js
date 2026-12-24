@@ -87,48 +87,49 @@
   const SO_AUTHOR = '张小花';
   const SO_COVER = 'so-post-cover';
   const SO_ZXH = 'so-zxh-avatar';
-  const SO_GALLERY = ['ex-photo-glass', 'ex-photo-red', 'ex-offer-grad1', 'ex-offer-grad2', 'so-post-cover'];
+  // ex-offer-grad2 与 ex-offer-grad1 是同一张图，已从图集池移除；补充 ex-campus-clean / tc-feed-photo
+  const SO_GALLERY = ['ex-photo-glass', 'ex-photo-red', 'ex-campus-clean', 'ex-offer-grad1', 'so-post-cover', 'tc-feed-photo'];
 
   const SO_POSTS = [
-    { id: 'so1', author: SO_AUTHOR, avatarImg: SO_ZXH, time: '01-18', title: '你是否向往着去国外拓宽自己的视野呢？', cover: SO_COVER, likes: 1540, comments: 11, stars: 5, city: '济宁',
+    { id: 'so1', author: SO_AUTHOR, avatarImg: SO_ZXH, time: '01-18', title: '你是否向往着去国外拓宽自己的视野呢？', cover: 'cover-post-1', likes: 1540, comments: 11, stars: 5, city: '济宁',
       body: '🌟你是否向往着去国外感受不一样的教育氛围，拓宽自己的视野呢？现在就有超棒的留学项目向你招手哦。\n🎈我们合作的海外院校遍布全球🌍，无论是浪漫文艺的欧洲，还是充满活力的北美，都有适合你的选择。',
       tags: ['留学', '英国', '美国', '范德堡大学'], location: '山东', date: '01-18', topic: 't1', order: 101 },
-    { id: 'so2', author: '留学规划师 Amy', avatarColor: '#D8E8D0', time: '01-17', title: '双非均分 82 能冲英国哪些学校？选校梯度这样拉', cover: 'ex-photo-glass', likes: 326, comments: 47, stars: 18, city: '济南',
+    { id: 'so2', author: '留学规划师 Amy', avatarColor: '#D8E8D0', time: '01-17', title: '双非均分 82 能冲英国哪些学校？选校梯度这样拉', cover: 'cover-post-2', likes: 326, comments: 47, stars: 18, city: '济南',
       body: '很多双非同学问我 82 分能不能冲英国 G5，先给结论：可以，但要把冲刺、稳妥、保底三档拉开。\n文书里重点解释专业课成绩、排名趋势和相关实习科研，比单纯堆均分更有说服力；雅思尽量在递交前考出，避免后来补语言班。',
       tags: ['英国G5', '留学准备', '选校梯度'], location: '山东济南', date: '01-17', topic: 't1', order: 100,
       imgs: ['ex-photo-glass', 'ex-photo-red'] },
-    { id: 'so3', author: '伦敦在读的老王', avatarColor: '#E6D5F0', time: '01-17', title: '非伦敦地区一年花多少？我的房租、吃饭与交通账单', cover: 'ex-offer-grad1', likes: 548, comments: 83, stars: 64, city: '青岛',
+    { id: 'so3', author: '伦敦在读的老王', avatarColor: '#E6D5F0', time: '01-17', title: '非伦敦地区一年花多少？我的房租、吃饭与交通账单', cover: 'cover-post-3', likes: 548, comments: 83, stars: 64, city: '青岛',
       body: '在伦敦读了一年，房租确实是最大头，单间每周 350-450 镑很常见；如果去曼城、利兹、诺丁汉这类非伦敦城市，同样条件能便宜 30% 左右。\n吃饭自己做每月 200 镑上下，交通有学生折扣，整体一年生活费比伦敦少 8-10 万人民币，选校时建议把城市成本一起算进去。',
       tags: ['留学费用低', '英国留学', '生活成本'], location: '山东青岛', date: '01-17', topic: 't1', order: 99,
       imgs: ['ex-offer-grad1', 'ex-photo-glass', 'ex-photo-red'] },
-    { id: 'so4', author: '大三启动中', avatarColor: '#D0E8E4', time: '01-16', title: '大三下才开始准备留学，这份时间线请直接照着排', cover: 'ex-photo-red', likes: 274, comments: 52, stars: 33, city: '济宁',
+    { id: 'so4', author: '大三启动中', avatarColor: '#D0E8E4', time: '01-16', title: '大三下才开始准备留学，这份时间线请直接照着排', cover: 'cover-post-4', likes: 274, comments: 52, stars: 33, city: '济宁',
       body: '大三下启动其实不算晚，关键是别在选校和文书上反复纠结。\n暑假集中冲雅思/托福并完成第一段实习或科研，9-10 月定稿文书、推荐信和成绩单认证，11 月前完成第一批递交，后面就会从容很多。需要具体月度计划表的可以评论区留言。',
       tags: ['留学准备', '申请时间线', '英国留学'], location: '山东济宁', date: '01-16', topic: 't1', order: 98,
-      imgs: ['ex-photo-red', 'ex-offer-grad2'] },
-    { id: 'so5', author: '学历提升刘老师', avatarColor: '#D8E8D0', time: '01-16', title: '西班牙一年制硕士申请条件与费用整理（2026版）', cover: 'ex-photo-glass', likes: 682, comments: 96, stars: 42, city: '济南',
+      imgs: ['ex-photo-red', 'ex-campus-clean'] },
+    { id: 'so5', author: '学历提升刘老师', avatarColor: '#D8E8D0', time: '01-16', title: '西班牙一年制硕士申请条件与费用整理（2026版）', cover: 'cover-post-5', likes: 682, comments: 96, stars: 42, city: '济南',
       body: '很多同学问专科能不能直接申请西班牙硕士，统一回复：全日制大专学历可以申请，一年制官硕居多，注册费约 2000-7000 欧元。\n建议优先考虑加泰罗尼亚、马德里大区的院校，费用相对低、认证也稳妥。具体专业匹配可以把成绩单和语言情况发我。',
       tags: ['留学政策一目了然', '西班牙留学', '硕士申请'], location: '山东济南', date: '01-16', topic: 't2', order: 97,
       imgs: ['ex-photo-glass', 'ex-photo-red', 'ex-offer-grad1'] },
-    { id: 'so6', author: '范德堡学长 Allen', avatarColor: '#C9D6E8', time: '01-15', title: '在范德堡读教育学的真实体验：课堂、教授与求职', cover: 'ex-photo-red', likes: 421, comments: 58, stars: 36, city: '青岛',
+    { id: 'so6', author: '范德堡学长 Allen', avatarColor: '#C9D6E8', time: '01-15', title: '在范德堡读教育学的真实体验：课堂、教授与求职', cover: 'cover-post-6', likes: 421, comments: 58, stars: 36, city: '青岛',
       body: 'Peabody 学院的课程小而精，教授真的会记得每个学生的名字。我们项目的同学来自 12 个国家，课堂讨论强度不小，但收获非常扎实。\n就业方向主要是国际学校、教育科技公司和读博，想走学术路线的同学建议大一就进教授的课题组。',
       tags: ['范德堡大学', '留学学校推荐', '教育学'], location: '山东青岛', date: '01-15', topic: 't3', order: 96,
       imgs: ['ex-photo-red', 'ex-offer-grad1', 'ex-photo-glass'] },
-    { id: 'so7', author: '牛津人', avatarColor: '#E6D5F0', time: '01-14', title: '牛津 PPE 面试全记录：6 道题与我的回答框架', cover: 'ex-offer-grad1', likes: 936, comments: 127, stars: 88, city: '上海',
+    { id: 'so7', author: '牛津人', avatarColor: '#E6D5F0', time: '01-14', title: '牛津 PPE 面试全记录：6 道题与我的回答框架', cover: 'cover-post-7', likes: 936, comments: 127, stars: 88, city: '上海',
       body: '面试不是考标准答案，而是看你如何拆解问题。我把被问到的 6 个问题、当时的回答思路和教授追问整理成了文档。\n建议同学们用“结论—论据—反方观点”的结构练习，遇到不会的问题不要硬编，坦诚说明思考过程反而加分。',
       tags: ['英国G5', '留学政策一目了然', '面试经验'], location: '上海', date: '01-14', topic: 't2', order: 95,
-      imgs: ['ex-offer-grad1', 'ex-photo-red', 'ex-photo-red'] },
-    { id: 'so8', author: '新国立申请er', avatarColor: '#D0E8E4', time: '01-12', title: 'NUS 春季直录时间线：10 月材料、11 月递交、1 月面试', cover: 'ex-photo-red', likes: 358, comments: 44, stars: 21, city: '北京',
+      imgs: ['ex-offer-grad1', 'ex-photo-red', 'tc-feed-photo'] },
+    { id: 'so8', author: '新国立申请er', avatarColor: '#D0E8E4', time: '01-12', title: 'NUS 春季直录时间线：10 月材料、11 月递交、1 月面试', cover: 'cover-post-8', likes: 358, comments: 44, stars: 21, city: '北京',
       body: '分享一下我申请 NUS 春季入学的完整节奏：10 月确定选校并准备文书，11 月完成递交，1 月初收到面试邀请，面试后两周出结果。\n建议提前把雅思/托福考出来，实习和科研经历在文书里要讲清楚“你做了什么、学到了什么”，而不是只罗列 title。',
       tags: ['新加坡留学', '留学准备', '时间线'], location: '北京', date: '01-12', topic: 't4', order: 94,
-      imgs: ['ex-photo-red', 'ex-photo-glass', 'ex-offer-grad2'] },
-    { id: 'so9', author: '科研小能手', avatarColor: '#F6D9C8', time: '01-10', title: '大二进实验室做科研：给教授发邮件的完整模板', cover: 'ex-offer-grad2', likes: 512, comments: 63, stars: 57, city: '杭州',
+      imgs: ['ex-photo-red', 'ex-photo-glass', 'ex-campus-clean'] },
+    { id: 'so9', author: '科研小能手', avatarColor: '#F6D9C8', time: '01-10', title: '大二进实验室做科研：给教授发邮件的完整模板', cover: 'cover-post-9', likes: 512, comments: 63, stars: 57, city: '杭州',
       body: '很多同学卡在“不知道怎么联系教授”。邮件主题建议写清楚学校、年级、专业和申请方向；正文用 3 段：我是谁、我读过您哪篇论文、我能贡献什么。\n附件放一页纸简历和成绩单，不要写太长。被拒很正常，多发几位教授，保持礼貌跟进即可。',
       tags: ['科研竞赛', '留学准备', '背景提升'], location: '浙江杭州', date: '01-10', topic: 't3', order: 93,
-      imgs: ['ex-offer-grad2', 'ex-photo-glass'] },
-    { id: 'so10', author: '留学费用研究室', avatarColor: '#F2E3A8', time: '01-08', title: '2026 留学费用最低的 10 个国家：学费+生活费一览', cover: 'ex-offer-grad2', likes: 1204, comments: 189, stars: 132, city: '成都',
+      imgs: ['tc-feed-photo', 'ex-photo-glass'] },
+    { id: 'so10', author: '留学费用研究室', avatarColor: '#F2E3A8', time: '01-08', title: '2026 留学费用最低的 10 个国家：学费+生活费一览', cover: 'cover-post-10', likes: 1204, comments: 189, stars: 132, city: '成都',
       body: '按一年总花费从低到高整理：马来西亚、泰国、西班牙、德国、法国、意大利、韩国、日本、爱尔兰、新西兰。\n其中德国公立大学免学费，西班牙一年制硕士总花费约 15-20 万人民币；具体费用因城市和专业差异较大，欢迎补充你的预算，我帮你匹配国家。',
       tags: ['留学费用低', '留学国家怎么选', '留学政策一目了然'], location: '四川成都', date: '01-08', topic: 't2', order: 92,
-      imgs: ['ex-offer-grad2', 'ex-photo-red', 'ex-offer-grad1'] }
+      imgs: ['ex-campus-clean', 'ex-photo-red', 'ex-offer-grad1'] }
   ];
 
   const SO_COMMENTS = {
@@ -213,9 +214,9 @@
 
   const SO_TOPICS = [
     { id: 't1', name: '我有一个留学梦', cover: 'so-topic-bg', baked: true, views: '2256', dynamics: '7241', intro: '想要了解更多留学事项？从选校、文书到签证行前，欢迎在这里交流你的申请故事。', introShort: '想要了解更多留学事项，快来加入我们一起讨论吧。', members: ['张', '刘', 'A', '王', '林'], topic: 't1' },
-    { id: 't2', name: '留学政策一目了然', cover: 'ex-photo-red', views: '1893', dynamics: '4320', intro: '各国签证、学费、工签与认证政策更新汇总，官方信息优先，帮你少走弯路。', members: ['刘', 'A', '费'], topic: 't2' },
-    { id: 't3', name: '留学学校推荐', cover: 'ex-offer-grad1', views: '3521', dynamics: '8106', intro: '按国家、专业、费用与录取难度整理的院校推荐，欢迎在读同学补充真实就读体验。', members: ['A', '奥', '新'], topic: 't3' },
-    { id: 't4', name: '英语很差可以留学吗', cover: 'ex-photo-glass', views: '2764', dynamics: '5980', intro: '语言成绩不够怎么办？语言班、预科、免雅思项目与备考经验都在这里讨论。', members: ['林', '启', 'P'], topic: 't4' }
+    { id: 't2', name: '留学政策一目了然', cover: 'cover-topic-2', views: '1893', dynamics: '4320', intro: '各国签证、学费、工签与认证政策更新汇总，官方信息优先，帮你少走弯路。', members: ['刘', 'A', '费'], topic: 't2' },
+    { id: 't3', name: '留学学校推荐', cover: 'cover-topic-3', views: '3521', dynamics: '8106', intro: '按国家、专业、费用与录取难度整理的院校推荐，欢迎在读同学补充真实就读体验。', members: ['A', '奥', '新'], topic: 't3' },
+    { id: 't4', name: '英语很差可以留学吗', cover: 'cover-topic-4', views: '2764', dynamics: '5980', intro: '语言成绩不够怎么办？语言班、预科、免雅思项目与备考经验都在这里讨论。', members: ['林', '启', 'P'], topic: 't4' }
   ];
 
   function getTopic(idOrName) {
@@ -229,12 +230,14 @@
     return t;
   }
 
+  // data.js 种子帖 po1…po5 专属封面（cover-post-11…15），其余回退默认封面
+  const SEED_COVERS = { po1: 'cover-post-11', po2: 'cover-post-12', po3: 'cover-post-13', po4: 'cover-post-14', po5: 'cover-post-15' };
   function allFeed() {
     const extra = (state.postsExtra || []).map((p) => Object.assign({
       cover: SO_COVER, tags: [], imgs: [], location: '', date: p.time || '', text: p.body || '', body: p.body || '', order: 10000 + (p.ts || 0)
     }, p));
     const seed = D.posts.map((p) => Object.assign({
-      cover: SO_COVER, tags: p.tag ? [p.tag] : [], imgs: [], location: '', date: p.time || '', text: p.text || '', body: p.text || '', stars: p.stars != null ? p.stars : 5, order: 5000 - (p.likes || 0)
+      cover: SEED_COVERS[p.id] || SO_COVER, tags: p.tag ? [p.tag] : [], imgs: [], location: '', date: p.time || '', text: p.text || '', body: p.text || '', stars: p.stars != null ? p.stars : 5, order: 5000 - (p.likes || 0)
     }, p));
     // 用户新发布的动态始终置顶
     return extra.concat(SO_POSTS).concat(seed);
@@ -258,10 +261,19 @@
 
   /* 帖子图集：无显式 imgs 时用封面 + 预设素材补足 */
   function postGallery(p) {
-    if (p.imgs && p.imgs.length) return p.imgs.slice(0, 9);
     const first = p.cover || SO_COVER;
-    const pool = SO_GALLERY.filter((k) => k !== first);
-    return [first, pool[0], pool[1]].filter(Boolean);
+    let arr;
+    if (p.imgs && p.imgs.length) arr = p.imgs.slice();
+    else {
+      const pool = SO_GALLERY.filter((k) => k !== first);
+      arr = [first, pool[0], pool[1]];
+    }
+    // 封面置顶（话题卡/搜索缩略图首图唯一），剔除与封面重复及同帖重复项
+    const out = [];
+    [first].concat(arr).forEach(function (k) {
+      if (k && out.indexOf(k) < 0) out.push(k);
+    });
+    return out.slice(0, 9);
   }
 
   /* ================= 全局交互（持久化） ================= */
@@ -674,7 +686,7 @@
       <p class="so-topic-text">${esc((p.body || p.text || '').slice(0, 120))}
         ${(p.tags || []).slice(0, 2).map((t) => ` <a class="so-hash" onclick="event.stopPropagation();SLX.goTopic('${esc(t)}')">#${esc(t)}</a>`).join('')}
       </p>
-      <div class="so-topic-imgs">
+      <div class="so-topic-imgs n${imgs.length}">
         ${imgs.map((src) => `<img src="${img(src)}" alt="" loading="lazy">`).join('')}
       </div>
       <div class="so-topic-meta">
@@ -757,7 +769,7 @@
         </div>`;
     return `
     <div class="so-topic">
-      <div class="so-topic-hero">
+      <div class="so-topic-hero ${t.baked ? 'baked' : ''}">
         ${heroBaked}
       </div>
       <div class="so-topic-tabs">
@@ -991,7 +1003,7 @@
   const SO_PUB_TAGS = ['留学新规', '留学政策一目了然', '留学学校推荐', '费用最低', '留学准备', '相关专业', '兴趣爱好', '八卦吐槽'];
   const SO_PUB_PLACES = ['任城区人民政府', '任城湿地公园', '龙贵购物广场', '永旺佳世客购物广场', '济宁万达广场'];
   const SO_FRIENDS = ['张小花', '张晓华', '学历提升刘老师', 'Allen学长', '牛津学姐', '新国立申请er'];
-  const SO_PICK_IMGS = ['ex-photo-glass', 'ex-photo-red', 'ex-offer-grad1', 'ex-offer-grad2', 'so-post-cover'];
+  const SO_PICK_IMGS = ['ex-photo-glass', 'ex-photo-red', 'ex-campus-clean', 'ex-offer-grad1', 'so-post-cover', 'tc-feed-photo'];
 
   function defaultDraft() {
     return { title: '', text: '', tag: '留学新规', imgs: ['ex-photo-glass'], at: [], location: '', long: false, ts: Date.now() };

@@ -71,8 +71,9 @@
 .ts-card:active { transform: translateY(1px); }
 .ts-card-top { display: flex; align-items: flex-start; gap: 10px; }
 .ts-av {
-  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
-  font-weight: 800; font-size: 16px; color: #1A1A1A; border: 1.5px solid #1A1A1A; flex: none;
+  width: 42px; height: 42px; border-radius: 50%; display: inline-grid; place-items: center;
+  font-weight: 900; font-size: 16px; color: #1A1A1A; border: 0; flex: none; line-height: 1;
+  background: var(--mono-bg, #FFF202);
 }
 .ts-av-lg { width: 58px; height: 58px; font-size: 21px; }
 .ts-card-main { flex: 1; min-width: 0; }
