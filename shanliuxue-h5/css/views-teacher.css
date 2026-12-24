@@ -304,3 +304,69 @@
 .tc-about-row b { color: #1A1A1A; font-weight: 600; text-align: right; }
 .tc-about-links { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .tc-about-link { border: 0; background: transparent; padding: 4px 2px; text-align: left; font-size: 14px; color: #1677FF; cursor: pointer; }
+
+/* ============ 未认证引导 · 敬请期待（7-1-1 未提交资料-2，AI小闪未认证态） ============ */
+.tc-guide-wait { padding-top: 150px; }
+.tc-guide-wait .tc-guide-img { width: 220px; }
+.tc-guide-title-wait { margin-top: 22px; font-size: 15px; font-weight: 400; color: #9A9A9A; }
+
+/* ============ 我的 · 原型演示「预览身份」开关 ============ */
+.tc-preview {
+  margin: 14px 10px 0; background: #FFFDD5; border: 2px solid #1A1A1A; border-radius: 16px;
+  box-shadow: 3px 3px 0 #1A1A1A; padding: 12px 14px;
+}
+.tc-preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tc-preview-head b { font-size: 13px; font-weight: 800; color: #1A1A1A; }
+.tc-preview-head span { font-size: 11px; color: #777; }
+.tc-preview-seg { display: flex; gap: 8px; margin-top: 10px; }
+.tc-preview-opt {
+  flex: 1; height: 36px; border: 1.5px solid #1A1A1A; border-radius: 10px; background: #fff;
+  font-size: 13px; font-weight: 700; color: #1A1A1A; cursor: pointer;
+}
+.tc-preview-opt.on { background: #FFF202; box-shadow: 2px 2px 0 #1A1A1A; }
+
+/* ============ 活体认证（7-1-3 实名之后） ============ */
+.tc-live-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tc-live-ring {
+  margin-top: 18px; width: 168px; height: 168px; border-radius: 50%; padding: 8px;
+  border: 2px dashed #1A1A1A; display: grid; place-items: center;
+}
+.tc-live-ring-in {
+  width: 100%; height: 100%; border-radius: 50%; background: #FFFDD5;
+  border: 2px solid #1A1A1A; display: grid; place-items: center; overflow: hidden;
+}
+.tc-live-face { display: grid; place-items: center; color: #1A1A1A; font-style: normal; }
+.tc-live-ring.scanning { border-style: solid; border-color: #FFF202; animation: tcPulse 1s ease-in-out infinite; }
+.tc-live-ring.scanning .tc-live-ring-in { background: #FFF202; }
+@keyframes tcPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 242, 2, .7); } 50% { box-shadow: 0 0 0 12px rgba(255, 242, 2, 0); } }
+.tc-live-title { margin-top: 22px; font-size: 18px; font-weight: 800; color: #1A1A1A; }
+.tc-live-desc { margin: 8px 12px 0; font-size: 13px; line-height: 1.7; color: #9A9A9A; }
+.tc-live-tips { list-style: none; margin: 18px 0 0; padding: 0; width: 100%; text-align: left; background: #fff; border-radius: 16px; padding: 4px 14px; }
+.tc-live-tips li { display: flex; align-items: flex-start; gap: 10px; padding: 11px 0; border-bottom: 1px solid #F2F2F2; font-size: 13px; line-height: 1.6; color: #555; }
+.tc-live-tips li:last-child { border-bottom: 0; }
+.tc-live-tips b {
+  flex: none; width: 20px; height: 20px; border-radius: 50%; background: #FFF202; border: 1px solid #1A1A1A;
+  display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #1A1A1A; margin-top: 1px;
+}
+.tc-live-btn { margin-top: auto; }
+.tc-live-safe { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 12px 0 0; font-size: 11.5px; color: #A3A3A3; }
+
+/* ============ 认证结果（提交成功页） ============ */
+.tc-done-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tc-done-badge {
+  margin-top: 26px; width: 96px; height: 96px; border-radius: 50%; background: #FFF202;
+  border: 2px solid #1A1A1A; box-shadow: 4px 4px 0 #1A1A1A; display: grid; place-items: center; color: #1A1A1A;
+}
+.tc-done-title { margin-top: 22px; font-size: 22px; font-weight: 900; color: #1A1A1A; }
+.tc-done-desc { margin: 10px 8px 0; font-size: 13.5px; line-height: 1.75; color: #888; }
+.tc-done-card { width: 100%; margin-top: 20px; background: #fff; border-radius: 16px; padding: 4px 16px; }
+.tc-done-row { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #F2F2F2; font-size: 14px; color: #777; }
+.tc-done-row:last-child { border-bottom: 0; }
+.tc-done-row b { color: #1A1A1A; font-weight: 600; }
+.tc-done-row b.tc-done-ok { color: #1FC742; font-weight: 800; }
+.tc-preview-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.tc-preview-foot span { font-size: 11px; line-height: 1.5; color: #777; }
+.tc-preview-reset {
+  flex: none; height: 28px; padding: 0 10px; border: 1.5px solid #1A1A1A; border-radius: 8px;
+  background: #fff; font-size: 12px; font-weight: 700; color: #1A1A1A; cursor: pointer;
+}

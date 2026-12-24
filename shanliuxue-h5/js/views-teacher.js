@@ -107,9 +107,24 @@
     save();
     go('login');
   };
+  // 原型演示开关：直接切换老师端 未认证引导 / 已认证 两种预览状态
+  SLX.tcSetVerified = function (v) {
+    state.teacherVerified = !!v;
+    save();
+    SLX.render();
+    toast(state.teacherVerified ? '已切换为「已认证」预览' : '已切换为「未认证引导」预览');
+  };
 
-  /* ================= B1. 老师首页：未认证引导 / 已认证发现流 ================= */
-  function guideHTML() {
+  /* ================= B1. 圈子：未认证引导（7-1-1）/ 已认证发现流（7-2-1） ================= */
+  // kind = 'wait' → 7-1-1 未提交资料-2（灯泡插画 + 敬请期待…，用于 AI 小闪未认证态）
+  function guideHTML(kind) {
+    if (kind === 'wait') {
+      return `
+      <div class="tc-guide tc-guide-wait">
+        <img class="tc-guide-img" src="${img('tc-wait-illust')}" alt="敬请期待">
+        <div class="tc-guide-title tc-guide-title-wait">敬请期待...</div>
+      </div>`;
+    }
     return `
     <div class="tc-guide">
       <img class="tc-guide-img" src="${img('tc-auth-illust')}" alt="认证引导">
@@ -118,6 +133,8 @@
       <button class="tc-btn tc-btn-y tc-guide-btn" onclick="SLX.tcOpenCert('cert')">去认证</button>
     </div>`;
   }
+  SLX.tcGuideHTML = guideHTML;
+  function isVerified() { return state.teacherVerified === true; }
 
   function feedHTML() {
     const tab = SLX.tmp.tcFeedTab || '发现';
@@ -156,12 +173,24 @@
   }
 
   SLX.views['teacher/home'] = function () {
-    if (state.teacherVerified === false) return guideHTML();
+    if (!isVerified()) return guideHTML();
     return feedHTML();
+  };
+
+  /* ================= B1.1 AI小闪（7-3-1）：未认证 → 敬请期待（7-1-1 未提交资料-2）；已认证 → 复用 AI 小闪页 ================= */
+  SLX.views['teacher/ai'] = function (params) {
+    if (!isVerified()) return guideHTML('wait');
+    const v = SLX.views['student/ai'];
+    const html = v ? v(params || {}) : '';
+    // 老师端内不跳学生端路由：搜索 / 推荐学校改为演示提示
+    return html
+      .replace(/SLX\.go\('student\/search'\)/g, "SLX.toast('搜索功能演示')")
+      .replace(/href="#\/student\/university\/u6"/g, 'onclick="SLX.toast(\'院校详情（演示）\')"');
   };
 
   /* ================= B2. 我的学生 ================= */
   SLX.views['teacher/students'] = function () {
+    if (!isVerified()) return guideHTML();
     const list = students();
     const st = TD.stats || {};
     return `
@@ -215,6 +244,7 @@
 
   /* ================= B2.1 学生详情 ================= */
   SLX.views['teacher/student/:id'] = function (params) {
+    if (!isVerified()) return guideHTML();
     const s = students().filter(function (x) { return x.id === params.id; })[0];
     if (!s) {
       return `<div class="tc-page">${SLX.nav('学生详情')}
@@ -271,6 +301,7 @@
 
   /* ================= B3. 消息 ================= */
   SLX.views['teacher/messages'] = function () {
+    if (!isVerified()) return guideHTML();
     const list = students();
     const unread = list.reduce(function (n, s) { return n + ((TC_MSGS[s.id] || {}).unread || 0); }, 0);
     return `
@@ -339,9 +370,24 @@
 
       <section class="tc-me-card">
         ${meCell('bookmark', '基本资料', "SLX.tcOpenCert('profile')")}
-        ${meCell('idcard', '认证中心', "SLX.tcOpenCert('center')")}
+        ${meCell('idcard', '认证中心', "SLX.tcOpenCert('center')", isVerified() ? '<span class="tc-me-cert">已认证</span>' : '<span class="tc-me-cert tc-me-cert-go">去认证</span>')}
         ${meCell('inbox', '邀请好友', "SLX.toast('邀请好友链接已复制（演示）')")}
         ${meCell('infoy', '关于我们', "SLX.tcOpenCert('about')")}
+      </section>
+
+      <section class="tc-preview">
+        <div class="tc-preview-head">
+          <b>原型演示 · 预览身份</b>
+          <span>切换老师端未认证 / 已认证两种状态</span>
+        </div>
+        <div class="tc-preview-seg" role="tablist">
+          <button class="tc-preview-opt ${!isVerified() ? 'on' : ''}" data-verified="0" onclick="SLX.tcSetVerified(false)">未认证引导</button>
+          <button class="tc-preview-opt ${isVerified() ? 'on' : ''}" data-verified="1" onclick="SLX.tcSetVerified(true)">已认证</button>
+        </div>
+        <div class="tc-preview-foot">
+          <span>「我的学生」演示数据被改乱后可一键恢复 7 条种子</span>
+          <button class="tc-preview-reset" onclick="SLX.tcResetAppts()">重置演示数据</button>
+        </div>
       </section>
 
       <div class="tc-me-actions">
@@ -398,7 +444,7 @@
   }
 
   function certCenterHTML() {
-    const verified = state.teacherVerified !== false;
+    const verified = isVerified();
     return `
     <div class="tc-layer-nav">
       <button class="tc-nav-back" onclick="SLX.tcCloseLayer()">${icon('back', 24)}</button>
@@ -457,6 +503,52 @@
     </div>`;
   }
 
+  /* 7-1-3 之后：老师活体检测（PRD Q15：老师实名 = 身份证 OCR + 第三方活体检测） */
+  function livenessHTML() {
+    return `
+    <div class="tc-layer-nav">
+      <button class="tc-nav-back" onclick="SLX.tcOpenCert('realname')">${icon('back', 24)}</button>
+      <div class="tc-nav-title">活体认证</div>
+      <div class="tc-nav-right"></div>
+    </div>
+    <div class="tc-layer-body tc-live-body">
+      <div class="tc-live-ring" id="tc-live-ring">
+        <span class="tc-live-ring-in"><i class="tc-live-face">${SLX.icon('user', 64)}</i></span>
+      </div>
+      <div class="tc-live-title" id="tc-live-title">请正对屏幕，完成人脸识别</div>
+      <p class="tc-live-desc" id="tc-live-desc">点击下方按钮开始活体检测，检测由第三方人脸识别服务完成</p>
+      <ul class="tc-live-tips">
+        <li><b>1</b><span>保持光线充足，摘下口罩、帽子与墨镜</span></li>
+        <li><b>2</b><span>跟随提示依次完成「眨眼 / 张嘴 / 左右摇头」</span></li>
+        <li><b>3</b><span>检测过程中请将面部置于取景框内，勿离开屏幕</span></li>
+      </ul>
+      <button class="tc-btn tc-btn-y tc-btn-block tc-live-btn" id="tc-live-btn" onclick="SLX.tcStartLiveness()">开始活体检测</button>
+      <p class="tc-live-safe">${icon('shield', 14)} 您的面部信息仅用于本次身份核验，不作他用</p>
+    </div>`;
+  }
+
+  /* 演示提交成功页：资料提交 + 活体通过 → 确认已认证 */
+  function submittedHTML() {
+    return `
+    <div class="tc-layer-nav">
+      <div class="tc-nav-back"></div>
+      <div class="tc-nav-title">认证结果</div>
+      <div class="tc-nav-right"></div>
+    </div>
+    <div class="tc-layer-body tc-done-body">
+      <div class="tc-done-badge">${icon('check', 54)}</div>
+      <div class="tc-done-title">提交成功</div>
+      <p class="tc-done-desc">您的资料与活体检测均已通过（原型演示：审核即时通过），教师身份已认证，现可查看闪留学教师相关内容。</p>
+      <section class="tc-done-card">
+        <div class="tc-done-row"><span>认证类型</span><b>教师实名认证</b></div>
+        <div class="tc-done-row"><span>身份证 OCR</span><b>已通过</b></div>
+        <div class="tc-done-row"><span>活体检测</span><b>已通过</b></div>
+        <div class="tc-done-row"><span>认证状态</span><b class="tc-done-ok">已认证</b></div>
+      </section>
+      <button class="tc-btn tc-btn-y tc-btn-block tc-mt16" onclick="SLX.tcDoneCert()">进入老师端</button>
+    </div>`;
+  }
+
   function basicFormHTML(mode) {
     const isProfile = mode === 'profile';
     const btn = isProfile ? '提交修改' : '下一步';
@@ -502,6 +594,8 @@
     layer.innerHTML = '<div class="tc-layer">' +
       (mode === 'center' ? certCenterHTML()
         : mode === 'realname' ? realnameHTML()
+        : mode === 'liveness' ? livenessHTML()
+        : mode === 'submitted' ? submittedHTML()
         : mode === 'about' ? aboutHTML()
         : basicFormHTML(mode || 'cert')) +
       '</div>';
@@ -518,15 +612,43 @@
       SLX.render();
       return;
     }
-    // 认证流程：基本资料 -> 实名认证
+    // 认证流程：基本资料（7-1-2）→ 实名认证（7-1-3）
     SLX.tcOpenCert('realname');
   };
 
+  // 7-1-3 提交审核 → 老师活体检测
   SLX.tcSubmitCert = function () {
+    SLX.tcOpenCert('liveness');
+  };
+
+  // 开始活体检测（原型演示：1.8s 进度后视为通过）
+  SLX.tcStartLiveness = function () {
+    if (SLX.tmp.tcLivenessBusy) return;
+    SLX.tmp.tcLivenessBusy = true;
+    const ring = document.getElementById('tc-live-ring');
+    const btn = document.getElementById('tc-live-btn');
+    const title = document.getElementById('tc-live-title');
+    const desc = document.getElementById('tc-live-desc');
+    if (ring) ring.classList.add('scanning');
+    if (btn) { btn.classList.add('disabled'); btn.textContent = '检测中…'; }
+    if (title) title.textContent = '请跟随提示完成动作…';
+    if (desc) desc.textContent = '正在识别：眨眼 → 张嘴 → 左右摇头';
+    setTimeout(function () { SLX.tcFinishCert(); }, 1800);
+  };
+
+  // 活体通过 → 提交成功页（此步即置为已认证）
+  SLX.tcFinishCert = function () {
+    SLX.tmp.tcLivenessBusy = false;
     state.teacherVerified = true;
     save();
+    SLX.tcOpenCert('submitted');
+  };
+
+  // 成功页「进入老师端」
+  SLX.tcDoneCert = function () {
     SLX.tcCloseLayer();
-    toast('认证资料已提交，审核通过后解锁全部教师功能（演示）');
-    SLX.render();
+    toast('认证成功，已解锁老师端全部功能（演示）');
+    // 若当前 hash 已是 teacher/home，不会触发 hashchange，需要手动重渲染切换到已认证态
+    if (location.hash === '#/teacher/home') SLX.render(); else go('teacher/home');
   };
 })();
