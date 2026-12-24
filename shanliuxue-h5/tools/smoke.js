@@ -50,7 +50,7 @@ const getJSON = url => new Promise((res, rej) => http.get(url, r => { let d=''; 
   // 勾协议 + 登录
   await evalJS(`(() => { SLX.state.loggedIn=true; SLX.state.agreed=true; SLX.state.role='student'; SLX.save(); return 1; })()`);
 
-  const sample = { ':id': { 'student/university/:id': 'u1', 'student/major/:id': 'm1', 'student/case/:id': 'c1', 'student/project/:id': 'p1', 'student/teacher/:id': 't1', 'student/booking/:id': 't1', 'student/lecture/:id': 'l1', 'student/post/:id': 'po1', 'student/chat/:id': 'ch1', 'teacher/student/:id': 's1' } };
+  const sample = { ':id': { 'student/university/:id': 'u1', 'student/major/:id': 'm1', 'student/case/:id': 'c1', 'student/project/:id': 'p1', 'student/teacher/:id': 't1', 'student/teacher-info/:id': 't1', 'student/booking/:id': 't1', 'student/booking-picker/:id': 't1', 'student/lecture/:id': 'l1', 'student/post/:id': 'po1', 'student/topic/:id': 't1', 'student/chat/:id': 'ch1', 'teacher/student/:id': 's1', 'teacher/chat/:id': 'ch1', 'teacher/appt/:id': 'a1' } };
   let fail = 0;
   for (const key of list) {
     let path = key;
@@ -174,6 +174,169 @@ const getJSON = url => new Promise((res, rej) => http.get(url, r => { let d=''; 
   chk('重置演示数据：恢复 3 待处理 / 2 已接受 / 1 已完成 / 1 已拒绝', rs.filter((x) => x === 'pending').length === 3 && rs.filter((x) => x === 'accepted').length === 2 && rs.filter((x) => x === 'completed').length === 1 && rs.filter((x) => x === 'rejected').length === 1, rs.join(','));
   tcLogs.forEach((l) => console.log(l + (l.startsWith('FAIL') ? '  <<< FAIL' : '')));
 
+/* ===== DEMO READY：全站关键交互链路（登录 / 首页 / 探索 / 圈子 / 我的与AI / 翻译） ===== */
+  console.log('--- demo ready flows ---');
+  const demoLogs = [];
+  const dchk = (name, ok, extra) => { if (!ok) fail++; demoLogs.push((ok ? 'ok   ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); };
+
+  // A) 登录：未勾协议拦截 → 验证码 123456 + 勾协议 → 身份选择
+  await evalJS(`(() => { try { localStorage.removeItem(SLX.STATE_KEY); } catch (e) {} return 1; })()`);
+  await send('Page.reload'); await wst(1700);
+  await evalJS(`(() => { SLX.state.loggedIn=false; SLX.state.agreed=false; SLX.auth.agreed=false; if (location.hash !== '#/login') location.hash='#/login'; SLX.auth.tab='code'; SLX.auSetMode('code'); return 1; })()`);
+  await wst(700);
+  await evalJS(`(() => { const p=document.getElementById('au-phone'), c=document.getElementById('au-code'); if(p) p.value='13800001234'; if(c) c.value='123456'; SLX.doLogin(); return 1; })()`);
+  await wst(800);
+  const lg1 = JSON.parse(await evalJS(`JSON.stringify({ hash: location.hash, logged: SLX.state.loggedIn })`));
+  dchk('登录：未勾协议点登录被拦截（留在登录页且未登录）', lg1.logged === false && lg1.hash === '#/login', lg1.hash);
+  await evalJS(`(() => { SLX.auth.agreed = true; SLX.state.agreed = true; const p=document.getElementById('au-phone'), c=document.getElementById('au-code'); if(p) p.value='13800001234'; if(c) c.value='123456'; SLX.doLogin(); return 1; })()`);
+  await wst(1200);
+  const lg2 = JSON.parse(await evalJS(`JSON.stringify({ hash: location.hash, logged: SLX.state.loggedIn, phone: SLX.state.loginPhone })`));
+  dchk('登录：验证码 123456 + 勾协议 → 进入身份选择（落盘手机号）', lg2.logged === true && lg2.hash === '#/identity' && lg2.phone === '13800001234', JSON.stringify(lg2));
+
+  // 进入学生端
+  await evalJS(`(() => { SLX.state.loggedIn=true; SLX.state.agreed=true; SLX.state.role='student'; SLX.state.teacherVerified=false; SLX.save(); SLX.go('student/home'); return 1; })()`);
+  await wst(900);
+
+  // B) 首页：胶囊打字机 + 学分转化评估弹层
+  const hm = JSON.parse(await evalJS(`JSON.stringify({ gif: !!document.querySelector('.h2-gif'), spans: document.querySelectorAll('.h2-typed span').length, txt: document.getElementById('app').innerText })`));
+  dchk('首页：小闪 GIF + 胶囊逐字打字（10 字）+ 完整文案', hm.gif && hm.spans === 10 && hm.txt.includes('10w+留学生都在用'), 'spans=' + hm.spans);
+  await evalJS(`SLX.creditOpen()`); await wst(500);
+  const cr = JSON.parse(await evalJS(`JSON.stringify({ box: !!document.getElementById('cr-box'), txt: (document.getElementById('cr-box')||{}).innerText||'' })`));
+  dchk('首页：学分转化评估弹层可打开（选目标院校/勾课程/评估可转学分）', cr.box && /学分转化评估/.test(cr.txt) && /评估可转学分/.test(cr.txt), 'len=' + cr.txt.length);
+  await evalJS(`SLX.closeModal()`); await wst(200);
+
+  // C) 院校库：搜索过滤 / 国家筛选 / 空态 + 清空
+  await evalJS(`SLX.go('student/college')`); await wst(900);
+  const c0 = await evalJS(`document.querySelectorAll('.ex-unirow').length`);
+  await evalJS(`(() => { const el=document.getElementById('ex-college-q'); if(el) el.value='哈佛'; SLX.exCollegeSearch('哈佛'); return 1; })()`); await wst(600);
+  const c1 = JSON.parse(await evalJS(`JSON.stringify({ n: document.querySelectorAll('.ex-unirow').length, txt: document.getElementById('app').innerText })`));
+  dchk('院校库：搜索「哈佛」过滤生效', c1.n >= 1 && c1.n < c0 && /哈佛/.test(c1.txt), c0 + ' → ' + c1.n);
+  await evalJS(`SLX.exCollegeSearch(''); SLX.exCollegeCountry('英国'); 1`); await wst(600);
+  const c2 = JSON.parse(await evalJS(`JSON.stringify({ n: document.querySelectorAll('.ex-unirow').length, txt: document.getElementById('app').innerText })`));
+  dchk('院校库：国家筛选「英国」生效', c2.n >= 1 && c2.n < c0 && /牛津/.test(c2.txt) && !/哈佛/.test(c2.txt), '英国 ' + c2.n + ' 所');
+  await evalJS(`SLX.exCollegeSearch('不存在的学校xyz'); 1`); await wst(500);
+  const c3 = JSON.parse(await evalJS(`JSON.stringify({ n: document.querySelectorAll('.ex-unirow').length, txt: document.getElementById('app').innerText })`));
+  dchk('院校库：无结果空态 + 一键清空', c3.n === 0 && /清空全部筛选/.test(c3.txt), 'n=' + c3.n);
+  await evalJS(`SLX.exCollegeSearch(''); SLX.exCollegeCountry('全部'); 1`); await wst(500);
+
+  // D) 院校详情：加对比（2 所自动弹对比表）/ 录取率测算 / 收藏 + 选校
+  await evalJS(`SLX.go('student/university/u1')`); await wst(800);
+  await evalJS(`SLX.exCompareToggle('u1')`); await wst(300);
+  await evalJS(`SLX.go('student/university/u2')`); await wst(800);
+  await evalJS(`SLX.exCompareToggle('u2')`); await wst(900);
+  const cmp = JSON.parse(await evalJS(`JSON.stringify({ list: (SLX.state.compareList||[]).slice(), modal: !!document.querySelector('.ex-modal'), txt: document.getElementById('app').innerText })`));
+  dchk('院校对比：加入 2 所自动弹出对比表', cmp.list.length === 2 && cmp.modal && /对比/.test(cmp.txt), 'list=' + cmp.list.join(','));
+  await evalJS(`SLX.exCompareClear()`); await wst(400);
+  await evalJS(`SLX.go('student/university/u1')`); await wst(700);
+  await evalJS(`SLX.exEstimateOpen('u1')`); await wst(500);
+  const est = JSON.parse(await evalJS(`(() => { const m=document.getElementById('ex-est-major'), b=document.getElementById('ex-est-run'); const ok=!!(m&&b); if(m) m.value=m.options[m.options.length>1?1:0].value; if(b) b.click(); return JSON.stringify({ ok, after: document.getElementById('app').innerText }); })()`));
+  await wst(500);
+  const est2 = await evalJS(`document.body.innerText`);
+  dchk('院校详情：录取率测算 → 概率环 + 档位 + 建议', est.ok && /预估录取概率/.test(est2) && /院校/.test(est2), 'len=' + est2.length);
+  await evalJS(`SLX.closeModal()`); await wst(200);
+
+  // E) 排名：三大榜单入口 + 榜单切换过滤
+  await evalJS(`SLX.go('student/rankings')`); await wst(800);
+  const rk0 = JSON.parse(await evalJS(`JSON.stringify({ cards: document.querySelectorAll('.ex-rankcard').length, txt: document.getElementById('app').innerText })`));
+  dchk('排名大全：QS/THE/US News 三大榜单入口', rk0.cards === 3 && /QS/.test(rk0.txt) && /排名/.test(rk0.txt), 'cards=' + rk0.cards);
+  await evalJS(`SLX.exRankBoard('the')`); await wst(800);
+  const rk1 = JSON.parse(await evalJS(`JSON.stringify({ hash: location.hash, rows: document.querySelectorAll('.ex-rankrow').length, txt: document.getElementById('app').innerText.slice(0,80) })`));
+  dchk('榜单详情：THE 榜渲染（含排名行）', rk1.hash === '#/student/ranking/the' && rk1.rows >= 5 && /排名|大学/.test(rk1.txt), 'rows=' + rk1.rows);
+  await evalJS(`SLX.exRankScopePick('美国')`); await wst(500);
+  const rk2 = await evalJS(`document.querySelectorAll('.ex-rankrow').length`);
+  dchk('榜单详情：范围切换「美国」过滤生效', rk2 >= 1 && rk2 < rk1.rows, rk1.rows + ' → ' + rk2);
+
+  // F) 专业库：跨学科门类全局搜索
+  await evalJS(`SLX.go('student/majors')`); await wst(800);
+  await evalJS(`(() => { const el=document.getElementById('ex-major-q') || document.querySelector('.ex-search input'); if(el) el.value='金融'; SLX.exMajorSearch('金融'); return 1; })()`); await wst(500);
+  const mj = JSON.parse(await evalJS(`JSON.stringify({ txt: document.getElementById('app').innerText, n: document.querySelectorAll('#ex-major-right .ex-major-row[data-major]').length })`));
+  dchk('专业库：全局搜索「金融」跨门类命中', /金融/.test(mj.txt) && mj.n >= 1, 'n=' + mj.n);
+  await evalJS(`SLX.exMajorSearch(''); 1`); await wst(300);
+
+  // G) 招生项目：报名 → 二次确认 → 生成订单 → 我的订单可见
+  await evalJS(`SLX.go('student/project/p1')`); await wst(800);
+  await evalJS(`SLX.exPjSignup('p1')`); await wst(500);
+  const cf = await evalJS(`!!document.querySelector('.slx-confirm')`);
+  await evalJS(`(() => { const b=document.querySelector('.slx-confirm .slx-c-ok'); if(b) b.click(); return 1; })()`); await wst(800);
+  const pj = JSON.parse(await evalJS(`JSON.stringify({ ext: (SLX.state.extOrders||[]).length, inOrders: (window.SLX.state && window.SLX.data && window.SLX.data.orders) ? window.SLX.data.orders.some(o=>o.pid==='p1') : null, no: (SLX.state.extOrders[0]||{}).id || '' })`));
+  dchk('项目报名：二次确认 → 生成待支付订单并同步到我的订单', cf === true && pj.ext >= 1 && /^SLX/.test(pj.no), JSON.stringify(pj));
+  await evalJS(`SLX.go('student/orders')`); await wst(800);
+  const od = JSON.parse(await evalJS(`JSON.stringify({ txt: document.getElementById('app').innerText, n: document.querySelectorAll('.mc-order, .so-order-card, .order-card').length })`));
+  dchk('我的订单：项目订单立即可见（含订单号）', od.txt.includes(pj.no) && /待支付/.test(od.txt), 'no=' + pj.no);
+
+  // H) 名师预约：必填校验 + 填单提交 → 成功页 + bookingList 落盘
+  await evalJS(`(() => { SLX.state.bookingList = []; SLX.state.bookingDraft = { identity:'我是学生', slot:'', grade:'', countries:[], schools:[], degree:'', major:'', lang:'', acad:'', score:'', budget:'' }; SLX.save(); SLX.go('student/booking/t1'); return 1; })()`); await wst(900);
+  await evalJS(`SLX.exBookingSubmit()`); await wst(500);
+  const bk0 = JSON.parse(await evalJS(`JSON.stringify({ list: (SLX.state.bookingList||[]).length, mask: !!document.querySelector('.slx-mask'), txt: document.getElementById('app').innerText })`));
+  dchk('预约表单：未填必填项提交被拦截（不落库）', bk0.list === 0 && /预约/.test(bk0.txt), 'list=' + bk0.list);
+  await evalJS(`(() => { SLX.state.bookingDraft = { identity:'我是学生', slot:'今晚 19:00-20:00', grade:'大三', countries:['美国'], schools:[], degree:'硕士', major:'计算机科学', lang:'雅思 7.0', acad:'', score:'GPA 3.7/4.0', budget:'30-50 万/年' }; SLX.save(); SLX.exBookingSubmit(); return 1; })()`); await wst(1400);
+  const bk1 = JSON.parse(await evalJS(`JSON.stringify({ list: SLX.state.bookingList.length, booked: SLX.state.booked.indexOf('t1') >= 0, txt: document.getElementById('app').innerText })`));
+  dchk('预约提交：成功页 + bookingList 落盘 + 名师标记已预约', bk1.list === 1 && bk1.booked === true && /预约提交成功/.test(bk1.txt), 'len=' + bk1.txt.length);
+
+  // I) 录取率测试 quiz：选校 → 成绩 → 5 题 → 结果报告
+  await evalJS(`(() => { SLX.qzRestart(); SLX.qz.schools=[{uid:'u1',name:'哈佛大学'}]; SLX.qz.degree='本科'; SLX.qz.lang='IELTS'; SLX.qz.langScore='7.0'; SLX.qz.major='计算机与工科'; SLX.qz.gpa='3.7/4.0'; SLX.go('student/quiz'); return 1; })()`); await wst(800);
+  await evalJS(`SLX.qzStart()`); await wst(600);
+  const qzStep1 = await evalJS(`SLX.qz.step`);
+  await evalJS(`(() => { for (let i=0;i<5;i++){ SLX.qzPickOpt(i%4); SLX.qzNext(); } return 1; })()`); await wst(400);
+  const qzStep2 = await evalJS(`SLX.qz.step`);
+  await evalJS(`SLX.qzSkip()`); await wst(900);
+  const qz = JSON.parse(await evalJS(`JSON.stringify({ hash: location.hash, step: SLX.qz.step, res: SLX.state.quizResult || null, txt: document.getElementById('app').innerText })`));
+  dchk('录取率测试：选校成绩 → 5 题 → 测试中 → 结果报告', qzStep1 === 'quiz' && qzStep2 === 'testing' && qz.hash === '#/student/quiz-result' && qz.res && /录取/.test(qz.txt), JSON.stringify({ s1: qzStep1, s2: qzStep2, hash: qz.hash }));
+  await evalJS(`SLX.qzAddChoices()`); await wst(400);
+  const qzc = JSON.parse(await evalJS(`JSON.stringify((SLX.state.choices||[]).slice())`));
+  dchk('结果报告：一键加入选校清单', Array.isArray(qzc) && qzc.length >= 1, 'choices=' + qzc.length);
+
+  // J) 圈子社区：搜索 / 帖子详情评论 / 发帖
+  await evalJS(`SLX.go('student/search')`); await wst(800);
+  await evalJS(`(() => { const el=document.getElementById('so-search-input'); if (el) { el.value='雅思'; SLX.soInput(el); } return 1; })()`); await wst(600);
+  const so1 = JSON.parse(await evalJS(`JSON.stringify({ txt: document.getElementById('app').innerText, n: document.querySelectorAll('#so-search-body .so-post, #so-search-body .so-card, #so-search-body .so-feed-item').length })`));
+  dchk('圈子搜索：输入关键词实时出结果', /雅思|搜索/.test(so1.txt) && so1.txt.length > 60, 'len=' + so1.txt.length);
+  await evalJS(`SLX.tmp.soQ=''; SLX.go('student/post/so1')`); await wst(800);
+  await evalJS(`(() => { const el=document.getElementById('comment-input'); if (el) el.value='SMOKE 评论测试：真的太有用了'; SLX.sendComment('so1'); return 1; })()`); await wst(600);
+  const so2 = JSON.parse(await evalJS(`JSON.stringify({ list: (SLX.state.postComments && SLX.state.postComments.so1 || []).length, txt: document.getElementById('app').innerText, stored: (JSON.parse(localStorage.getItem('slx_h5_state_v1')).postComments || {}) } )`));
+  dchk('帖子详情：发表评论 → 落盘并在评论区显示', so2.list === 1 && /SMOKE 评论测试/.test(so2.txt) && !!so2.stored.so1, 'n=' + so2.list);
+  await evalJS(`SLX.go('student/post-new')`); await wst(800);
+  await evalJS(`(() => { SLX.onNewTitle('SMOKE 发帖测试'); SLX.onNewText('这是一条用于自动化验证的演示动态，发布后应出现在社区发现流。'); SLX.publishPost(document.getElementById('pn-submit')); return 1; })()`); await wst(1600);
+  const so3 = JSON.parse(await evalJS(`JSON.stringify({ hash: location.hash, extra: (SLX.state.postsExtra||[]).length, title: ((SLX.state.postsExtra||[])[0]||{}).title || '', txt: document.getElementById('app').innerText })`));
+  dchk('发布动态：校验通过 → 落盘 postsExtra → 回到社区', so3.hash === '#/student/community' && so3.extra >= 1 && so3.title === 'SMOKE 发帖测试', JSON.stringify({ hash: so3.hash, extra: so3.extra }));
+
+  // K) 我的：签到 / 订单支付
+  await evalJS(`SLX.go('student/me')`); await wst(800);
+  const signTxt = await evalJS(`document.getElementById('app').innerText`);
+  dchk('我的页：已登录昵称 + 签到/订单/收藏入口', /我的/.test(signTxt) && /签到|已签到/.test(signTxt) && /我的订单/.test(signTxt), 'len=' + signTxt.length);
+  await evalJS(`SLX.go('student/orders')`); await wst(800);
+  await evalJS(`(() => { const id=(SLX.state.extOrders[0]||{}).id; if(id) SLX.mcPayOrder(id); return 1; })()`); await wst(500);
+  await evalJS(`(() => { const b=document.querySelector('.slx-confirm .slx-c-ok'); if(b) b.click(); return 1; })()`); await wst(1100);
+  const pay = JSON.parse(await evalJS(`JSON.stringify({ id:(SLX.state.extOrders[0]||{}).id, st:(SLX.state.ordersState||{})[(SLX.state.extOrders[0]||{}).id] || null, txt: document.getElementById('app').innerText })`));
+  dchk('订单支付：二次确认 → 订单变「已完成」', pay.st && pay.st.status === '已完成' && pay.st.paidAt && /已完成/.test(pay.txt), JSON.stringify(pay.st));
+
+  // L) 课程咨询聊天：发送消息 → 自动回复
+  await evalJS(`SLX.go('student/chat/ch1')`); await wst(800);
+  await evalJS(`(() => { const el=document.getElementById('chat-input'); if (el) el.value='你好，想了解一下美国本科申请'; SLX.sendChat('ch1'); return 1; })()`); await wst(2000);
+  const ch = JSON.parse(await evalJS(`JSON.stringify({ last: (SLX.state.chatLast||{}).ch1 || '', txt: document.getElementById('app').innerText, extra: JSON.stringify((SLX.state.chatExtra||{}).ch1 || []).length })`));
+  dchk('聊天：发送消息 → 上屏并收到自动回复', /你好，想了解一下美国本科申请/.test(ch.txt) && !!ch.last && ch.last.indexOf('美国本科') < 0 && ch.last.length > 8, 'reply=' + (ch.last || '').slice(0, 20));
+  await evalJS(`SLX.go('student/ai')`); await wst(800);
+  await evalJS(`SLX.aiAsk('美国留学费用大概多少')`); await wst(1400);
+  const ai = JSON.parse(await evalJS(`JSON.stringify({ n: (SLX.state.aiChat||[]).length, last: ((SLX.state.aiChat||[]).slice(-1)[0]||{}), txt: document.getElementById('app').innerText })`));
+  dchk('AI 小闪问答：提问 → 关键词答复 + CTA', ai.n >= 2 && ai.last.from === 'ai' && (ai.last.text || '').length > 10, 'n=' + ai.n);
+
+  // M) 翻译工具：输入 → 翻译结果 → 历史落盘
+  await evalJS(`SLX.go('student/translate')`); await wst(800);
+  await evalJS(`SLX.trDo('你好，我想了解一下申请美国本科的流程。')`); await wst(1100);
+  const tr = JSON.parse(await evalJS(`JSON.stringify({ h: (SLX.state.translateHistory||[])[0] || null, txt: document.getElementById('app').innerText })`));
+  dchk('翻译工具：输入 → 输出译文 → 写历史', !!tr.h && !!tr.h.out && tr.h.out !== tr.h.text && tr.h.out.length > 3, (tr.h && tr.h.out ? tr.h.out.slice(0, 24) : ''));
+  await evalJS(`SLX.trBackHome()`); await wst(600);
+
+  // N) 持久化与重置：reload 后关键数据仍在；resetDemoData 清空并回登录页
+  await send('Page.reload'); await wst(1800);
+  const per = JSON.parse(await evalJS(`JSON.stringify({ logged: SLX.state.loggedIn, hash: location.hash, booking: (SLX.state.bookingList||[]).length, ext: (SLX.state.extOrders||[]).length, posts: (SLX.state.postsExtra||[]).length, comments: ((SLX.state.postComments||{}).so1||[]).length, tr: (SLX.state.translateHistory||[]).length })`));
+  dchk('localStorage 持久化：reload 后预约/订单/发帖/评论/翻译历史仍在', per.logged === true && per.booking >= 1 && per.ext >= 1 && per.posts >= 1 && per.comments >= 1 && per.tr >= 1, JSON.stringify(per));
+  await evalJS(`SLX.resetDemoData()`); await wst(1800);
+  const resetRes = JSON.parse(await evalJS(`(() => { let raw = null; try { raw = JSON.parse(localStorage.getItem(SLX.STATE_KEY) || 'null'); } catch (e) {} return JSON.stringify({ hash: location.hash, logged: SLX.state.loggedIn, rawBooking: raw ? (raw.bookingList||[]).length : null, rawExt: raw ? (raw.extOrders||[]).length : null, rawPosts: raw ? (raw.postsExtra||[]).length : null, rawLogged: raw ? raw.loggedIn : null, booking:(SLX.state.bookingList||[]).length, ext:(SLX.state.extOrders||[]).length }); })()`));
+  dchk('重置演示数据：SLX.resetDemoData() 清空数据并回到登录页', resetRes.hash === '#/login' && resetRes.logged === false && resetRes.rawLogged === false && resetRes.booking === 0 && resetRes.ext === 0 && !resetRes.rawBooking && !resetRes.rawExt && !resetRes.rawPosts, JSON.stringify(resetRes));
+  await evalJS(`(() => { SLX.state.loggedIn=true; SLX.state.agreed=true; SLX.state.role='student'; SLX.save(); return 1; })()`); await wst(400);
+
+  demoLogs.forEach((l) => console.log(l + (l.startsWith('FAIL') ? '  <<< FAIL' : '')));
   // 恢复学生端状态，供后续截图
   await evalJS(`(() => { SLX.state.role='student'; SLX.state.teacherVerified=false; SLX.tmp.tcFeedTab='发现'; SLX.save(); return 1; })()`);
 

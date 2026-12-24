@@ -50,7 +50,9 @@ const getJSON = (url) => new Promise((res, rej) => http.get(url, (r) => { let d 
   for (const vp of VIEWPORTS) {
     await send('Emulation.setDeviceMetricsOverride', { width: vp.w, height: vp.h, deviceScaleFactor: 2, mobile: true });
     await send('Page.navigate', { url: BASE + '#/login' });
-    await sleep(1300);
+    await sleep(800);
+    for (let i = 0; i < 30; i++) { if (await ev(`!!(window.SLX && SLX.views && Object.keys(SLX.views).length)`)) break; await sleep(300); }
+    await sleep(400);
     if (first) {
       await ev(`(() => { try { localStorage.removeItem('slx_h5_state_v1'); } catch(e){} SLX.state.loggedIn = true; SLX.state.agreed = true; SLX.state.role = 'student'; SLX.save(); return 1; })()`);
       routes = JSON.parse(await ev(`JSON.stringify(Object.keys(SLX.views))`));
