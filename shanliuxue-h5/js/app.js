@@ -5,7 +5,7 @@
 
   /* ---------- 状态 ---------- */
   const KEY = 'slx_h5_state_v1';
-  const defaults = { loggedIn: false, agreed: false, role: 'student', favorites: [], choices: [], liked: {}, postsExtra: [], quizDone: false, booked: [], myPostLikes: {} };
+  const defaults = { loggedIn: false, agreed: false, role: 'student', favorites: [], choices: [], liked: {}, postsExtra: [], quizDone: false, booked: [], myPostLikes: {}, teacherVerified: false };
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { saved = {}; }
   SLX.state = Object.assign({}, defaults, saved);
@@ -96,14 +96,14 @@
       '<div class="nav-right">' + (opts.right || '') + '</div></div>';
   };
   SLX.tabbar = function (role, active) {
-    if (role === 'teacher') {
-      const ttabs = [['home', '首页', 'home'], ['students', '学生', 'users'], ['messages', '消息', 'message'], ['me', '我的', 'user']];
-      return '<nav class="tabbar">' + ttabs.map((t) =>
-        '<a class="tab ' + (active === t[0] ? 'on' : '') + '" href="#/' + role + '/' + t[0] + '">' + SLX.icon(t[2], 24) + '<span>' + t[1] + '</span></a>'
-      ).join('') + '</nav>';
-    }
+    // 老师端 4 Tab（按设计稿 7-1-1 / 7-2-1）：圈子 / AI小闪 / 我的学生 / 我的
     // 学生端 5 Tab（按设计稿）：首页 / AI小闪 / 圈子 / 翻译 / 我的
-    const tabs = [
+    const tabs = role === 'teacher' ? [
+      ['home', '圈子', 'tab-circle', ''],
+      ['ai', 'AI小闪', 'tab-ai', ''],
+      ['students', '我的学生', 'tab-student', ''],
+      ['me', '我的', 'tab-me', 'tab-me-on']
+    ] : [
       ['home', '首页', 'tab-home', 'tab-home-on'],
       ['ai', 'AI小闪', 'tab-ai', ''],
       ['community', '圈子', 'tab-circle', ''],
@@ -148,7 +148,7 @@
     let html = '';
     try { html = view(m.params) || ''; } catch (e) { console.error(e); html = '<div class="page"><div class="empty"><b>页面渲染出错</b><p>' + SLX.esc(e.message) + '</p><button class="btn btn-primary" onclick="SLX.go(\'' + SLX.state.role + '/home\')">返回首页</button></div></div>'; }
     const tabRole = m.key.startsWith('teacher/') ? 'teacher' : 'student';
-    const isTab = /^(student\/(home|ai|community|translate|me)|teacher\/(home|students|messages|me))$/.test(m.key);
+    const isTab = /^(student\/(home|ai|community|translate|me)|teacher\/(home|ai|students|me))$/.test(m.key);
     const tabActive = isTab ? m.key.split('/')[1] : '';
     app.innerHTML = '<div class="frame">' + html + (isTab ? SLX.tabbar(tabRole, tabActive) : '') + '</div>';
     const sheet = document.getElementById('explore-sheet');

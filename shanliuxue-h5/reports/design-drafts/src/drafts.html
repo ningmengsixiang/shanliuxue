@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=375, initial-scale=1">
+<title>我的学生 DT-GAP-01 设计稿</title>
+<style>
+  :root{
+    --yellow:#FFF202; --yellow-soft:#FFFDD5; --yellow-alert:#FFF8D6;
+    --ink:#1A1A1A; --page:#FAFAFA; --line:#F0F0F0; --line2:#F2F2F2;
+    --t1:#1A1A1A; --t2:#666666; --t3:#999999;
+    --green-bg:#E9FBEC; --green:#1FC742; --green-deep:#128A33;
+    --red-bg:#FFE9E6; --red:#FF3B30;
+    --orange:#FF682C;
+    --shadow-hard:3px 3px 0 #1A1A1A;
+    --radius-card:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+  html,body{background:#E9E9E9;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;color:var(--ink);}
+  .screen{position:relative;width:375px;height:812px;background:var(--page);overflow:hidden;display:flex;flex-direction:column;}
+
+  /* ---------- 状态栏 ---------- */
+  .status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 21px;}
+  .st-time{font-size:15px;font-weight:600;letter-spacing:-.2px;color:#000;}
+  .st-icons{display:flex;align-items:center;gap:6px;}
+  .st-icons svg{display:block;}
+
+  /* ---------- 老师端 4 Tab ---------- */
+  .tabbar{flex:none;height:83px;background:#fff;border-top:1px solid #EFEFEF;display:flex;padding:6px 4px 0;position:relative;z-index:30;}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:#9A9A9A;}
+  .tab img{height:26px;width:auto;display:block;}
+  .tab.on{color:#1A1A1A;font-weight:700;}
+  .tab.on img{filter:brightness(0);}
+  .home-ind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#1A1A1A;}
+
+  /* ---------- 列表头部 ---------- */
+  .lhead{flex:none;background:linear-gradient(180deg,#FFFDD5 0%,#FFFCE6 68%,#FAFAFA 100%);padding:0 16px 10px;}
+  .title-row{height:38px;display:flex;align-items:center;justify-content:space-between;}
+  .title-row h1{font-size:22px;font-weight:800;letter-spacing:.3px;color:var(--ink);}
+  .count-pill{background:var(--ink);color:#fff;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:999px;white-space:nowrap;}
+  .search{height:36px;margin-top:6px;background:#fff;border:1.5px solid var(--ink);border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 14px;}
+  .search svg{flex:none;}
+  .search .ph{font-size:13px;color:#9A9A9A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  /* ---------- 统计条 ---------- */
+  .stats{flex:none;margin:8px 16px 0;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:var(--shadow-hard);height:54px;display:flex;}
+  .stat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;}
+  .stat + .stat::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:#F0F0F0;}
+  .stat b{font-size:17px;font-weight:800;line-height:1.1;color:var(--ink);}
+  .stat span{font-size:11px;color:#888;margin-top:2px;}
+
+  /* ---------- 筛选 chips ---------- */
+  .chips{flex:none;display:flex;gap:8px;padding:9px 16px 0;overflow:hidden;}
+  .chip{flex:none;height:30px;padding:0 13px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;font-size:12.5px;color:#555;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+  .chip.on{background:var(--yellow);color:var(--ink);font-weight:700;}
+
+  /* ---------- 学生卡片 ---------- */
+  .cards{flex:1;overflow:hidden;padding:10px 16px 10px;display:flex;flex-direction:column;gap:8px;}
+  .scard{background:#fff;border:2px solid var(--ink);border-radius:16px;box-shadow:0 2px 8px rgba(26,26,26,.07);padding:10px 12px 9px;}
+  .sc-top{display:flex;align-items:center;gap:10px;}
+  .avatar{flex:none;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-size:16px;font-weight:800;color:var(--ink);}
+  .name-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px;}
+  .sname{font-size:15px;font-weight:800;color:var(--ink);white-space:nowrap;}
+  .idtag{flex:none;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:6px;background:#F2F2F2;color:#666;border:1px solid #E6E6E6;}
+  .idtag.parent{background:#FFF3C4;color:#8A6D00;border-color:#F0DF9A;}
+  .st{flex:none;font-size:11px;font-weight:700;line-height:1.2;padding:3px 8px;border-radius:8px;border:1.5px solid;white-space:nowrap;}
+  .st-pending{background:var(--yellow);color:var(--ink);border-color:var(--ink);}
+  .st-accepted{background:var(--green-bg);color:var(--green);border-color:#B6ECC4;}
+  .st-completed{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .st-rejected{background:var(--red-bg);color:var(--red);border-color:#FFC6BE;}
+  .meta1{margin-top:5px;font-size:12px;line-height:1.35;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meta1 .school{color:#333;font-weight:600;}
+  .meta1 .sep{color:#BBB;margin:0 5px;}
+  .meta2{margin-top:1px;font-size:12px;line-height:1.35;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meta2 b{color:#555;font-weight:600;}
+  .countdown{margin-top:4px;display:flex;align-items:center;gap:5px;color:var(--orange);font-size:12.5px;font-weight:800;line-height:1.3;}
+  .countdown svg{flex:none;}
+  .subinfo{margin-top:5px;font-size:12px;color:#888;line-height:1.35;}
+  .subinfo .ok{color:var(--green-deep);font-weight:700;}
+  .sc-foot{margin-top:5px;padding-top:5px;border-top:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;}
+  .submit-time{font-size:11px;color:#999;}
+  .detail-link{display:inline-flex;align-items:center;gap:1px;font-size:12px;font-weight:700;color:var(--ink);}
+  .btn-row{display:flex;gap:8px;margin-top:8px;}
+  .btn-sm{height:34px;border-radius:10px;border:1.5px solid var(--ink);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 14px;background:#fff;color:var(--ink);}
+  .btn-sm.yellow{background:var(--yellow);box-shadow:2px 2px 0 var(--ink);}
+  .btn-sm.flex1{flex:1;}
+  .reason-bar{margin-top:8px;background:#F5F5F5;border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.55;color:#666;}
+  .reason-bar b{color:var(--red);font-weight:700;}
+
+  /* ---------- 空态 ---------- */
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px 70px;}
+  .empty img{width:150px;height:auto;display:block;}
+  .e-title{margin-top:18px;font-size:16px;font-weight:800;color:var(--ink);}
+  .e-sub{margin-top:8px;font-size:12.5px;line-height:1.65;color:#999;text-align:center;width:262px;}
+  .e-btn{margin-top:22px;height:44px;padding:0 24px;border-radius:14px;border:2px solid var(--ink);background:var(--yellow);box-shadow:var(--shadow-hard);font-size:14px;font-weight:800;display:inline-flex;align-items:center;}
+
+  /* ---------- 详情页 ---------- */
+  .dpage .status{background:#fff;}
+  .dnav{flex:none;height:44px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 6px;position:relative;}
+  .back{width:36px;height:36px;display:grid;place-items:center;flex:none;}
+  .dtitle{position:absolute;left:0;right:0;text-align:center;font-size:16px;font-weight:800;color:var(--ink);pointer-events:none;}
+  .dbody{flex:1;overflow:hidden;padding:8px 16px 8px;}
+  .dcard{background:#fff;border:2px solid var(--ink);border-radius:var(--radius-card);box-shadow:var(--shadow-hard);padding:9px 14px;}
+  .stu-top{display:flex;gap:12px;align-items:flex-start;}
+  .stu-top .avatar{width:58px;height:58px;font-size:21px;}
+  .stu-mid{flex:1;min-width:0;}
+  .stu-name-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+  .stu-name{font-size:17px;font-weight:800;}
+  .stu-meta{margin-top:4px;font-size:12px;color:#777;line-height:1.4;}
+  .stu-time{margin-top:4px;display:flex;align-items:center;gap:4px;font-size:11.5px;color:#999;}
+  .alert{margin-top:7px;display:flex;gap:9px;align-items:flex-start;padding:7px 12px;border-radius:12px;border:1px solid;}
+  .alert svg{flex:none;margin-top:1px;}
+  .alert .at-text{flex:1;min-width:0;}
+  .at1{font-size:12.5px;font-weight:700;line-height:1.5;}
+  .at2{font-size:11.5px;line-height:1.5;margin-top:2px;}
+  .alert .remain{flex:none;font-size:13px;font-weight:800;color:var(--orange);white-space:nowrap;padding-top:1px;}
+  .alert-wait{background:var(--yellow-alert);border-color:var(--ink);}
+  .alert-wait .at1{color:#5C4A00;}
+  .alert-wait .at2{color:#8A7A3A;}
+  .alert-ok{background:var(--green-bg);border-color:#A9E6BB;}
+  .alert-ok .at1{color:var(--green-deep);}
+  .alert-ok .at2{color:#5C9E6E;}
+  .alert-done{background:#F3F4F4;border-color:#DDE0E0;}
+  .alert-done .at1{color:#333;}
+  .alert-done .at2{color:#888;}
+
+  .fcard{margin-top:7px;}
+  .f-title{font-size:15px;font-weight:800;margin-bottom:2px;display:flex;align-items:center;gap:7px;}
+  .f-title::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--yellow);border:1px solid var(--ink);}
+  .frow{display:flex;gap:14px;padding:1.5px 0;border-bottom:1px solid var(--line2);}
+  .frow:last-child{border-bottom:0;padding-bottom:0;}
+  .fl{flex:none;font-size:13px;color:#999;line-height:1.25;white-space:nowrap;}
+  .fv{flex:1;min-width:0;text-align:right;font-size:14px;font-weight:700;color:var(--ink);line-height:1.25;word-break:break-word;}
+
+  .ncard{margin-top:7px;}
+  /* 已接受/已完成首屏以时间线收尾，情况说明在折叠下方，避免标题被操作区裁切 */
+  #s07 .ncard,#s08 .ncard{margin-top:26px;}
+  .n-body{margin-top:4px;font-size:13.5px;line-height:1.5;color:#444;}
+
+  .tlcard{margin-top:7px;}
+  /* 横向步骤条 */
+  .steps{position:relative;display:flex;margin-top:9px;}
+  .steps::before{content:"";position:absolute;top:5px;left:17%;right:17%;height:2px;background:#E2E2E2;border-radius:2px;}
+  .steps .progress{position:absolute;top:5px;left:17%;height:2px;background:var(--ink);border-radius:2px;}
+  .step{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1;}
+  .sdot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--yellow);}
+  .sdot.gray{background:#fff;border-color:#C9C9C9;}
+  .slbl{margin-top:4px;font-size:12px;font-weight:700;color:var(--ink);line-height:1.25;white-space:nowrap;}
+  .slbl.gray{color:#999;font-weight:600;}
+  .stm{margin-top:1px;font-size:9px;color:#999;line-height:1.25;white-space:nowrap;}
+
+  /* ---------- 底部操作区 ---------- */
+  .action{flex:none;background:#fff;border-top:1px solid #EFEFEF;padding:10px 16px 12px;display:flex;gap:12px;}
+  .btn{height:46px;border-radius:14px;border:2px solid var(--ink);font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fff;color:var(--ink);}
+  .btn-reject{flex:0 0 33%;}
+  .btn-primary{flex:1;background:var(--yellow);box-shadow:var(--shadow-hard);}
+  .btn-contact{flex:1;background:#fff;}
+  .btn-done{flex:1;background:var(--yellow);box-shadow:var(--shadow-hard);}
+  .btn-full{flex:1;}
+
+  /* ---------- 拒绝原因 sheet ---------- */
+  .mask{position:absolute;left:0;right:0;top:0;bottom:83px;background:rgba(26,26,26,.45);z-index:20;}
+  .sheet{position:absolute;left:0;right:0;bottom:83px;background:#fff;border-radius:20px 20px 0 0;padding:18px 16px 16px;z-index:21;box-shadow:0 -6px 24px rgba(0,0,0,.12);}
+  .sh-head{position:relative;text-align:center;}
+  .sh-head h3{font-size:18px;font-weight:800;}
+  .sh-close{position:absolute;right:-2px;top:-4px;width:30px;height:30px;display:grid;place-items:center;}
+  .sh-sub{text-align:center;font-size:12.5px;color:#888;line-height:1.55;margin:8px 0 14px;}
+  .reason-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .rc{border:1.5px solid var(--ink);border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.45;color:#333;min-height:44px;display:flex;align-items:center;}
+  .rc.on{background:var(--yellow);font-weight:700;}
+  .ta-wrap{margin-top:14px;position:relative;}
+  .ta-label{font-size:13px;font-weight:700;margin-bottom:7px;}
+  .ta{height:78px;border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55;color:#1A1A1A;background:#fff;}
+  .ta .ph{color:#9A9A9A;}
+  .counter{position:absolute;right:10px;bottom:8px;font-size:11px;color:#999;}
+  .sh-btns{display:flex;gap:12px;margin-top:14px;}
+  .btn-cancel{flex:1;height:46px;border-radius:14px;border:2px solid var(--ink);background:#fff;font-size:15px;font-weight:800;}
+  .btn-confirm{flex:1;height:46px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-size:15px;font-weight:800;}
+  .sh-hint{text-align:center;font-size:11px;color:#B0B0B0;margin-top:10px;line-height:1.5;}
+</style>
+</head>
+<body>
+
+<!-- ================= 01 待处理列表 ================= -->
+<section class="screen" id="s01">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <header class="lhead">
+    <div class="title-row">
+      <h1>我的学生</h1>
+      <span class="count-pill">3 条待处理</span>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <span class="ph">搜索学生姓名 / 学校 / 专业</span>
+    </div>
+  </header>
+  <div class="stats">
+    <div class="stat"><b>3</b><span>待处理</span></div>
+    <div class="stat"><b>2</b><span>已接受</span></div>
+    <div class="stat"><b>1</b><span>已完成</span></div>
+  </div>
+  <div class="chips">
+    <span class="chip on">待处理 3</span>
+    <span class="chip">已接受 2</span>
+    <span class="chip">已完成 1</span>
+    <span class="chip">已拒绝 1</span>
+  </div>
+  <main class="cards">
+    <article class="scard">
+      <div class="sc-top">
+        <span class="avatar" style="background:#FFE94A">满</span>
+        <div class="name-wrap"><span class="sname">林小满</span><span class="idtag">学生</span></div>
+        <span class="st st-pending">待处理</span>
+      </div>
+      <div class="meta1"><span class="school">浙江大学 · 大三</span><span class="sep">|</span>美国、英国、新加坡</div>
+      <div class="meta2">专业：<b>计算机科学</b></div>
+      <div class="countdown">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        剩余 21 小时
+      </div>
+      <div class="sc-foot">
+        <span class="submit-time">提交于 2026-12-24 09:12</span>
+        <span class="detail-link">查看详情<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+      </div>
+    </article>
+
+    <article class="scard">
+      <div class="sc-top">
+        <span class="avatar" style="background:#B6ECE1">墨</span>
+        <div class="name-wrap"><span class="sname">周子墨</span><span class="idtag">学生</span></div>
+        <span class="st st-pending">待处理</span>
+      </div>
+      <div class="meta1"><span class="school">南京大学 · 大四</span><span class="sep">|</span>美国</div>
+      <div class="meta2">专业：<b>数据科学</b></div>
+      <div class="countdown">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        剩余 20 小时
+      </div>
+      <div class="sc-foot">
+        <span class="submit-time">提交于 2026-12-24 08:05</span>
+        <span class="detail-link">查看详情<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+      </div>
+    </article>
+
+    <article class="scard">
+      <div class="sc-top">
+        <span class="avatar" style="background:#FFD6E2">欢</span>
+        <div class="name-wrap"><span class="sname">许清欢</span><span class="idtag parent">家长</span></div>
+        <span class="st st-pending">待处理</span>
+      </div>
+      <div class="meta1"><span class="school">苏州外国语学校 · 高二</span><span class="sep">|</span>英国、中国香港</div>
+      <div class="meta2">专业：<b>教育学</b></div>
+      <div class="countdown">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        剩余 10 小时
+      </div>
+      <div class="sc-foot">
+        <span class="submit-time">提交于 2026-12-23 22:40</span>
+        <span class="detail-link">查看详情<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+      </div>
+    </article>
+  </main>
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+<!-- ================= 02 已接受列表 ================= -->
+<section class="screen" id="s02">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <header class="lhead">
+    <div class="title-row">
+      <h1>我的学生</h1>
+      <span class="count-pill">2 条已接受</span>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <span class="ph">搜索学生姓名 / 学校 / 专业</span>
+    </div>
+  </header>
+  <div class="stats">
+    <div class="stat"><b>3</b><span>待处理</span></div>
+    <div class="stat"><b>2</b><span>已接受</span></div>
+    <div class="stat"><b>1</b><span>已完成</span></div>
+  </div>
+  <div class="chips">
+    <span class="chip">待处理 3</span>
+    <span class="chip on">已接受 2</span>
+    <span class="chip">已完成 1</span>
+    <span class="chip">已拒绝 1</span>
+  </div>
+  <main class="cards">
+    <article class="scard">
+      <div class="sc-top">
+        <span class="avatar" style="background:#D8E6FF">晨</span>
+        <div class="name-wrap"><span class="sname">顾晨</span><span class="idtag">学生</span></div>
+        <span class="st st-accepted">已接受</span>
+      </div>
+      <div class="meta1"><span class="school">中山大学 · 大三</span><span class="sep">|</span>新加坡、中国香港</div>
+      <div class="meta2">专业：<b>金融工程</b></div>
+      <div class="subinfo"><span class="ok">已接受</span> · 2026-12-22 15:02</div>
+      <div class="btn-row">
+        <button class="btn-sm flex1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          联系学生
+        </button>
+        <button class="btn-sm yellow flex1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          标记完成
+        </button>
+      </div>
+    </article>
+
+    <article class="scard">
+      <div class="sc-top">
+        <span class="avatar" style="background:#E9DEFF">诺</span>
+        <div class="name-wrap"><span class="sname">陈一诺</span><span class="idtag">学生</span></div>
+        <span class="st st-accepted">已接受</span>
+      </div>
+      <div class="meta1"><span class="school">上海财经大学 · 大四</span><span class="sep">|</span>英国、澳大利亚</div>
+      <div class="meta2">专业：<b>商业分析</b></div>
+      <div class="subinfo"><span class="ok">已接受</span> · 2026-12-21 11:00</div>
+      <div class="btn-row">
+        <button class="btn-sm flex1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          联系学生
+        </button>
+        <button class="btn-sm yellow flex1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          标记完成
+        </button>
+      </div>
+    </article>
+  </main>
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+<!-- ================= 03 已完成列表 ================= -->
+<section class="screen" id="s03">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <header class="lhead">
+    <div class="title-row">
+      <h1>我的学生</h1>
+      <span class="count-pill">1 条已完成</span>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <span class="ph">搜索学生姓名 / 学校 / 专业</span>
+    </div>
+  </header>
+  <div class="stats">
+    <div class="stat"><b>3</b><span>待处理</span></div>
+    <div class="stat"><b>2</b><span>已接受</span></div>
+    <div class="stat"><b>1</b><span>已完成</span></div>
+  </div>
+  <div class="chips">
+    <span class="chip">待处理 3</span>
+    <span class="chip">已接受 2</span>
+    <span class="chip on">已完成 1</span>
+    <span class="chip">已拒绝 1</span>
+  </div>
+  <main class="cards">
+    <article class="scard">
+      <div class="sc-top">
+        <span class="avatar" style="background:#D2ECC9">涵</span>
+        <div class="name-wrap"><span class="sname">王梓涵</span><span class="idtag">学生</span></div>
+        <span class="st st-completed">已完成</span>
+      </div>
+      <div class="meta1"><span class="school">武汉大学 · 大四</span><span class="sep">|</span>美国、加拿大</div>
+      <div class="meta2">专业：<b>机械工程</b></div>
+      <div class="subinfo"><span style="color:#333;font-weight:700">已完成</span> · 2026-12-20 17:45</div>
+      <div class="btn-row">
+        <button class="btn-sm flex1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          联系学生
+        </button>
+      </div>
+    </article>
+  </main>
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+<!-- ================= 04 已拒绝列表 ================= -->
+<section class="screen" id="s04">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <header class="lhead">
+    <div class="title-row">
+      <h1>我的学生</h1>
+      <span class="count-pill">1 条已拒绝</span>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <span class="ph">搜索学生姓名 / 学校 / 专业</span>
+    </div>
+  </header>
+  <div class="stats">
+    <div class="stat"><b>3</b><span>待处理</span></div>
+    <div class="stat"><b>2</b><span>已接受</span></div>
+    <div class="stat"><b>1</b><span>已完成</span></div>
+  </div>
+  <div class="chips">
+    <span class="chip">待处理 3</span>
+    <span class="chip">已接受 2</span>
+    <span class="chip">已完成 1</span>
+    <span class="chip on">已拒绝 1</span>
+  </div>
+  <main class="cards">
+    <article class="scard">
+      <div class="sc-top">
+        <span class="avatar" style="background:#F4E4C6">远</span>
+        <div class="name-wrap"><span class="sname">赵思远</span><span class="idtag">学生</span></div>
+        <span class="st st-rejected">已拒绝</span>
+      </div>
+      <div class="meta1"><span class="school">四川大学 · 大三</span><span class="sep">|</span>澳大利亚</div>
+      <div class="meta2">专业：<b>市场营销</b></div>
+      <div class="reason-bar"><b>拒绝原因：</b>当前咨询方向为美英新高端申请，澳洲方向建议先联系专项顾问</div>
+      <div class="btn-row">
+        <button class="btn-sm flex1">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          重新处理
+        </button>
+      </div>
+    </article>
+  </main>
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+<!-- ================= 05 预约详情（待处理） ================= -->
+<section class="screen dpage" id="s05">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <div class="dnav">
+    <span class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></span>
+    <span class="dtitle">预约详情</span>
+  </div>
+  <div class="dbody">
+    <div class="dcard">
+      <div class="stu-top">
+        <span class="avatar" style="background:#FFE94A">满</span>
+        <div class="stu-mid">
+          <div class="stu-name-row">
+            <span class="stu-name">林小满</span>
+            <span class="idtag">学生</span>
+            <span class="st st-pending">待处理</span>
+          </div>
+          <div class="stu-meta">浙江大学 · 大三 · 美国、英国、新加坡</div>
+          <div class="stu-time">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            提交于 2026-12-24 09:12
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-wait">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A6D00" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div class="at-text">
+        <div class="at1">请在 24 小时内响应预约，超时将由平台重新分配</div>
+      </div>
+      <span class="remain">剩余 21 小时</span>
+    </div>
+
+    <div class="dcard fcard">
+      <div class="f-title">预约表单</div>
+      <div class="frow"><span class="fl">身份</span><span class="fv">学生</span></div>
+      <div class="frow"><span class="fl">在读学校</span><span class="fv">浙江大学</span></div>
+      <div class="frow"><span class="fl">在读年级</span><span class="fv">大三</span></div>
+      <div class="frow"><span class="fl">语言成绩</span><span class="fv">雅思 7.0</span></div>
+      <div class="frow"><span class="fl">学术成绩</span><span class="fv">均分 88</span></div>
+      <div class="frow"><span class="fl">在校成绩(GPA)</span><span class="fv">3.8 / 4.0</span></div>
+      <div class="frow"><span class="fl">目标国家</span><span class="fv">美国、英国、新加坡</span></div>
+      <div class="frow"><span class="fl">申请学位</span><span class="fv">硕士</span></div>
+      <div class="frow"><span class="fl">意向院校</span><span class="fv">范德堡大学、宾夕法尼亚大学</span></div>
+      <div class="frow"><span class="fl">申请专业</span><span class="fv">计算机科学</span></div>
+      <div class="frow"><span class="fl">留学预算</span><span class="fv">30 万人民币/年</span></div>
+      <div class="frow"><span class="fl">期望时间</span><span class="fv">2027 年秋季入学</span></div>
+    </div>
+
+    <div class="dcard ncard">
+      <div class="f-title">情况说明</div>
+      <div class="n-body">想了解美英新联申的计算机方向选校，以及科研背景怎么补。</div>
+    </div>
+  </div>
+  <div class="action">
+    <button class="btn btn-reject">拒绝</button>
+    <button class="btn btn-primary">接受预约</button>
+  </div>
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+<!-- ================= 06 拒绝原因 ================= -->
+<section class="screen dpage" id="s06">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <div class="dnav">
+    <span class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></span>
+    <span class="dtitle">预约详情</span>
+  </div>
+  <div class="dbody">
+    <div class="dcard">
+      <div class="stu-top">
+        <span class="avatar" style="background:#FFE94A">满</span>
+        <div class="stu-mid">
+          <div class="stu-name-row">
+            <span class="stu-name">林小满</span>
+            <span class="idtag">学生</span>
+            <span class="st st-pending">待处理</span>
+          </div>
+          <div class="stu-meta">浙江大学 · 大三 · 美国、英国、新加坡</div>
+          <div class="stu-time">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            提交于 2026-12-24 09:12
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="alert alert-wait">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A6D00" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <div class="at-text"><div class="at1">请在 24 小时内响应预约，超时将由平台重新分配</div></div>
+      <span class="remain">剩余 21 小时</span>
+    </div>
+    <div class="dcard fcard">
+      <div class="f-title">预约表单</div>
+      <div class="frow"><span class="fl">在读学校</span><span class="fv">浙江大学</span></div>
+      <div class="frow"><span class="fl">申请专业</span><span class="fv">计算机科学</span></div>
+    </div>
+  </div>
+
+  <div class="mask"></div>
+  <div class="sheet">
+    <div class="sh-head">
+      <h3>拒绝预约</h3>
+      <span class="sh-close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+    </div>
+    <p class="sh-sub">请选择或填写拒绝原因，将同步告知 林小满</p>
+    <div class="reason-grid">
+      <div class="rc on">当前排队已满，暂时无法接单</div>
+      <div class="rc">学生背景与咨询方向不匹配</div>
+      <div class="rc">建议先咨询其他方向顾问</div>
+      <div class="rc">信息不完整，需补充后重新预约</div>
+    </div>
+    <div class="ta-wrap">
+      <div class="ta-label">补充说明（选填）</div>
+      <div class="ta"><span class="ph">请填写具体拒绝原因，帮助学生更好地调整预约</span></div>
+      <span class="counter">0/100</span>
+    </div>
+    <div class="sh-btns">
+      <button class="btn-cancel">取消</button>
+      <button class="btn-confirm">确认拒绝</button>
+    </div>
+    <div class="sh-hint">未选择原因且未填写说明时，「确认拒绝」为禁用态</div>
+  </div>
+
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+<!-- ================= 07 详情（已接受） ================= -->
+<section class="screen dpage" id="s07">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <div class="dnav">
+    <span class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></span>
+    <span class="dtitle">预约详情</span>
+  </div>
+  <div class="dbody">
+    <div class="dcard">
+      <div class="stu-top">
+        <span class="avatar" style="background:#D8E6FF">晨</span>
+        <div class="stu-mid">
+          <div class="stu-name-row">
+            <span class="stu-name">顾晨</span>
+            <span class="idtag">学生</span>
+            <span class="st st-accepted">已接受</span>
+          </div>
+          <div class="stu-meta">中山大学 · 大三 · 新加坡、中国香港</div>
+          <div class="stu-time">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            提交于 2026-12-22 14:20
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-ok">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1FC742" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <div class="at-text">
+        <div class="at1">已接受预约 · 请于 24 小时内联系学生</div>
+        <div class="at2">已接受 2026-12-22 15:02</div>
+      </div>
+    </div>
+
+    <div class="dcard fcard">
+      <div class="f-title">预约表单</div>
+      <div class="frow"><span class="fl">身份</span><span class="fv">学生</span></div>
+      <div class="frow"><span class="fl">在读学校</span><span class="fv">中山大学</span></div>
+      <div class="frow"><span class="fl">在读年级</span><span class="fv">大三</span></div>
+      <div class="frow"><span class="fl">语言成绩</span><span class="fv">雅思 7.5</span></div>
+      <div class="frow"><span class="fl">学术成绩</span><span class="fv">均分 89</span></div>
+      <div class="frow"><span class="fl">在校成绩(GPA)</span><span class="fv">3.8 / 4.0</span></div>
+      <div class="frow"><span class="fl">目标国家</span><span class="fv">新加坡、中国香港</span></div>
+      <div class="frow"><span class="fl">申请学位</span><span class="fv">硕士</span></div>
+      <div class="frow"><span class="fl">意向院校</span><span class="fv">新加坡国立大学、香港科技大学</span></div>
+      <div class="frow"><span class="fl">申请专业</span><span class="fv">金融工程</span></div>
+      <div class="frow"><span class="fl">留学预算</span><span class="fv">28 万人民币/年</span></div>
+      <div class="frow"><span class="fl">期望时间</span><span class="fv">2027 年秋季入学</span></div>
+    </div>
+
+    <div class="dcard tlcard">
+      <div class="f-title">处理进度</div>
+      <div class="steps">
+        <div class="progress" style="left:16.67%;width:33.33%"></div>
+        <div class="step"><span class="sdot"></span><span class="slbl">提交预约</span><span class="stm">2026-12-22 14:20</span></div>
+        <div class="step"><span class="sdot"></span><span class="slbl">已接受预约</span><span class="stm">2026-12-22 15:02</span></div>
+        <div class="step"><span class="sdot gray"></span><span class="slbl gray">待完成</span><span class="stm">&nbsp;</span></div>
+      </div>
+    </div>
+
+    <div class="dcard ncard">
+      <div class="f-title">情况说明</div>
+      <div class="n-body">已拿到面试通知，想请老师模拟一次面试。</div>
+    </div>
+  </div>
+  <div class="action">
+    <button class="btn btn-contact">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      联系学生
+    </button>
+    <button class="btn btn-done">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      标记完成
+    </button>
+  </div>
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+<!-- ================= 08 详情（已完成） ================= -->
+<section class="screen dpage" id="s08">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <div class="dnav">
+    <span class="back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></span>
+    <span class="dtitle">预约详情</span>
+  </div>
+  <div class="dbody">
+    <div class="dcard">
+      <div class="stu-top">
+        <span class="avatar" style="background:#D2ECC9">涵</span>
+        <div class="stu-mid">
+          <div class="stu-name-row">
+            <span class="stu-name">王梓涵</span>
+            <span class="idtag">学生</span>
+            <span class="st st-completed">已完成</span>
+          </div>
+          <div class="stu-meta">武汉大学 · 大四 · 美国、加拿大</div>
+          <div class="stu-time">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            提交于 2026-12-18 16:30
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-done">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <div class="at-text">
+        <div class="at1">已完成 · 2026-12-20 17:45，本次咨询已结束</div>
+      </div>
+    </div>
+
+    <div class="dcard fcard">
+      <div class="f-title">预约表单</div>
+      <div class="frow"><span class="fl">身份</span><span class="fv">学生</span></div>
+      <div class="frow"><span class="fl">在读学校</span><span class="fv">武汉大学</span></div>
+      <div class="frow"><span class="fl">在读年级</span><span class="fv">大四</span></div>
+      <div class="frow"><span class="fl">语言成绩</span><span class="fv">托福 108</span></div>
+      <div class="frow"><span class="fl">学术成绩</span><span class="fv">均分 86</span></div>
+      <div class="frow"><span class="fl">在校成绩(GPA)</span><span class="fv">3.7 / 4.0</span></div>
+      <div class="frow"><span class="fl">目标国家</span><span class="fv">美国、加拿大</span></div>
+      <div class="frow"><span class="fl">申请学位</span><span class="fv">硕士</span></div>
+      <div class="frow"><span class="fl">意向院校</span><span class="fv">多伦多大学、密歇根大学安娜堡分校</span></div>
+      <div class="frow"><span class="fl">申请专业</span><span class="fv">机械工程</span></div>
+      <div class="frow"><span class="fl">留学预算</span><span class="fv">30 万人民币/年</span></div>
+      <div class="frow"><span class="fl">期望时间</span><span class="fv">2027 年秋季入学</span></div>
+    </div>
+
+    <div class="dcard tlcard">
+      <div class="f-title">处理进度</div>
+      <div class="steps">
+        <div class="progress" style="left:16.67%;width:66.66%"></div>
+        <div class="step"><span class="sdot"></span><span class="slbl">提交预约</span><span class="stm">2026-12-18 16:30</span></div>
+        <div class="step"><span class="sdot"></span><span class="slbl">已接受预约</span><span class="stm">2026-12-19 09:10</span></div>
+        <div class="step"><span class="sdot"></span><span class="slbl">已完成咨询</span><span class="stm">2026-12-20 17:45</span></div>
+      </div>
+    </div>
+
+    <div class="dcard ncard">
+      <div class="f-title">情况说明</div>
+      <div class="n-body">全套选校清单确认，感谢老师！</div>
+    </div>
+  </div>
+  <div class="action">
+    <button class="btn btn-contact btn-full">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      联系学生
+    </button>
+  </div>
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+<!-- ================= 09 空态 ================= -->
+<section class="screen" id="s09">
+  <div class="status">
+    <span class="st-time">19:41</span>
+    <span class="st-icons">
+      <svg width="18" height="12" viewBox="0 0 18 12" fill="#1A1A1A"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y=".5" width="3" height="11.5" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a10 10 0 0 1 13 0"/><path d="M4 7a6.4 6.4 0 0 1 8 0"/><path d="M6.6 9.6a2.6 2.6 0 0 1 2.8 0"/><circle cx="8" cy="11" r=".9" fill="#1A1A1A" stroke="none"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".6" y=".6" width="20" height="10.8" rx="3" stroke="#1A1A1A" stroke-width="1.2"/><rect x="2.2" y="2.2" width="15" height="7.6" rx="1.6" fill="#1A1A1A"/><path d="M22.6 4v4a2.2 2.2 0 0 0 0-4z" fill="#1A1A1A" opacity=".5"/></svg>
+    </span>
+  </div>
+  <header class="lhead">
+    <div class="title-row">
+      <h1>我的学生</h1>
+      <span class="count-pill">3 条待处理</span>
+    </div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <span class="ph">搜索学生姓名 / 学校 / 专业</span>
+    </div>
+  </header>
+  <div class="chips">
+    <span class="chip on">待处理 3</span>
+    <span class="chip">已接受 2</span>
+    <span class="chip">已完成 1</span>
+    <span class="chip">已拒绝 1</span>
+  </div>
+  <main class="empty">
+    <img src="img/tc-wait-illust.png" alt="">
+    <div class="e-title">暂无待处理的预约</div>
+    <div class="e-sub">新学生提交预约后，会在这里提醒您 24 小时内响应</div>
+    <button class="e-btn">查看已接受预约</button>
+  </main>
+  <nav class="tabbar">
+    <div class="tab"><img src="img/tab-circle.png" alt=""><span>圈子</span></div>
+    <div class="tab"><img src="img/tab-ai.png" alt=""><span>AI小闪</span></div>
+    <div class="tab on"><img src="img/tab-student.png" alt=""><span>我的学生</span></div>
+    <div class="tab"><img src="img/tab-me.png" alt=""><span>我的</span></div>
+    <div class="home-ind"></div>
+  </nav>
+</section>
+
+</body>
+</html>
