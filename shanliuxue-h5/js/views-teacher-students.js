@@ -183,7 +183,7 @@
       (extraStyle ? ' style="' + extraStyle + '"' : '') +
       ' onclick="SLX.tsOpen(' + i + ')">' +
       '<div class="ts-card-top">' +
-        '<span class="ts-av" style="background:' + avColor(i) + '">' + esc(a.av || a.name.slice(0, 1)) + '</span>' +
+        '<span class="ts-av" style="--mono-bg:' + avColor(i) + ';background:' + avColor(i) + '">' + esc(a.av || a.name.slice(0, 1)) + '</span>' +
         '<div class="ts-card-main">' +
           '<div class="ts-name-row"><b>' + esc(a.name) + '</b>' +
             '<span class="ts-idtag' + (a.identity === '家长' ? ' ts-idtag-parent' : '') + '">' + esc(a.identity) + '</span></div>' +
@@ -433,7 +433,7 @@
       '<div class="ts-detail-body">' +
         '<section class="ts-stu-card">' +
           '<div class="ts-stu-top">' +
-            '<span class="ts-av ts-av-lg" style="background:' + avColor(i) + '">' + esc(a.av || a.name.slice(0, 1)) + '</span>' +
+            '<span class="ts-av ts-av-lg" style="--mono-bg:' + avColor(i) + ';background:' + avColor(i) + '">' + esc(a.av || a.name.slice(0, 1)) + '</span>' +
             '<div class="ts-stu-info">' +
               '<div class="ts-name-row"><b class="ts-name-lg">' + esc(a.name) + '</b>' +
                 '<span class="ts-idtag' + (a.identity === '家长' ? ' ts-idtag-parent' : '') + '">' + esc(a.identity) + '</span>' + statusTag(a.status) + '</div>' +

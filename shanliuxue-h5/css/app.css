@@ -450,3 +450,20 @@ body.auth-page { background: #EBEBEB; }
 }
 /* 输入框聚焦统一 */
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+
+/* ---------- 实体标识：院校校徽 / 名师头像（图片图标规范 spotless） ---------- */
+.uni-logo { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; overflow: hidden; background: #fff; border: 1px solid #EDEDED; box-sizing: border-box; vertical-align: middle; line-height: 1; }
+.uni-logo > img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.uni-logo > svg { width: 100%; height: 100%; display: block; }
+.uni-mono { background: var(--mono-bg, #FFF202); }
+.uni-mono .um-bg { fill: var(--mono-bg, #FFF202); }
+.uni-mono .um-t { fill: var(--dark, #1A1A1A); font-family: inherit; letter-spacing: .2px; }
+.uni-badge { border: 2px solid var(--dark, #1A1A1A); }
+.uni-avatar { border: 0; }
+
+/* ---------- 排名机构徽标：CSS 文本牌（QS 橙 / THE 蓝 / US News 绿，三家各自唯一） ---------- */
+.rk-plate { flex: none; width: 48px; height: 48px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#FF8A3D,#F05A28); color: #fff; line-height: 1; font-weight: 900; font-size: 16px; letter-spacing: .2px; font-style: normal; box-sizing: border-box; }
+.rk-plate > b { display: block; font-weight: 900; font-size: inherit; line-height: 1; }
+.rk-plate.rk-qs { background: linear-gradient(135deg,#FF8A3D,#F05A28); }
+.rk-plate.rk-the { background: linear-gradient(135deg,#3D7BF5,#1E4FD8); }
+.rk-plate.rk-usn { background: linear-gradient(135deg,#2FA86B,#137A4A); }

@@ -52,17 +52,9 @@
       '<path d="m7.4 12.3 3.1 3.1 6.3-6.9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
-  const LOGO_SEQ = ['ex-logo-vanderbilt', 'ex-logo-sussex', 'ex-logo-lincoln', 'school-bristol', 'school-calgary'];
-  function logoFor(u, i) {
-    if (!u) return LOGO_SEQ[0];
-    if (u.id === 'u6') return 'ex-logo-vanderbilt';
-    const idx = (i != null ? i : D.universities.indexOf(u));
-    return LOGO_SEQ[((idx % LOGO_SEQ.length) + LOGO_SEQ.length) % LOGO_SEQ.length];
-  }
+  /* 院校校徽统一走公共映射：5 枚真校徽（u6/u14/u15/u101/u102）+ 其余固定字母徽章，禁止循环套用 */
   function logoHTML(u, i, cls) {
-    const src = img(logoFor(u, i));
-    if (!src) return '<div class="ex-logo ex-logo-fallback ' + (cls || '') + '">' + esc((u && u.name || '?').slice(0, 1)) + '</div>';
-    return '<img class="ex-logo ' + (cls || '') + '" src="' + src + '" alt="' + esc(u ? u.name : '') + '">';
+    return SLX.uniLogo(u, 'ex-logo' + (cls ? ' ' + cls : ''));
   }
 
   /* 院校展示文案（设计稿口径；mock 无结构化字段时的本地补充） */
@@ -888,7 +880,7 @@
   /* ==================== 3. 排名大全 ==================== */
 
   const RANK_BOARDS = {
-    qs: { id: 'qs', key: 'qs2026', name: 'QS世界大学排名', en: 'QS World University Rankings', year: '2026', title: '2026世界大学排名', count: '1500', logo: 'home-rank-badge',
+    qs: { id: 'qs', key: 'qs2026', name: 'QS世界大学排名', en: 'QS World University Rankings', year: '2026', title: '2026世界大学排名', count: '1500',
       intro: {
         head: 'QS 世界大学排名由英国 QS 公司发布，是全球关注度最高的大学排名之一，每年更新一次。',
         blocks: [
@@ -897,7 +889,7 @@
           '对于申请硕士或博士的同学，专业排名、导师研究方向与科研资源往往比综合排名更重要。'
         ]
       } },
-    the: { id: 'the', key: 'the2025', name: '泰晤士高等教育排名', en: 'Times Higher Education World University Rankings', year: '2025', title: '2025世界大学排名', count: '1963', logo: 'ex-the-logo',
+    the: { id: 'the', key: 'the2025', name: '泰晤士高等教育排名', en: 'Times Higher Education World University Rankings', year: '2025', title: '2025世界大学排名', count: '1963',
       intro: {
         head: '泰晤士高等教育世界大学排名（THE World University Rankings）由英国《泰晤士高等教育》发布，是与 QS、US News、ARWU 并列的四大权威世界大学排名之一。',
         blocks: [
@@ -906,7 +898,7 @@
           '排名每年更新，申请时请以院校官网与最新榜单为准。'
         ]
       } },
-    usn: { id: 'usn', key: 'usn2025', name: 'US News 世界大学排名', en: 'US News Best Global Universities', year: '2025', title: '2025世界大学排名', count: '2250', logo: 'home-rank-badge',
+    usn: { id: 'usn', key: 'usn2025', name: 'US News 世界大学排名', en: 'US News Best Global Universities', year: '2025', title: '2025世界大学排名', count: '2250',
       intro: {
         head: 'US News 世界大学排名由美国《美国新闻与世界报道》发布，侧重院校的学术研究表现与全球声誉。',
         blocks: [
@@ -962,7 +954,7 @@
     if (!list.length) return empty('没有找到相关榜单', '试试更换关键词');
     return list.map((o) => `
       <div class="ex-rankcard" data-rankgo="${o.id}">
-        <img class="ex-rank-badge" src="${img(o.logo)}" alt="${esc(o.name)}">
+        ${SLX.rankPlate(o.id, 'ex-rank-badge')}
         <div class="grow">
           <div class="ex-rank-org">${esc(o.name)}</div>
           <div class="ex-rank-title">${esc(o.title)}</div>
@@ -977,7 +969,7 @@
       <div class="ex-navbar"><button class="ex-navback" onclick="SLX.back()">${icon('back', 24)}</button><div class="ex-navtitle">排名大全</div><div class="ex-navright"></div></div>
       <div class="ex-college-search">${searchBar('搜索排名机构 / 榜单名称', 'ex-rank-q', rankState.q, "SLX.exRankSearch(this.value)")}</div>
       <div class="ex-fbar">
-        <button class="ex-fb" data-fb="org" onclick="SLX.exRankFilter('org')"><span>${esc(RANK_BOARDS[SLX.tmp.rankBoard || 'qs'].name)}</span><i class="ex-caret"></i></button>
+        <button class="ex-fb" data-fb="org" onclick="SLX.exRankFilter('org')" aria-label="选择排名机构"><span class="ex-fb-txt">${SLX.RANK_PLATE_TEXT[SLX.tmp.rankBoard || 'qs']}</span><i class="ex-caret"></i></button>
         <button class="ex-fb ${rankState.type !== '综合排名' ? 'on' : ''}" onclick="SLX.exRankFilter('type')"><span>${esc(rankState.type)}</span><i class="ex-caret"></i></button>
         <button class="ex-fb ${rankState.scope !== '世界' ? 'on' : ''}" onclick="SLX.exRankFilter('scope')"><span>${esc(rankState.scope)}</span><i class="ex-caret"></i></button>
       </div>
@@ -1021,7 +1013,7 @@
         <div class="ex-hero-mask"></div>
         <div class="ex-hero-nav"><button class="ex-hnav" onclick="SLX.back()">${icon('back', 24)}</button></div>
         <div class="ex-rank-hero-inner">
-          <img class="ex-rank-badge lg" src="${img(o.logo)}" alt="">
+          ${SLX.rankPlate(id, 'ex-rank-badge lg')}
           <div>
             <div class="ex-rh-org">${esc(o.name)}</div>
             <div class="ex-rh-title">${esc(o.title)}</div>
@@ -1031,7 +1023,7 @@
         <div class="ex-rh-count">共 ${o.count} 所院校 · 榜单得分 ${(D.rankings[o.key] || []).length} 所示例</div>
       </div>
       <div class="ex-rank-boardtabs">
-        ${Object.keys(RANK_BOARDS).map((k) => `<button class="${k === id ? 'on' : ''}" data-rboard="${k}">${esc(RANK_BOARDS[k].name.split('世界')[0])}</button>`).join('')}
+        ${Object.keys(RANK_BOARDS).map((k) => `<button class="${k === id ? 'on' : ''}" data-rboard="${k}">${SLX.RANK_PLATE_TEXT[k]}</button>`).join('')}
       </div>
       <div class="ex-college-search ex-rank-search">
         <div class="ex-search">${icon('search', 18)}<input id="ex-rank-q" value="${esc(SLX.tmp.rankQ || '')}" placeholder="搜索榜单内院校" oninput="SLX.exRankRowSearch(this.value)"></div>
@@ -1056,10 +1048,10 @@
     <div class="ex-page ex-intro-page">
       <div class="ex-navbar"><button class="ex-navback" onclick="SLX.back()">${icon('back', 24)}</button><div class="ex-navtitle">榜单介绍</div><div class="ex-navright"></div></div>
       <div class="ex-intro-switch">
-        ${Object.keys(RANK_BOARDS).map((k) => `<button class="${k === id ? 'on' : ''}" data-intro-board="${k}">${esc(RANK_BOARDS[k].name.replace('世界大学排名', ''))}</button>`).join('')}
+        ${Object.keys(RANK_BOARDS).map((k) => `<button class="${k === id ? 'on' : ''}" data-intro-board="${k}">${SLX.RANK_PLATE_TEXT[k]}</button>`).join('')}
       </div>
       <div class="ex-intro-head">
-        <img src="${img(b.logo)}" alt="${esc(b.name)}">
+        ${SLX.rankPlate(id, 'ex-rank-badge ex-intro-badge')}
         <div><b>${esc(b.name)}</b><span>${esc(b.en)}</span></div>
       </div>
       <div class="ex-intro-body">
@@ -1342,7 +1334,7 @@
       </div>
       <div class="ex-case-tiles">
         <div class="ex-case-tile" data-uid="${c.uid}">
-          ${u ? logoHTML(u, D.universities.indexOf(u)) : '<div class="ex-logo">校</div>'}
+          ${u ? logoHTML(u, D.universities.indexOf(u)) : SLX.uniLogo(null, 'ex-logo')}
           <b>${esc(c.offer || (u ? u.name : ''))}</b>
           <span>${esc(c.school || '')}</span>
         </div>
@@ -1482,7 +1474,7 @@
         </div>
       </div>
       <div class="ex-author">
-        <img src="${img('ex-teacher-avatar')}" alt="">
+        ${u ? SLX.uniLogo(u, 'ex-author-logo') : SLX.uniLogo(null, 'ex-author-logo')}
         <div class="grow"><div class="ex-author-name">${esc(c.school || '留学案例')}</div>
         <div class="ex-author-verified">${I('checkCircle', 14)} 真实申请案例 · 已脱敏</div></div>
         <button class="ex-follow ${followed ? 'followed' : ''}" data-case-follow="${c.id}">${followed ? '已关注' : '关注'}</button>
@@ -1732,7 +1724,7 @@
 
   function teacherRowHTML(t) {
     return `<div class="ex-trow" data-tid="${t.id}">
-      <img class="ex-tportrait" src="${img('quiz-teacher')}" alt="${esc(t.name)}">
+      ${SLX.teacherAvatar(t, 'ex-tportrait')}
       <div class="ex-tmain">
         <div class="ex-tname-row">
           <b>${esc(t.name)}</b>
@@ -1792,14 +1784,14 @@
     return `
     <div class="ex-page ex-teacher-detail">
       <div class="ex-thero">
-        <img class="ex-thero-mascot" src="${img('quiz-teacher')}" alt="">
+        ${SLX.teacherAvatar(t, 'ex-thero-mascot')}
         <div class="ex-thero-nav">
           <button class="ex-hnav" onclick="SLX.back()">${icon('back', 24)}</button>
           <button class="ex-hnav" data-teacher-share="${t.id}">${I('share', 22)}</button>
         </div>
       </div>
       <div class="ex-tcard">
-        <img class="ex-tavatar" src="${img('ex-teacher-avatar')}" alt="${esc(t.name)}">
+        ${SLX.teacherAvatar(t, 'ex-tavatar')}
         <button class="ex-follow-y ${followed ? 'followed' : ''}" data-teacher-follow="${t.id}">${followed ? '已关注' : '关注'}</button>
         <div class="ex-tname">${esc(t.name)}</div>
         <div class="ex-tverify">${I('checkCircle', 15)} 已实名认证 · ${esc(t.title)}</div>
@@ -1853,7 +1845,7 @@
     <div class="ex-page ex-teacher-info">
       <div class="ex-navbar"><button class="ex-navback" onclick="SLX.back()">${icon('back', 24)}</button><div class="ex-navtitle">老师主页</div><div class="ex-navright"></div></div>
       <div class="ex-info-head">
-        <img src="${img('ex-teacher-avatar')}" alt="${esc(t.name)}">
+        ${SLX.teacherAvatar(t, 'ex-info-avatar')}
         <div class="ex-info-name">${esc(t.name)}</div>
         <div class="ex-tags-row">${(t.tags || []).map((x) => `<span class="ex-tag ex-tag-yellow">${esc(x)}</span>`).join('')}</div>
       </div>
@@ -1982,7 +1974,7 @@
     <div class="ex-page">
       <div class="ex-navbar"><button class="ex-navback" onclick="SLX.back()">${icon('back', 24)}</button><div class="ex-navtitle">预约咨询</div><div class="ex-navright"></div></div>
       <div class="ex-booking-teacher">
-        <img src="${img('ex-teacher-avatar')}" alt="">
+        ${t ? SLX.teacherAvatar(t, 'ex-bk-avatar') : SLX.uniLogo(null, 'ex-bk-avatar')}
         <div><b>${esc(t ? t.name : '名师')}</b><span>${esc(t ? t.title : '')}</span></div>
       </div>
       <div class="ex-formgroup">
@@ -2138,12 +2130,12 @@
     const booked = state.lectureBooked[l.id];
     return `<div class="ex-lec-card" data-lid="${l.id}">
       <div class="ex-lec-cover">
-        <img src="${img('home-lecture')}" alt="${esc(l.name)}">
+        <img src="${img(SLX.lectureCover(l))}" alt="${esc(l.name)}封面">
         <span class="ex-lec-dur">${esc(l.duration || '')}</span>
         <span class="ex-lec-badge ${l.type === '直播' ? 'live' : 'replay'}">${l.type === '直播' ? (booked ? '已预约' : '直播') : '回放'}</span>
       </div>
       <div class="ex-lec-title">${esc(l.name)}</div>
-      <div class="ex-lec-meta" style="margin:6px 0 0"><span>${icon('user', 13)} ${esc(l.speaker)}</span><span>${icon('clock', 13)} ${esc(l.time)}</span></div>
+      <div class="ex-lec-meta ex-lec-meta-card" style="margin:6px 0 0"><span>${icon('user', 12)} ${esc(l.speaker)}</span><span>${icon('clock', 12)} ${esc(String(l.time || '').replace(/^\d{4}-/, ''))}</span></div>
     </div>`;
   }
   function refreshLecList() {
@@ -2235,7 +2227,7 @@
     return `
     <div class="ex-page ex-lec-detail">
       <div class="ex-lec-video">
-        <img src="${img('home-lecture')}" alt="">
+        <img src="${img(SLX.lectureCover(l))}" alt="${esc(l.name)}封面">
         <div class="ex-lec-nav">
           <button class="ex-hnav" onclick="SLX.back()">${icon('back', 24)}</button>
         </div>
@@ -2257,7 +2249,7 @@
         <p class="ex-p">${esc(l.intro || '本场讲座将围绕申请规划、院校选择与文书准备等主题展开，欢迎预约收听。')}</p>
         ${(l.highlights || []).length ? `<div class="ex-highlight-list">${l.highlights.map((h) => `<div>${icon('checkCircle', 16)}<span>${esc(h)}</span></div>`).join('')}</div>` : ''}
         ${teacher ? `<div class="ex-rel-teacher" data-tid="${teacher.id}">
-          <img src="${img('ex-teacher-avatar')}" alt="">
+          ${SLX.teacherAvatar(teacher, 'ex-rel-ava')}
           <div class="grow"><b>${esc(teacher.name)}</b><span>${esc(teacher.title)} · ${esc(teacher.school)}</span></div>${icon('right', 18)}
         </div>` : ''}
         ${u ? `<div class="ex-rel-school" data-uid="${u.id}">
@@ -2267,7 +2259,7 @@
         <div class="ex-divider"></div>
         <div class="ex-sec-h">相关讲座</div>
         ${related.map((r) => `<div class="ex-rel-lecture" data-lid="${r.id}">
-          <img src="${img('home-lecture')}" alt="">
+          <img src="${img(SLX.lectureCover(r))}" alt="${esc(r.name)}封面">
           <div class="grow"><b>${esc(r.name)}</b><span>${esc(r.speaker)} · ${esc(r.time)}</span></div>${icon('right', 16)}
         </div>`).join('')}
       </div>

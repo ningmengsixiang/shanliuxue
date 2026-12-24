@@ -26,37 +26,37 @@
       id: 'tf1', author: '张小花', avatarImg: 'tc-me-avatar', time: '2 小时前', city: '济宁',
       title: '美本 CS 申请，科研背景到底怎么补？附 3 条可行路径',
       body: '很多同学到大三才发现科研空白。其实不必硬冲顶会论文：① 校内实验室助研，优先选有明确产出（报告/竞赛/专利）的课题；② 暑假远程科研项目，重点是拿到可量化的成果与推荐信；③ 把课程项目做成完整作品集，用 GitHub 展示工程能力。文书里写清“问题—行动—结果”，比堆头衔更有说服力。',
-      tags: ['背景提升', '计算机'], likes: 1540, comments: 36, cover: 'tc-feed-photo'
+      tags: ['背景提升', '计算机'], likes: 1540, comments: 36, cover: 'cover-feed-1'
     },
     {
       id: 'tf2', author: '林知夏', avatar: '林', color: '#C9D6E8', time: '5 小时前', city: '济南',
       title: '英国 G5 文书最容易踩的 5 个坑，第 3 个最多人犯',
       body: '1. 通篇罗列成绩与奖项，没有主线；2. 用“我从小就喜欢”开头，缺乏具体事件；3. 把 PS 写成个人简历的扩写版；4. 对项目的理解停留在官网介绍；5. 多次改写后逻辑前后矛盾。建议先列 3 个高光经历，再按“情境—行动—结果—与项目的连接”组织。',
-      tags: ['文书干货', '英国G5'], likes: 986, comments: 52, cover: 'tc-feed-photo'
+      tags: ['文书干货', '英国G5'], likes: 986, comments: 52, cover: 'cover-feed-2'
     },
     {
       id: 'tf3', author: '陈墨', avatar: '陈', color: '#FFD9C7', time: '昨天 18:20', city: '北京',
       title: '家长问“雅思差 0.5 分要不要 gap”，我通常这样沟通',
       body: '先共情，再给数据：如果目标项目语言班截止尚早，建议 4-6 周内集中冲分；若已错过直录截止，gap 半年用科研/实习补齐反而能提升录取层级。关键是让家长看到“有明确时间节点的 Plan B”，而不是单纯安抚。',
-      tags: ['家长沟通', '语言考试'], likes: 743, comments: 28, cover: 'tc-feed-photo'
+      tags: ['家长沟通', '语言考试'], likes: 743, comments: 28, cover: 'cover-feed-3'
     },
     {
       id: 'tf4', author: '周远', avatar: '周', color: '#E6D9FF', time: '昨天 10:05', city: '上海',
       title: '2027 Fall 美英新联申时间轴（建议直接收藏）',
       body: '9-10 月：定校与文书初稿、推荐信沟通；10-11 月：美国早申/英国首批递交；11-12 月：面试与补材料；次年 1-3 月：滚动录取与奖学金；4 月前：确定 offer、签证与住宿。新加坡与香港部分项目滚动录取，越早递交越有利。',
-      tags: ['选校定位', '时间规划'], likes: 1208, comments: 41, cover: 'tc-feed-photo'
+      tags: ['选校定位', '时间规划'], likes: 1208, comments: 41, cover: 'cover-feed-4'
     },
     {
       id: 'tf5', author: '苏婉', avatar: '苏', color: '#D9F2E0', time: '2 天前', city: '新加坡',
       title: '双非 88 分拿下 NUS 金融工程：选校梯度与推荐信策略复盘',
       body: '学生背景普通但有两段量化实习与一段机器学习项目。选校按“冲刺 2 + 稳妥 3 + 保底 2”搭建，推荐信由实习主管与科研导师各写一封，重点描述量化能力与独立解决问题的过程。面试前针对项目经历做了 3 轮模拟。',
-      tags: ['录取案例', '新加坡'], likes: 655, comments: 19, cover: 'tc-feed-photo'
+      tags: ['录取案例', '新加坡'], likes: 655, comments: 19, cover: 'cover-feed-5'
     },
     {
       id: 'tf6', author: '张小花', avatarImg: 'tc-me-avatar', time: '3 天前', city: '济宁',
       title: 'NUS 面试复盘：面试官最常追问的 3 类问题',
       body: '① 项目细节类：你具体负责哪一部分、遇到的最大困难、如何验证结果；② 动机类：为什么选这个项目、为什么是现在、毕业后的规划；③ 压力类：如果申请失败怎么办。回答建议用 STAR 结构，控制在 90 秒内，避免背稿感。',
-      tags: ['面试辅导', '新加坡'], likes: 432, comments: 17, cover: 'tc-feed-photo'
+      tags: ['面试辅导', '新加坡'], likes: 432, comments: 17, cover: 'cover-feed-6'
     }
   ];
   const TC_FEED_TABS = ['关注', '发现', '济宁'];
@@ -117,11 +117,11 @@
     { id: 'rv3', student: '陈一诺', rating: 4, time: '2026-12-18', text: '选校梯度合理，英澳两条线的就业和签证对比讲得清楚。' }
   ];
 
-  // 老师端 AI 推荐院校（复用 SLX_DATA）
+  // 老师端 AI 推荐院校（校徽统一走 SLX.uniLogo；u6=范德堡真校徽，u5=NUS、u1=哈佛为字母徽章）
   const TC_AI_SCHOOLS = [
-    { uid: 'u6', logo: 'school-vanderbilt', world: '20', region: '25' },
-    { uid: 'u5', logo: 'school-calgary', world: '8', region: '—' },
-    { uid: 'u1', logo: 'school-vanderbilt', world: '4', region: '3' }
+    { uid: 'u6', world: '20', region: '25' },
+    { uid: 'u5', world: '8', region: '—' },
+    { uid: 'u1', world: '4', region: '3' }
   ];
 
   const STATUS_CLS = { '进行中': 'tc-tag-y', '待跟进': 'tc-tag-o', '新学生': 'tc-tag-g' };
@@ -168,9 +168,22 @@
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
   }
   function hm() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
-  function avatar(initial, cls, idx) {
-    const color = AVATAR_COLORS[(idx || 0) % AVATAR_COLORS.length];
-    return '<span class="tc-avatar ' + (cls || '') + '" style="background:' + color + '">' + esc(initial || '?') + '</span>';
+  // 学生/通用字母头像：与 SLX.teacherAvatar 的 mono 风格统一（正圆、无描边、--mono-bg 取色）
+  function avatar(initial, cls, idx, bg) {
+    const color = bg || AVATAR_COLORS[(idx || 0) % AVATAR_COLORS.length];
+    return '<span class="tc-avatar tc-mono-ava ' + (cls || '') + '" style="--mono-bg:' + color + ';background:' + color + '">' + esc(initial || '?') + '</span>';
+  }
+  // 老师端作者头像：张小花用本人图片；其余名师统一走 SLX.teacherAvatar
+  // （t1 陈墨=quiz-teacher 真人；t2–t6=t.color 底 + 姓氏首字 SVG，容器尺寸类沿用卡片规格）
+  const TC_TEACHER_BY_NAME = {};
+  (D.teachers || []).forEach(function (t) { if (t && t.name) TC_TEACHER_BY_NAME[t.name] = t; });
+  function authorAvatarHTML(p, cls) {
+    if (p.avatarImg) {
+      return '<img class="' + cls + '" src="' + img(p.avatarImg) + '" alt="' + esc(p.author || '作者') + '头像">';
+    }
+    const t = TC_TEACHER_BY_NAME[p.author];
+    if (t) return SLX.teacherAvatar(t, cls);
+    return avatar(p.avatar || (p.author || '?').slice(0, 1), cls, 0, p.color);
   }
   function appts() { return state.tcAppts || []; }
   function apptById(id) { return appts().filter(function (a) { return a.id === id; })[0] || null; }
@@ -317,9 +330,7 @@
   function feedCardHTML(p, i) {
     const liked = !!(state.tcFeedLikes || {})[p.id];
     const faved = !!(state.tcFeedFavs || {})[p.id];
-    const authorAvatar = p.avatarImg
-      ? '<img class="tc-card-avatar" src="' + img(p.avatarImg) + '" alt="">'
-      : avatar(p.avatar || p.author.slice(0, 1), '', i);
+    const authorAvatar = authorAvatarHTML(p, 'tc-card-avatar');
     const cover = p.cover
       ? '<div class="tc-card-img"><img src="' + img(p.cover) + '" alt=""></div>'
       : '<div class="tc-card-img tc-card-cover-color" style="background:' + (p.color || AVATAR_COLORS[i % AVATAR_COLORS.length]) + '"><span>' + esc((p.title || '').slice(0, 1)) + '</span></div>';
@@ -510,9 +521,7 @@
     const faved = !!(state.tcFeedFavs || {})[p.id];
     const followed = (state.tcFollowedAuthors || []).indexOf(p.author) >= 0;
     const comments = commentsOf(p.id);
-    const authorAvatar = p.avatarImg
-      ? '<img class="tc-pd-ava" src="' + img(p.avatarImg) + '" alt="">'
-      : avatar(p.avatar || p.author.slice(0, 1), 'tc-pd-ava', 0);
+    const authorAvatar = authorAvatarHTML(p, 'tc-pd-ava');
     return `
       <div class="tc-layer-nav">
         <button class="tc-nav-back" onclick="SLX.tcCloseLayer()">${icon('back', 24)}</button>
@@ -554,7 +563,7 @@
   function tcCommentHTML(c) {
     return `
     <div class="tc-cm">
-      ${avatar(c.avatar || (c.author || '?').slice(0, 1), 'tc-cm-ava', 0)}
+      ${avatar(c.avatar || (c.author || '?').slice(0, 1), 'tc-cm-ava', 0, c.color)}
       <div class="tc-cm-bd">
         <div class="tc-cm-name">${esc(c.author)}</div>
         <div class="tc-cm-text">${esc(c.text)}</div>
@@ -819,7 +828,7 @@
           const u = SLX.uid(s.uid);
           if (!u) return '';
           return `<button class="tc-ai-school" onclick="SLX.tcOpenSchool('${s.uid}')">
-            <img src="${img(s.logo)}" alt="">
+            ${SLX.uniLogo(u, 'tc-ai-logo')}
             <div class="tc-ai-school-main">
               <b>${esc(u.name)}</b>
               <p class="tc-ai-en">${esc(u.en)}</p>

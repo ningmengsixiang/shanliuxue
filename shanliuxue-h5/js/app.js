@@ -221,6 +221,58 @@
     return '<div class="uni-cover ' + (cls || '') + '" style="background:' + u.color + '"><span>' + SLX.esc(u.name.slice(0, 1)) + '</span><b>' + SLX.esc(u.en) + '</b></div>';
   };
 
+  /* ---------- 实体标识：院校校徽 / 名师头像 / 讲座封面（显式唯一映射，禁止循环套用） ---------- */
+  // 设计稿里出现的 5 枚真实校徽（统一重裁为 96×96 圆形透明 PNG）；其余院校一律用品牌化字母徽章，严禁用别校 logo 顶替
+  SLX.UNI_LOGOS = { u6: 'uni-vanderbilt', u14: 'uni-sussex', u15: 'uni-lincoln', u101: 'uni-bristol', u102: 'uni-calgary' };
+  // 无真实校徽的院校：固定 3 位大写字母徽章（与院校一一对应，唯一）
+  SLX.UNI_MARKS = { u1: 'HAR', u2: 'MIT', u3: 'OXF', u4: 'STA', u5: 'NUS', u7: 'SYD', u8: 'UOT', u9: 'HKU', u10: 'LSE', u11: 'ICL', u12: 'MEL', u13: 'COL' };
+  SLX.UNI_NAMES = { u14: '萨塞克斯大学', u15: '林肯大学', u101: '布里斯托大学', u102: '卡尔加里大学' };
+  // 讲座封面：一场讲座一张专属封面（l1..l6）
+  SLX.LECTURE_COVERS = { l1: 'cover-lecture-1', l2: 'cover-lecture-2', l3: 'cover-lecture-3', l4: 'cover-lecture-4', l5: 'cover-lecture-5', l6: 'cover-lecture-6' };
+  SLX.lectureCover = function (l) { const id = typeof l === 'string' ? l : (l && l.id); return SLX.LECTURE_COVERS[id] || 'home-lecture'; };
+
+  function uniInfo(u) {
+    const id = typeof u === 'string' ? u : (u && u.id) || '';
+    const rec = (window.SLX_DATA && (window.SLX_DATA.universities || []).filter((x) => x.id === id)[0]) || null;
+    const obj = (typeof u === 'object' && u) || rec || {};
+    const name = obj.name || SLX.UNI_NAMES[id] || '院校';
+    return { id: id, name: name, obj: obj };
+  }
+  function monoInner(text, fs) {
+    return '<svg viewBox="0 0 96 96" aria-hidden="true" focusable="false"><rect class="um-bg" width="96" height="96"/><text class="um-t" x="48" y="49" text-anchor="middle" dominant-baseline="central" font-size="' + (fs || 31) + '" font-weight="900">' + SLX.esc(text) + '</text></svg>';
+  }
+  // 院校校徽：有设计稿真校徽 → 圆形校徽图；没有 → 统一品牌化字母徽章（黄底墨字）
+  SLX.uniLogo = function (u, cls) {
+    const info = uniInfo(u);
+    const c = cls ? ' ' + cls : '';
+    const asset = SLX.UNI_LOGOS[info.id];
+    const url = asset ? SLX.img(asset) : '';
+    if (asset && url) {
+      return '<span class="uni-logo uni-real' + c + '" data-uni="' + SLX.esc(info.id) + '" data-logo="real" data-asset="' + asset + '"><img src="' + url + '" alt="' + SLX.esc(info.name) + '校徽" width="96" height="96"></span>';
+    }
+    const mark = SLX.UNI_MARKS[info.id] || '校';
+    return '<span class="uni-logo uni-mono uni-badge' + c + '" data-uni="' + SLX.esc(info.id) + '" data-logo="mono" data-mark="' + SLX.esc(mark) + '" role="img" aria-label="' + SLX.esc(info.name) + '校徽">' + monoInner(mark, 31) + '</span>';
+  };
+  // 排名机构徽标：QS 橙 / THE 蓝 / US News 绿（CSS 文本牌，三家各自唯一配色）
+  SLX.RANK_PLATE_TEXT = { qs: 'QS', the: 'THE', usn: 'USN' };
+  SLX.rankPlate = function (o, cls) {
+    const id = (typeof o === 'string' ? o : (o && (o.id || o.board))) || 'qs';
+    const key = SLX.RANK_PLATE_TEXT[id] ? id : 'qs';
+    return '<span class="rk-plate rk-' + key + (cls ? ' ' + cls : '') + '" data-rank="' + key + '" role="img" aria-label="' + SLX.RANK_PLATE_TEXT[key] + ' 排名机构徽标"><b>' + SLX.RANK_PLATE_TEXT[key] + '</b></span>';
+  };
+  // 名师头像：t1（陈墨）用设计稿真人头像；其余名师用各自主题色 + 姓氏首字徽章（唯一）
+  SLX.teacherAvatar = function (t, cls) {
+    const id = (t && t.id) || '';
+    const name = (t && t.name) || '名师';
+    const c = cls ? ' ' + cls : '';
+    if (id === 't1') {
+      return '<span class="uni-logo uni-real tch-avatar' + c + '" data-teacher="' + SLX.esc(id) + '" data-logo="real" data-asset="quiz-teacher"><img src="' + SLX.img('quiz-teacher') + '" alt="' + SLX.esc(name) + '老师"></span>';
+    }
+    const ch = name.slice(0, 1);
+    const bg = (t && t.color) || '#FFF202';
+    return '<span class="uni-logo uni-mono uni-avatar tch-avatar' + c + '" data-teacher="' + SLX.esc(id) + '" data-logo="mono" data-mark="' + SLX.esc(ch) + '" style="--mono-bg:' + bg + '" role="img" aria-label="' + SLX.esc(name) + '老师">' + monoInner(ch, 42) + '</span>';
+  };
+
   /* ---------- 路由 ---------- */
   function resolve(path) {
     const parts = path.split('/');

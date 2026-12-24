@@ -15,7 +15,7 @@ python3 -m http.server 5199
 - 交付版为**单文件** `dist/index.html`：`python3 build.py` 把 `index.html` 里引用的 6 个 CSS + 9 个 JS 按序内联（HTMLParser 精确替换，不用正则）；图片全部走平台托管 URL（不内联 base64）。`dist/` 已被 .gitignore 忽略，由 CI/本地 build 生成。
 - 线上预览应用：doubao-html `app_17mjhq2jgz6`（覆盖发布方式见文末）。
 - 冒烟：`rm -rf /tmp/slx-h5-chrome-profile && node tools/smoke.js http://127.0.0.1:5199/index.html /tmp/shot.png` → **49** 条路由 + 老师端 28 条断言（身份分流 / 4 Tab / 未认证引导 / 认证流程 / 预览开关 / 我的学生全链路含 localStorage 持久化）+ 全站交互 29 条断言（登录 / 首页 / 探索 / 圈子 / 订单支付 / 聊天 / AI / 翻译 / 持久化 / 重置），0 JS 错误、0 裂图即 `SMOKE PASS`。
-- 全站审计：`node tools/audit.js --port 9904 --shots /tmp/slx-audit-final` → 49 路由 × 2 视口（390×844 / 375×812）逐页检查渲染/空页/undefined/NaN/裂图/溢出/越界/JS error/「演示」占位入口，`AUDIT PASS` 即通过。
+- 全站审计：`node tools/audit.js --port 9904 --shots /tmp/slx-audit-final --json out.json` → 49 路由 × 2 视口（390×844 / 375×812）逐页检查渲染/空页/undefined/NaN/裂图/溢出/越界/JS error/「演示」占位入口，**外加图片/图标专项断言 A–F**（见 §图片/图标规范），`AUDIT PASS`（A–F 全 0）即通过；`--json` 输出逐路由明细。
 - 演示说明：见 `DEMO-GUIDE.md`（演示账号、动线、路由清单、重置方法、已知边界）。
 
 ## 目录结构
@@ -48,11 +48,12 @@ shanliuxue-h5/
 │  └─ smoke.js             # 49 路由 + 老师端 + 全站交互链路冒烟（headless Chrome CDP）
 ├─ reports/
 │  ├─ design-drafts/       # 「我的学生」DT-GAP-01 设计稿 9 张 PNG（750×1624）+ 总览 + src/ + README
-│  └─ design-compare/      # 设计稿 vs 实现对比图（01~16）
+│  ├─ design-compare/      # 设计稿 vs 实现对比图（01~16）
+│  ├─ h5-icon-audit/       # 图片/图标专项：before/（修复前 49 张）after/（修复后 49 张）compare/（16 页前后对比）audit-after.json
+│  └─ h5-polish/           # 上一轮 DEMO READY 打磨协作简报（BRIEF.md）
 ├─ build.py                # 生成单文件 dist/index.html
 ├─ CONTRACT.md             # 视图开发契约
 ├─ DEMO-GUIDE.md           # 演示说明（账号/动线/路由/重置/边界）
-├─ reports/h5-polish/      # 本轮打磨协作简报（BRIEF.md）
 └─ dist/index.html         # 构建产物（gitignore）
 ```
 
@@ -65,7 +66,22 @@ shanliuxue-h5/
 1. 用 PIL 从 `闪留学 设计搞/*.png` 裁切（2x 设计 px）→ `assets/<前缀>-xxx.png`（前缀按模块：auth- / ex- / so- / tc- / quiz- / home- / tab- / school- / ico-）。
 2. `python3 tools/upload_assets.py --only name1,name2`（`--force` 重传同名已改图；不带参数上传全部缺失项）。脚本会 `lark-cli drive +html-image-upload` 上传、把 URL 缓存到 `assets/_urls/<name>.url`、重新扫描生成 `js/assets.js`。
 3. 视图里写 `<img src="${SLX.img('name')}">`。**禁止** base64、`assets/` 相对路径、外链图床。
-- 现有约 82 项素材，全部来自设计稿裁切（校徽、头像、Banner、插画、封面、图标等），无「渐变色块+首字」占位。
+- 现有约 118 项素材（设计稿裁切 + 本轮重裁 5 枚真校徽 + 生成 30 张实体封面），无「裂图/空 src」，详见下节。
+
+## 图片/图标规范（2026-12-24 起，全站强制）
+> 由 `js/app.js` 的 4 个公共 helper + `css/app.css` 统一产出，**禁止**在视图里手写校徽/老师头像/排名徽章/讲座封面的 `<img>` 或硬编码素材名；`tools/audit.js` 的 A–F 断言会在任一页违规时 FAIL。
+
+| 实体 | Helper | 素材与规则 |
+| --- | --- | --- |
+| 院校校徽 | `SLX.uniLogo(u, cls)` | `u` 可传校对象或 uid。真校徽仅 5 枚（`SLX.UNI_LOGOS`）：u6 范德堡 `uni-vanderbilt`、u101 布里斯托 `uni-bristol`、u102 卡尔加里 `uni-calgary`、u14 萨塞克斯 `uni-sussex`、u15 林肯 `uni-lincoln`（96×96 RGBA 白盘圆形，徽章最大边占 78%）；其余校 `SLX.UNI_MARKS`（u1 HAR / u2 MIT / u3 OXF / u4 STA / u5 NUS / u7 SYD / u8 UOT / u9 HKU / u10 LSE / u11 ICL / u12 MEL / u13 COL，未知→「校」）输出品牌字母徽章。**禁止别校 logo 顶替、禁止循环套用**；输出带 `data-uni / data-logo=real|mono / data-asset|data-mark / role / aria-label` |
+| 名师头像 | `SLX.teacherAvatar(t, cls)` | t1 陈墨=`quiz-teacher` 真人头像（`data-logo=real data-asset=quiz-teacher`）；t2–t6=各自 `t.color` 底 + 姓氏首字 SVG（`data-mark`）。同一老师全站（列表/详情/资料/预约/讲座/订单/消息/聊天/咨询记录）必须同一标识 |
+| 排名徽章 | `SLX.rankPlate(o, cls)` | CSS 文本牌 `.rk-plate`：`\.rk-qs` 橙 / `.rk-the` 蓝 / `.rk-usn` 绿，48×48 圆角 12 白字粗体，**不带年份**；`data-rank` 值为 `qs|the|usn`。旧 `home-rank-badge` / `ex-the-logo` / 渐变+年份徽章已废弃 |
+| 讲座封面 | `SLX.lectureCover(l)` | l1–l6 → `cover-lecture-1..6`（未映射回落 `home-lecture`）。6 张封面互不相同，无烤死观看数/时长 |
+| 圈子帖子/话题/老师端 feed | 直接 `SLX.img('cover-…')` | so1–so10→`cover-post-1..10`；data.js 种子 po1–po5→`cover-post-11..15`；话题 t2/t3/t4→`cover-topic-2/3/4`（t1 保留烘焙头图 `so-topic-bg`）；老师端 tf1–tf6→`cover-feed-1..6` |
+
+- 几何规范：图标+文案的 `inline-flex` 行垂直中心偏差 ≤1px（审计 C：>1.25px FAIL）；tabbar 图标/文案水平居中偏差 ≤1px、图标高 26±2px、学生 5 Tab / 老师 4 Tab（D）；`object-fit:fill` 时宽高比偏差 >8% 判拉伸、自然宽 <200px 被放大 >2.5× 判小图放大（B）；列表 ≥3 项共用一个 src 的大图（面积 ≥1600px²）判重复（E）；同页 6 张讲座 / 15 条帖子 / 6 条 feed 封面必须唯一（F）。
+- 校徽重裁：从设计稿像素检测包围盒（vanderbilt 首页 (58,1926,158,2022)、bristol (300,1938,420,2000)、calgary (565,1930,664,2020)、sussex 院校库 (40,1035,155,1136)、lincoln (38,1352,150,1472)），trim 阈值 `min(通道)<200`，按最大边 74.9px 缩放居中进 96×96 RGBA 白盘，外圈透明。
+- 已知限制：院校详情图集/hero 的 3 张通用校园照（`ex-photo-red` / `ex-photo-glass` / `ex-campus-clean`）与咨询/订单等通用业务插画为 illustrative 素材，非各校/各实体声明式照片。
 
 ## 路由清单（49 条）
 ### 登录 / 身份（`views-auth.js`）
@@ -130,4 +146,5 @@ cd dist && lark-cli apps +deploy --file-path ./index.html --app-id app_17mjhq2jg
 | 0.2.0 | 2026-12-23 | 按 `闪留学 设计搞/` 全站 1:1 还原：首页 v2（小闪 GIF hero/真图素材/5 Tab 图片图标）、登录身份、院校探索、圈子我的 AI 翻译、老师端；拆分 css/js 视图文件；素材上传管线；45 路由冒烟通过 |
 | 0.3.0 | 2026-12-24 | 老师端 v3：4 Tab（圈子/AI小闪/我的学生/我的）+ 未认证三态引导 + 认证流程（基本资料→实名→活体→提交成功）+ 预览身份开关；「我的学生」设计稿 9 张（`reports/design-drafts/`）+ Mock 交互（筛选/详情/接受/拒绝含原因/标记完成/联系/24h 提示/localStorage）；新增 `tab-student.png`（裁自 7-1-1）、修复 `tab-me*.png` 残边与透明底、`tc-wait-illust.png` 去白底；smoke 扩展至 47 路由 + 28 条老师端断言；对比图 06~16 |
 | 0.4.0 | 2026-12-24 | DEMO READY 全站打磨：49 路由（新增 `student/topic/:id`、`teacher/chat/:id`）；全站占位 toast 入口归零，全部接真实可演示交互（探索/圈子/我的·AI·翻译/登录首页测验/老师端五模块）；`views-social.js` 拆分出 `views-social-me.js` + `views-social-me.css`；`app.js`/`app.css` 公共层（toast/confirm/sheet/modal/empty/loading、滚动记忆、resetDemoData）；新增 `tools/audit.js`、`DEMO-GUIDE.md`、`reports/h5-polish/BRIEF.md`；smoke 扩展至 49 路由 + 老师端 28 条 + 全站交互 29 条 |
+| 0.5.0 | 2026-12-24 | **图片/图标规范专项**（分支 `fix/h5-image-icon-audit`）：① 校徽显式唯一映射 `SLX.uniLogo`（5 枚重裁真校徽 `uni-*` 96×96 透明圆徽 + 13 校字母徽章 `SLX.UNI_MARKS`），删除 `LOGO_SEQ` 循环套用与全部 `school-*`/`ex-logo-*` 旧素材引用；② 排名徽章统一为 CSS 文本牌 `SLX.rankPlate`（QS 橙/THE 蓝/USN 绿，无年份），修排名筛选栏换行；③ 名师头像 `SLX.teacherAvatar`（t1 真人、t2–t6 主题色姓氏徽章）；④ 新增 30 张实体封面 `cover-lecture-1..6 / cover-feed-1..6 / cover-post-1..15 / cover-topic-2..4`（1200×750 JPEG 约 125KB/张，替换 82MB 源图），讲座/圈子/老师端 feed 封面全部唯一，`SLX.lectureCover` 映射；⑤ `quiz-planet` 透明化；⑥ 5 处 `media.doubao.com` 硬编码清零；⑦ 订单/收藏/选校/咨询记录/消息/聊天头像与院校对齐实体；⑧ 身份 6 图标统一 48×48；⑨ 案例 promo 图文不再重叠、讲座讲师名不再竖排；⑩ `tools/audit.js` 扩展 A–F 图片断言 + 裂图忽略视口外 lazy 图、等待放宽至 8s；⑪ 文档新增「图片/图标规范」章节 |
 | 0.3.1 | 2026-12-24 | 学生首页胶囊 `.h2-pill` 文案「10w+留学生都在用」加打字机动效：小闪 GIF 弹出后延迟 0.42s 从左到右逐字显现（72ms/字），各字占位固定不改胶囊/气泡尺寸；动画周期 10.5s 与小闪 GIF 无缝循环同步重放；每次进入首页重新播放；光标仅打字窗口闪烁后隐藏；`prefers-reduced-motion` 直接完整显示（`js/views-core.js` `.h2-typed`、`css/app.css` `h2CharIn`/`h2Caret`） |
