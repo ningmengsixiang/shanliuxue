@@ -15,13 +15,111 @@
   SLX.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); };
   SLX.uid = function (u) { const d = (window.SLX_DATA.universities || []).find((x) => x.id === u); return d || null; };
   SLX.mid = function (m) { return (window.SLX_DATA.majors || []).find((x) => x.id === m); };
-  SLX.go = function (path) { location.hash = '#/' + path.replace(/^#\//, ''); window.scrollTo(0, 0); };
-  SLX.back = function () { if (history.length > 1) history.back(); else SLX.go(SLX.state.role + '/home'); };
-  SLX.toast = function (msg) {
+  SLX.scrollMem = {};
+  SLX._back = false;
+  SLX.go = function (path) { SLX._back = false; location.hash = '#/' + String(path).replace(/^#\//, ''); window.scrollTo(0, 0); };
+  SLX.back = function () { SLX._back = true; if (history.length > 1) history.back(); else SLX.go(SLX.state.role + '/home'); };
+  SLX.delay = function (ms) { return new Promise((r) => setTimeout(r, ms)); };
+  SLX.toast = function (msg, type) {
     let el = document.getElementById('slx-toast');
     if (!el) { el = document.createElement('div'); el.id = 'slx-toast'; document.body.appendChild(el); }
-    el.textContent = msg; el.className = 'toast show';
-    clearTimeout(SLX._tt); SLX._tt = setTimeout(() => { el.className = 'toast'; }, 1800);
+    el.textContent = msg; el.className = 'toast show' + (type ? ' toast-' + type : '');
+    clearTimeout(SLX._tt); SLX._tt = setTimeout(() => { el.className = 'toast' + (type ? ' toast-' + type : ''); }, 1800);
+  };
+  SLX.toastOk = function (msg) { SLX.toast(msg, 'ok'); };
+  SLX.toastErr = function (msg) { SLX.toast(msg, 'err'); };
+
+  /* ---------- 演示数据重置（「我的」页 / 老师端「重置演示数据」统一入口） ---------- */
+  SLX.STATE_KEY = KEY;
+  SLX.resetDemoData = function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    SLX.state = Object.assign({}, defaults);
+    SLX.tmp = {};
+    location.hash = '#/login';
+    location.reload();
+  };
+  SLX.resetDemo = function (opts) {
+    opts = opts || {};
+    SLX.confirm({
+      title: opts.title || '重置演示数据',
+      text: opts.text || '将清空本机保存的登录态、收藏、发帖、评论、订单、预约等全部演示数据，并回到登录页重新开始演示。',
+      okText: '确认重置', cancelText: '再想想', danger: true,
+      onOk: SLX.resetDemoData
+    });
+  };
+
+  /* ---------- 通用浮层：居中弹窗 / 底部选择面板 / 二次确认 ---------- */
+  SLX.closeModal = function () {
+    const el = document.getElementById('slx-modal');
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  };
+  SLX.modal = function (inner, opt) {
+    opt = opt || {};
+    SLX.closeModal();
+    const wrap = document.createElement('div');
+    wrap.id = 'slx-modal';
+    wrap.className = 'slx-mask' + (opt.sheet ? ' is-sheet' : ' is-center');
+    wrap.innerHTML = '<div class="slx-dialog' + (opt.sheet ? ' slx-dialog-sheet' : '') + '" role="dialog" aria-modal="true">' + inner + '</div>';
+    wrap.addEventListener('click', function (e) { if (e.target === wrap && opt.maskClose !== false) SLX.closeModal(); });
+    document.body.appendChild(wrap);
+    return wrap;
+  };
+  SLX.confirm = function (o) {
+    o = o || {};
+    const wrap = SLX.modal(
+      '<div class="slx-confirm">' +
+        (o.title ? '<h3>' + SLX.esc(o.title) + '</h3>' : '') +
+        (o.text ? '<p>' + SLX.esc(o.text) + '</p>' : '') +
+        '<div class="slx-confirm-act">' +
+          '<button type="button" class="btn btn-ghost slx-c-cancel">' + SLX.esc(o.cancelText || '取消') + '</button>' +
+          '<button type="button" class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + ' slx-c-ok">' + SLX.esc(o.okText || '确定') + '</button>' +
+        '</div>' +
+      '</div>'
+    );
+    wrap.querySelector('.slx-c-cancel').onclick = function () { SLX.closeModal(); if (o.onCancel) o.onCancel(); };
+    wrap.querySelector('.slx-c-ok').onclick = function () { SLX.closeModal(); if (o.onOk) o.onOk(); };
+    return wrap;
+  };
+  SLX.sheet = function (o) {
+    o = o || {};
+    const list = o.items || [];
+    const html = '<div class="slx-sheet">' +
+      (o.title ? '<div class="slx-sheet-t">' + SLX.esc(o.title) + '</div>' : '') +
+      '<div class="slx-sheet-list">' + list.map(function (it, i) {
+        return '<button type="button" class="slx-sheet-item' + (it.danger ? ' danger' : '') + (it.active ? ' active' : '') + '" data-i="' + i + '">' +
+          '<b>' + SLX.esc(it.label) + '</b>' + (it.desc ? '<span>' + SLX.esc(it.desc) + '</span>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<button type="button" class="btn btn-ghost btn-block slx-sheet-cancel">取消</button>' +
+    '</div>';
+    const wrap = SLX.modal(html, { sheet: true });
+    wrap.querySelectorAll('.slx-sheet-item').forEach(function (btn) {
+      btn.onclick = function () {
+        const it = list[+btn.getAttribute('data-i')];
+        SLX.closeModal();
+        if (it.onClick) it.onClick(); else if (o.onPick) o.onPick(it.value, it);
+      };
+    });
+    wrap.querySelector('.slx-sheet-cancel').onclick = SLX.closeModal;
+    return wrap;
+  };
+  SLX.copy = function (text, tip) {
+    const t = String(text == null ? '' : text);
+    const done = function () { SLX.toast(tip || '已复制到剪贴板', 'ok'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done, done); return; }
+    } catch (e) {}
+    try {
+      const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    } catch (e) {}
+    done();
+  };
+  SLX.emptyHTML = function (o) {
+    o = o || {};
+    return '<div class="slx-empty">' +
+      (o.icon ? '<div class="slx-empty-ic">' + SLX.icon(o.icon, 28) + '</div>' : '') +
+      '<b>' + SLX.esc(o.title || '暂无内容') + '</b>' +
+      (o.desc ? '<p>' + SLX.esc(o.desc) + '</p>' : '') + '</div>';
   };
   SLX.fav = function (id) { const a = SLX.state.favorites; const i = a.indexOf(id); if (i >= 0) a.splice(i, 1); else a.push(id); SLX.save(); };
   SLX.isFav = function (id) { return SLX.state.favorites.indexOf(id) >= 0; };
@@ -136,12 +234,15 @@
     return null;
   }
   SLX.TAB_ROUTES = {};
+  let lastHash = null;
   function render() {
     const hash = (location.hash || '#/').replace(/^#\/?/, '');
     const path = hash || (SLX.state.loggedIn ? SLX.state.role + '/home' : 'login');
+    if (lastHash !== null && lastHash !== path) SLX.scrollMem[lastHash] = window.scrollY || 0;
     const m = resolve(path);
     const app = document.getElementById('app');
-    if (!m) { app.innerHTML = '<div class="page"><div class="empty"><b>页面不存在</b><p>' + SLX.esc(path) + '</p><button class="btn btn-primary" onclick="SLX.go(\'login\')">回到首页</button></div></div>'; return; }
+    SLX.closeModal();
+    if (!m) { app.innerHTML = '<div class="page"><div class="empty"><b>页面不存在</b><p>' + SLX.esc(path) + '</p><button class="btn btn-primary" onclick="SLX.go(\'login\')">回到首页</button></div></div>'; lastHash = path; return; }
     // 未登录守卫
     if (!SLX.state.loggedIn && !m.key.startsWith('login')) { location.hash = '#/login'; return; }
     const view = SLX.views[m.key];
@@ -154,9 +255,13 @@
     const sheet = document.getElementById('explore-sheet');
     if (sheet && m.key !== 'student/college') sheet.remove();
     document.body.className = m.key.startsWith('login') ? 'auth-page' : '';
+    document.body.dataset.route = m.key;
     if (SLX.afterRender) { try { SLX.afterRender(m.key, m.params); SLX.afterRender = null; } catch (e) {} }
-    window.scrollTo(0, 0);
+    const restoreY = (SLX._back && SLX.scrollMem[hash]) ? SLX.scrollMem[hash] : 0;
+    SLX._back = false; lastHash = path;
+    window.scrollTo(0, restoreY);
   }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') SLX.closeModal(); });
   SLX.render = render;
   window.addEventListener('hashchange', render);
   window.addEventListener('DOMContentLoaded', function () {
