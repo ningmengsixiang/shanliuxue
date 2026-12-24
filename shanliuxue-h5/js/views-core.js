@@ -121,13 +121,16 @@
       { n: '卡尔加里大学', en: 'University of Calgary', b: 'school-calgary' }
     ];
     const lecs = [0, 1, 2, 3];
+    // 顶部胶囊文案（小闪弹出后从左到右逐字打出，见 css/app.css .h2-typed）
+    const pillText = '10w+留学生都在用';
+    const pillTyped = [...pillText].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('') + '<i class="h2-caret" aria-hidden="true"></i>';
     return `
     <div class="h2">
       <div class="h2-hero">
         <img class="h2-gif" src="${img('xiaoshan-peek')}" alt="小闪">
         <div class="h2-bubble">
           <div class="h2-b1">Hello,Jane Bron欢迎您使用</div>
-          <div class="h2-b2"><b>闪留学</b><span class="h2-pill"><img src="${img('home-avatars')}" alt=""><b>10w+留学生都在用</b></span></div>
+          <div class="h2-b2"><b>闪留学</b><span class="h2-pill"><img src="${img('home-avatars')}" alt=""><b class="h2-typed" aria-label="${pillText}">${pillTyped}</b></span></div>
         </div>
       </div>
       <div class="h2-sheet">

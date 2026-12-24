@@ -121,3 +121,4 @@ cd dist && lark-cli apps +deploy --file-path ./index.html --app-id app_17mjhq2jg
 | 0.1.0 | 2026-12-23 | 首版 34 路由原型（PR #53） |
 | 0.2.0 | 2026-12-23 | 按 `闪留学 设计搞/` 全站 1:1 还原：首页 v2（小闪 GIF hero/真图素材/5 Tab 图片图标）、登录身份、院校探索、圈子我的 AI 翻译、老师端；拆分 css/js 视图文件；素材上传管线；45 路由冒烟通过 |
 | 0.3.0 | 2026-12-24 | 老师端 v3：4 Tab（圈子/AI小闪/我的学生/我的）+ 未认证三态引导 + 认证流程（基本资料→实名→活体→提交成功）+ 预览身份开关；「我的学生」设计稿 9 张（`reports/design-drafts/`）+ Mock 交互（筛选/详情/接受/拒绝含原因/标记完成/联系/24h 提示/localStorage）；新增 `tab-student.png`（裁自 7-1-1）、修复 `tab-me*.png` 残边与透明底、`tc-wait-illust.png` 去白底；smoke 扩展至 47 路由 + 28 条老师端断言；对比图 06~16 |
+| 0.3.1 | 2026-12-24 | 学生首页胶囊 `.h2-pill` 文案「10w+留学生都在用」加打字机动效：小闪 GIF 弹出后延迟 0.42s 从左到右逐字显现（72ms/字），各字占位固定不改胶囊/气泡尺寸；动画周期 10.5s 与小闪 GIF 无缝循环同步重放；每次进入首页重新播放；光标仅打字窗口闪烁后隐藏；`prefers-reduced-motion` 直接完整显示（`js/views-core.js` `.h2-typed`、`css/app.css` `h2CharIn`/`h2Caret`） |
