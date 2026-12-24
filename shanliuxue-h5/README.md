@@ -1,8 +1,9 @@
-# 闪留学 App · 移动端 H5 原型（v0.3.0 · 老师端 4 Tab + 认证引导 + 我的学生）
+# 闪留学 App · 移动端 H5 原型（v0.4.0 · DEMO READY 全站规范与可演示交互）
 
 > 用途：把「闪留学 App」的页面与交互快速做成可点击的 H5，供产品/设计先行调整；确认后再按三端原生规范（iOS / Android / HarmonyOS）开发。
 > 本目录为独立原型工程，**不修改** `docs/` 中的冻结基线文档；全部数据为本地 mock，不依赖后端。
 > v0.2.0 起：全部页面按 `闪留学 设计搞/` 的 750×1624 设计稿（2x，CSS 按 750/2=375px 基准）逐页 1:1 还原；图片素材由设计稿裁切后上传平台托管。
+> v0.4.0（2026-12-24）：全站 **DEMO READY** 打磨（分支 `feat/h5-demo-polish`）：49 条路由逐页规范统一、全部「演示 toast」占位入口替换为真实可演示交互（院校搜索/筛选/对比/录取率测算、三榜、专业全局搜索、项目报名下单、名师预约、讲座预约回放、学历/移民评估、圈子搜索/发帖/评论、聊天自动回复、AI 问答、翻译、签到、订单支付、老师端认证与教学助手等）；`views-social.js` 拆出 `views-social-me.js`（我的/消息/AI/翻译）；公共层 `app.js/app.css` 新增 toast/confirm/sheet/modal/empty/loading、滚动记忆、重置演示数据；新增 `tools/audit.js` 全站 headless 审计与 `DEMO-GUIDE.md` 演示说明；smoke 扩展至 49 路由 + 老师端 28 条 + 全站交互 29 条。详见 `DEMO-GUIDE.md`。
 > v0.3.0（2026-12-24）：老师端按设计稿 7-1-1/7-2-1/7-3-1 改为 4 Tab「圈子 / AI小闪 / 我的学生 / 我的」；新增未认证引导 → 去认证（基本资料 → 实名 → 活体 → 提交成功 → 已认证）与「预览身份」演示开关；为设计原缺的「我的学生」（DT-GAP-01，REQ-APP-085 / SC-174）**先出 9 张设计稿**（`reports/design-drafts/`）再按稿实现纯前端 Mock 交互（列表筛选/详情/接受/拒绝含原因弹层/标记完成/联系学生/24h 提示，localStorage 持久化）。纯前端 mock，不接后端。
 
 ## 快速预览
@@ -13,7 +14,9 @@ python3 -m http.server 5199
 ```
 - 交付版为**单文件** `dist/index.html`：`python3 build.py` 把 `index.html` 里引用的 6 个 CSS + 9 个 JS 按序内联（HTMLParser 精确替换，不用正则）；图片全部走平台托管 URL（不内联 base64）。`dist/` 已被 .gitignore 忽略，由 CI/本地 build 生成。
 - 线上预览应用：doubao-html `app_17mjhq2jgz6`（覆盖发布方式见文末）。
-- 冒烟：`node tools/smoke.js http://127.0.0.1:5199/index.html /tmp/shot.png` → 47 条路由 + 老师端 28 条断言（身份分流 / 4 Tab / 未认证引导 / 认证流程 / 预览开关 / 我的学生全链路含 localStorage 持久化），0 JS 错误、0 裂图即 `SMOKE PASS`（登录态由脚本注入）。
+- 冒烟：`rm -rf /tmp/slx-h5-chrome-profile && node tools/smoke.js http://127.0.0.1:5199/index.html /tmp/shot.png` → **49** 条路由 + 老师端 28 条断言（身份分流 / 4 Tab / 未认证引导 / 认证流程 / 预览开关 / 我的学生全链路含 localStorage 持久化）+ 全站交互 29 条断言（登录 / 首页 / 探索 / 圈子 / 订单支付 / 聊天 / AI / 翻译 / 持久化 / 重置），0 JS 错误、0 裂图即 `SMOKE PASS`。
+- 全站审计：`node tools/audit.js --port 9904 --shots /tmp/slx-audit-final` → 49 路由 × 2 视口（390×844 / 375×812）逐页检查渲染/空页/undefined/NaN/裂图/溢出/越界/JS error/「演示」占位入口，`AUDIT PASS` 即通过。
+- 演示说明：见 `DEMO-GUIDE.md`（演示账号、动线、路由清单、重置方法、已知边界）。
 
 ## 目录结构
 ```
@@ -23,7 +26,8 @@ shanliuxue-h5/
 │  ├─ app.css              # design-tokens v2.0.0 + 壳/通用组件 + 学生首页(.h2-*) + 录取率测试(.qz-*)
 │  ├─ views-auth.css       # 登录 / 身份选择（.au-*）
 │  ├─ views-explore.css    # 院校探索（.ex-*）
-│  ├─ views-social.css     # 圈子/消息/我的/AI/翻译（.so-*）
+│  ├─ views-social.css     # 圈子/社区（.so-*）
+│  ├─ views-social-me.css  # 我的/消息/订单/AI/翻译（.mc-*）
 │  ├─ views-teacher.css    # 老师端（.tc-*）：4 Tab / 未认证引导 / 认证流程 / 我的
 │  └─ views-teacher-students.css  # 我的学生（.ts-*）
 ├─ js/
@@ -32,19 +36,23 @@ shanliuxue-h5/
 │  ├─ app.js               # 状态 / hash 路由 / 图标 / tabbar / SLX.img
 │  ├─ views-core.js        # 学生首页、录取率测试（引导→选校→选择成绩→正在测试→报告）、专业库简版兜底
 │  ├─ views-explore.js     # 院校库/院校详情/排名/专业/案例/招生项目/名师/预约/讲座
-│  ├─ views-social.js      # 圈子/消息/我的/收藏/选校/订单/AI 小闪/翻译（含学生端新增子页）
+│  ├─ views-social.js      # 圈子/社区：community/search/city/topic/topic/:id/post/:id/post-new（导出 SLX.so）
+│  ├─ views-social-me.js   # 我的/消息/通知/聊天/个人页/收藏/选校/订单/AI 小闪/翻译
 │  ├─ views-auth.js        # 登录（入口/一键/验证码/密码/忘记/重置）与身份选择（覆盖 core 同名视图）
-│  ├─ views-teacher.js     # 老师端路由：home(圈子)/ai(AI小闪)/me/student/student/:id/messages + 认证浮层
+│  ├─ views-teacher.js     # 老师端路由：home(圈子)/ai(AI小闪)/me/student/student/:id/messages/chat/:id + 认证浮层
 │  └─ views-teacher-students.js   # 我的学生（覆盖 teacher/students + 新增 teacher/appt/:id）
 ├─ assets/                 # 设计稿裁切素材（本地副本）+ assets/_urls/*.url 上传缓存
 ├─ tools/
 │  ├─ upload_assets.py     # 上传 assets/* 到托管 → 写 _urls 缓存 → 生成 js/assets.js
-│  └─ smoke.js             # 47 路由 + 老师端断言冒烟（headless Chrome CDP）
+│  ├─ audit.js             # 全站审计：49 路由 × 2 视口 渲染/空页/溢出/裂图/JS error/占位入口（可出截图）
+│  └─ smoke.js             # 49 路由 + 老师端 + 全站交互链路冒烟（headless Chrome CDP）
 ├─ reports/
 │  ├─ design-drafts/       # 「我的学生」DT-GAP-01 设计稿 9 张 PNG（750×1624）+ 总览 + src/ + README
 │  └─ design-compare/      # 设计稿 vs 实现对比图（01~16）
 ├─ build.py                # 生成单文件 dist/index.html
 ├─ CONTRACT.md             # 视图开发契约
+├─ DEMO-GUIDE.md           # 演示说明（账号/动线/路由/重置/边界）
+├─ reports/h5-polish/      # 本轮打磨协作简报（BRIEF.md）
 └─ dist/index.html         # 构建产物（gitignore）
 ```
 
@@ -59,7 +67,7 @@ shanliuxue-h5/
 3. 视图里写 `<img src="${SLX.img('name')}">`。**禁止** base64、`assets/` 相对路径、外链图床。
 - 现有约 82 项素材，全部来自设计稿裁切（校徽、头像、Banner、插画、封面、图标等），无「渐变色块+首字」占位。
 
-## 路由清单（45 条）
+## 路由清单（49 条）
 ### 登录 / 身份（`views-auth.js`）
 | 路由 | 对应对设计稿 | 说明 |
 |---|---|---|
@@ -73,7 +81,7 @@ shanliuxue-h5/
 | `#/student/quiz` → `#/student/quiz-result` | 2-11-1~5 | 引导 → 选择院校 → 选择成绩（本科/硕士、IELTS/TOEFL 切换）→ 正在测试 85% 环 → 录取率测试报告（3 张白卡 + 名师推荐 3 行） |
 | `#/student/ai` | 3-1-1 / 3-1-2 | 黄头 + 白欢迎卡 + 猜你想问 + AI 推荐学校；对话态可发送 |
 | `#/student/translate` | 4-1-1 / 4-1-2 / 4-1-3 | 翻译首页 + 选择语言弹层 + 结果页（复制/喇叭/相机/对话） |
-| `#/student/community` | 5-1-1 圈子发现 | 双列瀑布流，点赞可切；`#/student/search`（5-3-1）、`#/student/city`（5-2-1）、`#/student/topic`（5-5-1） |
+| `#/student/community` | 5-1-1 圈子发现 | Tab（商城/关注/发现/济宁）+ 双列瀑布流，点赞/收藏即时生效；`#/student/search`（5-3-1）、`#/student/city`（5-2-1）、`#/student/topic`（5-5-1）、`#/student/topic/:id`（话题详情） |
 | `#/student/post/:id` `#/student/post-new` | 5-1-2 详情 / 5-4-1~2 发布 | 详情含评论；发布可写标题/正文/标签/选图（写 state.postsExtra） |
 | `#/student/messages` `#/student/notices` `#/student/chat/:id` | 2-9-1 消息/通知 / 暂无消息 | 服务通知 + 客服消息 + 空态插画；会话详情可发送 |
 | `#/student/me` `#/student/profile` `#/student/favorites` `#/student/choices` `#/student/orders` `#/student/consult` | 6-1-1 我的 / 收藏 / 选校 / 订单 / 咨询记录 | 淡黄头 + 头像认证 + 四宫格 + 黑积分条 + 4 服务（我的服务/录取率测试/其他测试/学分转化）+ 列表；切换老师端 / 退出登录 |
@@ -93,7 +101,7 @@ shanliuxue-h5/
 | `#/teacher/students`（Tab 我的学生） | 设计原缺 → 本轮出稿 `reports/design-drafts/01~04、09` | 未认证=引导页；已认证=我的学生列表：头部（N 条待处理）+ 搜索 + 三格统计 + 4 个筛选 chips（待处理/已接受/已完成/已拒绝）+ 卡片（倒计时 / 联系学生 / 标记完成 / 重新处理 / 拒绝原因条）+ 空态 |
 | `#/teacher/appt/:id` | `reports/design-drafts/05~08` | 预约详情：学生卡 + 状态提示条（24h 响应提示 / 已接受 / 已完成 / 已拒绝原因）+ 12 项预约表单 + 情况说明 + 处理进度步骤条 + 底部操作（拒绝/接受预约、联系学生/标记完成、重新处理） |
 | `#/teacher/me`（Tab 我的） | 7-5-1 老师我的（+ 7-5-4/7-5-5/7-5-7/7-1-2/7-1-3 浮层） | 资料/认证中心（已认证/去认证胶囊）/实名/基本资料浮层；**「原型演示 · 预览身份」开关：未认证引导 / 已认证**；切换回学生身份 / 退出登录 |
-| `#/teacher/student/:id` `#/teacher/messages` | 无独立稿（沿用同一设计语言） | 学生档案（搜索/进度/跟进时间线）；消息会话（入口：我的页右上角消息图标） |
+| `#/teacher/student/:id` `#/teacher/messages` `#/teacher/chat/:id` | 无独立稿（沿用同一设计语言） | 学生档案（搜索/进度/跟进时间线）；消息列表与会话详情（入口：我的页右上角消息图标） |
 
 **老师端认证流程（纯前端演示）**：未认证引导「去认证」→ 7-1-2 基本资料 → 7-1-3 实名认证（身份证正反 + 姓名/证件号/有效期）→ 老师活体认证（PRD Q15：眨眼/张嘴/摇头提示 + 1.8s 模拟检测）→ 提交成功页（OCR 已通过 / 活体已通过 / 已认证）→「进入老师端」→ `state.teacherVerified = true` 落盘 → 圈子 feed；`我的` 页「预览身份」开关可随时在两种状态间切换（默认 `teacherVerified=false` 未认证引导）。
 
@@ -121,4 +129,5 @@ cd dist && lark-cli apps +deploy --file-path ./index.html --app-id app_17mjhq2jg
 | 0.1.0 | 2026-12-23 | 首版 34 路由原型（PR #53） |
 | 0.2.0 | 2026-12-23 | 按 `闪留学 设计搞/` 全站 1:1 还原：首页 v2（小闪 GIF hero/真图素材/5 Tab 图片图标）、登录身份、院校探索、圈子我的 AI 翻译、老师端；拆分 css/js 视图文件；素材上传管线；45 路由冒烟通过 |
 | 0.3.0 | 2026-12-24 | 老师端 v3：4 Tab（圈子/AI小闪/我的学生/我的）+ 未认证三态引导 + 认证流程（基本资料→实名→活体→提交成功）+ 预览身份开关；「我的学生」设计稿 9 张（`reports/design-drafts/`）+ Mock 交互（筛选/详情/接受/拒绝含原因/标记完成/联系/24h 提示/localStorage）；新增 `tab-student.png`（裁自 7-1-1）、修复 `tab-me*.png` 残边与透明底、`tc-wait-illust.png` 去白底；smoke 扩展至 47 路由 + 28 条老师端断言；对比图 06~16 |
+| 0.4.0 | 2026-12-24 | DEMO READY 全站打磨：49 路由（新增 `student/topic/:id`、`teacher/chat/:id`）；全站占位 toast 入口归零，全部接真实可演示交互（探索/圈子/我的·AI·翻译/登录首页测验/老师端五模块）；`views-social.js` 拆分出 `views-social-me.js` + `views-social-me.css`；`app.js`/`app.css` 公共层（toast/confirm/sheet/modal/empty/loading、滚动记忆、resetDemoData）；新增 `tools/audit.js`、`DEMO-GUIDE.md`、`reports/h5-polish/BRIEF.md`；smoke 扩展至 49 路由 + 老师端 28 条 + 全站交互 29 条 |
 | 0.3.1 | 2026-12-24 | 学生首页胶囊 `.h2-pill` 文案「10w+留学生都在用」加打字机动效：小闪 GIF 弹出后延迟 0.42s 从左到右逐字显现（72ms/字），各字占位固定不改胶囊/气泡尺寸；动画周期 10.5s 与小闪 GIF 无缝循环同步重放；每次进入首页重新播放；光标仅打字窗口闪烁后隐藏；`prefers-reduced-motion` 直接完整显示（`js/views-core.js` `.h2-typed`、`css/app.css` `h2CharIn`/`h2Caret`） |

@@ -8,6 +8,8 @@
   color: #1A1A1A;
 }
 .ts-page.no-tab { padding-bottom: 0; }
+/* Tab 列表为固定底部 tabbar 预留空间 */
+.ts-page:not(.no-tab) .ts-list { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
 
 /* ================= 顶部淡黄渐变头 ================= */
 .ts-head {

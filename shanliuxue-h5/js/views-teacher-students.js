@@ -601,6 +601,7 @@
   SLX.tcContact = function (ref) {
     const a = resolveRef(ref);
     if (!a) return;
+    SLX.tmp.tcContactId = a.id;
     SLX.tcCloseContact();
     const mask = document.createElement('div');
     mask.id = 'ts-contact-mask';
@@ -611,21 +612,51 @@
           '<button type="button" class="ts-sheet-close" aria-label="关闭" onclick="SLX.tcCloseContact()">' + icon('close', 20) + '</button></div>' +
         '<div class="ts-contact-name">' + esc(a.name) + ' · ' + esc(a.school) + '</div>' +
         '<button type="button" class="ts-contact-opt" onclick="SLX.tcContactMsg()">' +
-          icon('message', 19) + '<span>发私信（演示）</span>' + icon('right', 16) + '</button>' +
+          icon('message', 19) + '<span>发私信</span>' + icon('right', 16) + '</button>' +
         '<button type="button" class="ts-contact-opt" onclick="SLX.tcContactCall()">' +
-          icon('phone', 19) + '<span>拨打电话（演示）</span>' + icon('right', 16) + '</button>' +
+          icon('phone', 19) + '<span>拨打电话</span>' + icon('right', 16) + '</button>' +
         '<button type="button" class="ts-contact-cancel" onclick="SLX.tcCloseContact()">取消</button>' +
       '</div>';
     document.body.appendChild(mask);
   };
 
   SLX.tcContactMsg = function () {
+    const id = SLX.tmp.tcContactId;
     SLX.tcCloseContact();
-    go('teacher/messages');
+    // 进入与该学生的真实会话（消息持久化到 state.tcChatExtra）
+    if (id) go('teacher/chat/' + encodeURIComponent(id));
+    else go('teacher/messages');
   };
   SLX.tcContactCall = function () {
+    const a = resolveRef(SLX.tmp.tcContactId);
+    const name = a ? a.name : '学生';
     SLX.tcCloseContact();
-    toast('正在呼叫学生（演示）');
+    SLX.confirm({
+      title: '拨打电话',
+      text: '是否拨打 ' + name + ' 预留的联系电话？（当前为演示环境，不会真实拨号）',
+      okText: '确认拨打',
+      cancelText: '取消',
+      onOk: function () {
+        SLX.modal(
+          '<div class="tc-call">' +
+            '<span class="tc-call-av">' + esc(name.slice(0, 1)) + '</span>' +
+            '<b>' + esc(name) + '</b>' +
+            '<p class="tc-call-status" id="tc-call-status">正在呼叫…</p>' +
+            '<div class="tc-call-wave"><i></i><i></i><i></i><i></i><i></i></div>' +
+            '<button type="button" class="tc-call-hang" aria-label="挂断" onclick="SLX.tcHangupCall()">' + icon('close', 22) + '</button>' +
+          '</div>',
+          { center: true, maskClose: false }
+        );
+        setTimeout(function () {
+          const st = document.getElementById('tc-call-status');
+          if (st) { st.textContent = '通话中 · 00:01'; SLX.toastOk('已发起呼叫'); }
+        }, 1500);
+      }
+    });
+  };
+  SLX.tcHangupCall = function () {
+    SLX.closeModal();
+    toast('已挂断');
   };
   SLX.tcCloseContact = function () {
     const m = document.getElementById('ts-contact-mask');
@@ -645,6 +676,6 @@
     SLX.tmp.tcStuQ = '';
     save();
     render();
-    toast('已重置为演示预约数据');
+    toast('已恢复 7 条初始预约数据');
   };
 })();

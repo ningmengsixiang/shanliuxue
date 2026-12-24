@@ -388,3 +388,65 @@ body.auth-page { background: #EBEBEB; }
 .qz-tags span { background: #F5F5F5; color: #555; font-size: 9.5px; padding: 2px 5px; border-radius: 4px; flex: none; }
 .qz-tline { font-size: 11px; color: #999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qz-again { display: block; margin: 4px auto 0; background: transparent; border: 1px solid rgba(255,255,255,.4); color: rgba(255,255,255,.85); font-size: 12px; padding: 7px 18px; border-radius: 999px; }
+
+/* ================= 全局打磨：公共组件（2026-12-24 DEMO READY） ================= */
+/* 页面进入微动效（仅透明度，不影响 fixed 定位；≤180ms） */
+@keyframes slxPageIn { from { opacity: .4; } to { opacity: 1; } }
+.frame { animation: slxPageIn .16s ease-out; }
+/* 按钮补全：危险 / 次级按压 / 禁用 */
+.btn-danger { background: var(--red); color: #fff; box-shadow: 3px 3px 0 #000; }
+.btn-danger:active { box-shadow: 1px 1px 0 #000; transform: translate(2px,2px); filter: brightness(.96); }
+.btn-ghost:active, .btn:not(.btn-primary):not(.btn-danger):active { background: var(--subtle); }
+.btn:disabled, .btn[disabled] { opacity: .45; pointer-events: none; box-shadow: none; transform: none; }
+.btn.is-loading { pointer-events: none; opacity: .8; }
+.btn.is-loading::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: slxSpin .6s linear infinite; }
+@keyframes slxSpin { to { transform: rotate(360deg); } }
+/* 点击反馈 */
+.tap { transition: transform .1s ease, opacity .1s ease; }
+.tap:active { transform: scale(.98); opacity: .92; }
+/* Toast 类型 */
+.toast { z-index: 220; }
+.toast-ok { background: rgba(20,20,20,.92); }
+.toast-ok::before { content: "✓ "; color: var(--yellow); font-weight: 800; }
+.toast-err { background: rgba(190,40,30,.94); }
+/* 通用弹层（SLX.modal / SLX.confirm / SLX.sheet） */
+.slx-mask { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.48); display: flex; justify-content: center; animation: slxFade .16s ease-out; }
+.slx-mask.is-center { align-items: center; padding: 24px; }
+.slx-mask.is-sheet { align-items: flex-end; }
+@keyframes slxFade { from { opacity: 0; } to { opacity: 1; } }
+.slx-dialog { width: 100%; max-width: 340px; }
+.slx-dialog-sheet { max-width: 430px; }
+.slx-confirm { background: #fff; border-radius: 20px; padding: 22px 18px 16px; text-align: center; animation: slxPop .18s ease-out; }
+.slx-confirm h3 { margin: 0 0 8px; font-size: 17px; font-weight: 800; }
+.slx-confirm p { margin: 0; font-size: 13.5px; color: var(--t2); line-height: 1.6; }
+.slx-confirm-act { display: flex; gap: 10px; margin-top: 18px; }
+.slx-confirm-act .btn { flex: 1; height: 44px; font-size: 14px; }
+@keyframes slxPop { from { transform: scale(.94); opacity: .5; } to { transform: none; opacity: 1; } }
+.slx-sheet { background: #fff; border-radius: 20px 20px 0 0; padding: 18px 16px calc(16px + var(--safe-b)); animation: up .2s ease-out; max-height: 76vh; overflow-y: auto; }
+.slx-sheet-t { text-align: center; font-size: 15px; font-weight: 800; margin-bottom: 12px; }
+.slx-sheet-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.slx-sheet-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 13px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-size: 14.5px; color: var(--t1); }
+.slx-sheet-item b { font-weight: 700; }
+.slx-sheet-item span { font-size: 12px; color: var(--t3); }
+.slx-sheet-item:active { background: var(--yellow-soft); border-color: #000; }
+.slx-sheet-item.active { border-color: #000; background: var(--yellow-soft); }
+.slx-sheet-item.danger { color: var(--red); }
+/* 通用空态 */
+.slx-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 24px; text-align: center; color: var(--t2); }
+.slx-empty-ic { width: 64px; height: 64px; border-radius: 50%; background: var(--yellow-soft); display: grid; place-items: center; color: #000; margin-bottom: 4px; }
+.slx-empty b { font-size: 15px; color: var(--t1); }
+.slx-empty p { margin: 0; font-size: 12.5px; line-height: 1.55; }
+/* 通用加载指示 */
+.slx-spinner { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid rgba(0,0,0,.12); border-top-color: #000; animation: slxSpin .7s linear infinite; display: inline-block; }
+.slx-loading { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 28px 0; color: var(--t3); font-size: 13px; }
+/* 骨架屏 */
+@keyframes slxShine { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.sk { border-radius: 8px; background: linear-gradient(90deg, #EFEFEF 25%, #F7F7F7 37%, #EFEFEF 63%); background-size: 400% 100%; animation: slxShine 1.2s ease infinite; }
+/* 减少动态偏好：全局降级 */
+@media (prefers-reduced-motion: reduce) {
+  .frame, .slx-mask, .slx-confirm, .slx-sheet { animation: none; }
+  .sk, .slx-spinner, .btn.is-loading::before { animation: none; }
+  * { scroll-behavior: auto !important; }
+}
+/* 输入框聚焦统一 */
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
