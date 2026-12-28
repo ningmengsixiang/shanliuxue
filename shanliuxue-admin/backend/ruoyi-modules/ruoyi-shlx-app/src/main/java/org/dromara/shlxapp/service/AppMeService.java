@@ -460,12 +460,12 @@ public class AppMeService {
         jdbc.update("""
                 insert into slx_student_certification (id, tenant_id, user_id, real_name, id_no_cipher, id_no_mask, id_no_hash,
                     id_front_file_id, id_back_file_id, ocr_result_json, status, attempt_no, create_time, update_time)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, now(3), now(3))
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)
                 """,
             certId, TENANT, userId, name, phoneCrypto.encrypt(idNumber), maskIdNumber(idNumber), phoneCrypto.hmac(idNumber),
-            frontFileId, backFileId, ocrJsonText, attemptNo);
-        jdbc.update("update slx_app_user set cert_status = 'pending', update_time = now(3) where tenant_id = ? and id = ?",
-            TENANT, userId);
+            frontFileId, backFileId, ocrJsonText, attemptNo, now, now);
+        jdbc.update("update slx_app_user set cert_status = 'pending', update_time = ? where tenant_id = ? and id = ?",
+            now, TENANT, userId);
         messageService.send(userId, "CERT_SUBMITTED", "SYSTEM", "实名认证已提交",
             "平台将在 1 个工作日内完成审核", "你的实名认证资料已提交，审核结果将通过消息通知你。", "STUDENT_CERT", certId);
 

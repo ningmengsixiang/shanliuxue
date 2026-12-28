@@ -1,0 +1,64 @@
+---
+project_id: shanliuxue
+doc_id: QA-REPORT-001
+doc_type: QA
+spec_version: 1.0.0
+status: 记录中
+owner: 质量保障
+updated_at: 2026-12-29
+changelog:
+  - 1.0.0 | 2026-12-29 | 首次全量角色穿测与回归质检：16 个 EVD 脚本全量重跑，登记 7 项缺陷/问题（2 项产品缺陷已修复，5 项测试/数据治理问题已修复），明确上线阻塞项
+---
+
+# QA-REPORT-001 闪留学 v2.0 全量角色穿测质检报告
+
+## 1. 结论
+
+**接口层：通过。上线发布：未达到，存在明确阻塞项。**
+
+- 按角色穿测（学生、教师、运营管理员、财务/审核、系统管理员）重跑 `EVD-004..EVD-019` 共 16 套真实 MySQL/Redis/8086 联调脚本，修复后全部通过（EVD-004 61、EVD-005 65、EVD-006..019 依各自汇总；EVD-019 202 断言）。
+- 发现并修复 **2 个产品缺陷**、**5 个测试/数据治理问题**（详见 §2）。
+- 上线阻塞项不在接口层，而在前端/端侧：H5 仍为 49 路由 Mock 原型、管理端 Vben 业务页未接 `/shlx/**`、三端原生工程未建、第三方适配器为 Mock、MATRIX 仍为通过 3 / 未执行 191。**当前不得宣称生产可发布。**
+
+## 2. 缺陷与问题清单
+
+| ID | 严重度 | 类型 | 现象与根因 | 修复 | 回归证据 |
+| --- | --- | --- | --- | --- | --- |
+| QA-001 | 高 | 产品 | 同一 App 账号重复短信登录触发踢下线时，`UserActionListener.doLogout/doKickout/doReplaced` 用管理端 StpUtil 解析 `loginType=app` 的 JWT，抛 `SaJwtException: jwt loginType 无效`，`/app/auth/sms-login` 返回 500 | `ruoyi-admin` 监听器仅处理 `login` 类型，跳过 `app`；重新打包并重启 8086 | EVD-007 107/107、EVD-005 65/65；`/tmp/ruoyi-8086.log` 无异常 |
+| QA-002 | 中 | 产品 | 学生实名提交 POST 返回 `submittedAt` 为 Java 当前时间，GET 状态为 MySQL `now(3)` 落库值，毫秒级不一致（.121 vs .122） | `AppMeService` 插入/更新统一绑定同一个毫秒截断 `LocalDateTime now` | EVD-005 65/65 通过 |
+| QA-003 | 高 | 测试数据 | `EVD-019` 发布/回滚用例把种子协议/录取率规则归档后仅删除测试行，未恢复原状态，导致后续 App 登录（协议失效）、录测（未发布）失败 | EVD-019 脚本快照并恢复 `slx_agreement` / `slx_rate_rule_version` 原状态；清理孤立 `slx_content_version`；重放 `shlx_app_seed.sql` 恢复基线 | EVD-004 61/61、EVD-005、EVD-007、EVD-012 111/111 |
+| QA-004 | 高 | 数据基线 | 本地库种子数据不完整（缺 `数据科学` 专业 1604），且历史中断的 EVD-014 将默认收款账户置为 inactive，造成专业列表/院校名师/汇款入口级失败 | 重放幂等 `shlx_app_seed.sql`；校验默认账户 active+default、专业 4 条、协议/规则 published | EVD-012、EVD-014 50/50 |
+| QA-005 | 中 | 测试数据 | 多轮 EVD 失败/通过后遗留 28 个非种子 App 用户（含 3 个已认证「王老师」），污染公开名师列表与录测报告推荐 | 按种子用户（201/202/301）清理非种子用户及其关联表；建议 CI/本地每次回归前重置种子与清测试号 | EVD-004 名师 total=2、报告推荐断言恢复 |
+| QA-006 | 低 | 测试断言 | 断言与最新种子/数据漂移：功能开关 4→6、热门排名 1→2、faculty programCount 2→≥2、UNIV-008 误设墨尔本有 2 位名师、RATE-005 用 `"85"` 子串误命中雪花 recordId | 更新断言为契约语义（开关 6 项；分页改用香港大学 2 位名师；RATE-005 排除 recordId/createdAt 再检查脱敏字段） | EVD-004/005/007/012 全绿 |
+| QA-007 | 低 | 测试客户端/传输 | EVD-009 过期签名 PUT 在 Python urllib 偶发 `ConnectionResetError`，curl/手工复测接口返回 40002 正常 | 测试客户端增加一次重试（不改变接口断言），建议上线前用真机/浏览器再验一次过期上传提示 | EVD-009 全量通过 |
+
+## 3. 角色穿测范围
+
+| 角色 | 穿测主链路 | 覆盖脚本 |
+| --- | --- | --- |
+| 学生（种子 13800000002 / 林同学） | 登录协议 → 首页/搜索/选校/对比/收藏 → 录取率测试与分享 → 其他测试/学分转化 → 实名 → 名师预约 → 大学讨论/社区 → 文件上传 → 积分任务/签到 → 翻译/AI → 汇款指引/提交 → 商城下单/支付/售后骨架 | EVD-004/005/007/009/011/012/013/014/015/016 |
+| 教师（陈立/周岚及新入驻老师） | 入驻资料与实名/学历认证 → 管理端审核 → 公开主页/offer 墙 → 学生预约 → 老师端处理与资料变更审核 | EVD-006/010 |
+| 运营管理员（admin） | 认证/看板/用户 → 内容运营（服务方案/讲座/话题/热词） → UGC 审核/申诉 → 院校/排名/专业/学分项目 → 考试/AI → 预约/线索/商品/订单/券/积分 | EVD-017/018/019/008 |
+| 财务/审核员 | 收款账户配置 → 学生汇款提交 → 管理端审核/双人复核 → 提现/汇款统计 | EVD-014/019 |
+| 系统管理员 | 角色/菜单权限 → 登录/敏感日志 → 导出申请/审批/水印下载 → 消息模板/推送/协议/App 配置/分析 | EVD-017/019 |
+
+## 4. 上线阻塞项（未解决，禁止宣称可发布）
+
+1. **H5 端**：`shanliuxue-h5/` 49 路由仍使用 `window.SLX_DATA` Mock，未接真实 `/app/**`（API-002-app 155 op 已就绪）。
+2. **管理端前端**：Vben `apps/base-web` 业务页面尚未接 `/shlx/**`（API-001 283 op 已就绪）。
+3. **三端原生**：iOS/Android/HarmonyOS 工程未建，无法完成真机/应用商店验收。
+4. **第三方适配器**：短信/一键登录/支付/推送/AI/翻译/OCR/内容安全仍 Mock（当前用固定验证码 123456 便于联调）。
+5. **验收口径**：MATRIX.csv 仍 通过 3 / 未执行 191；接口层 EVD 不等于 UI/三端验收。
+6. **发布工程**：需补生产配置（关闭 Swagger/Mock 验证码、HTTPS/域名、对象存储、密钥托管、备份监控）与蓝绿/回滚演练。
+
+## 5. 复验命令
+
+```bash
+# 服务（8086）
+cd shanliuxue-admin/backend && java -jar ruoyi-admin/target/ruoyi-admin.jar --server.port=8086
+# 回归（在仓库根，需 /tmp/pylib 的 pymysql 与 /tmp/admin_login.py）
+cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0
+for f in docs/99-assets/evidence/EVD-0*-*verify.py; do
+  PYTHONPATH=/tmp/pylib:/tmp python3 "$f" || echo "FAILED $f"
+done
+```

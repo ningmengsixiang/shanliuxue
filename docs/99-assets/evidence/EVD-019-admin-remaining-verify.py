@@ -9,6 +9,8 @@ TOKEN = r['data']['access_token']
 H = {'Authorization': 'Bearer ' + TOKEN, 'clientid': 'e5cd7e4891bf95d1d19206ce24a7b32e'}
 PASS = 0; FAIL = []
 orig_bal = None
+orig_agreements = []
+orig_rate_rules = []
 def call(method, path, body=None, expect=200):
     s, res = A.req(method, path, body=body, headers=H)
     if isinstance(res, str):
@@ -32,6 +34,8 @@ def scalar(sql, args=()):
     cur.execute(sql, args); row = cur.fetchone(); return row[0] if row else None
 
 try:
+    cur.execute("select id,status from slx_agreement where tenant_id=%s", (TEN,)); orig_agreements = list(cur.fetchall())
+    cur.execute("select id,status from slx_rate_rule_version where tenant_id=%s", (TEN,)); orig_rate_rules = list(cur.fetchall())
     # ---------------- Catalog
     u = data(chk('university create', 'POST', '/shlx/universities', {'cnName': 'EVD019测试大学', 'enName': 'EVD019 Test University', 'countryCode': 'US', 'city': 'Boston'}))
     uid = u['id']; created['univ'].append(uid)
@@ -337,6 +341,9 @@ finally:
     safe("delete from slx_push_task where title like 'EVD019%'")
     safe("delete from slx_remittance_account where payee_name='闪留学 Ltd'")
     safe("delete from slx_agreement where version='evd019'")
+    for aid, ast in orig_agreements: safe("update slx_agreement set status=%s where id=%s", (ast, aid))
+    for rid, rst in orig_rate_rules: safe("update slx_rate_rule_version set status=%s where id=%s", (rst, rid))
+    safe("delete from slx_content_version where biz_type='university' and snapshot_json like '%EVD019%'")
     safe("delete from slx_app_config_version where config_type='home' and identity_scope='high_school' and change_summary like 'EVD019%'")
     safe("delete from slx_feature_switch where switch_key='evd019_switch'")
     safe("delete from slx_hot_search where keyword='EVD019热词'")

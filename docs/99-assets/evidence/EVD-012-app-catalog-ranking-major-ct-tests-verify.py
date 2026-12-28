@@ -289,12 +289,12 @@ def main():
     check("UNIV-008 名师摘要字段：followerCount/expertiseCountries/expertiseBusiness 齐全",
           isinstance(chen.get("followerCount"), int) and chen.get("expertiseCountries") == ["AU", "HK"]
           and chen.get("expertiseBusiness") == ["留学规划", "选校定位"], brief(chen, 260))
-    total_melb = d.get("total")
-    r = call("GET", f"/app/universities/{SEED_UNIV_MELB}/teachers?limit=1")
+    total_hku = ((call("GET", f"/app/universities/{SEED_UNIV_HKU}/teachers").get("data") or {}).get("total"))
+    r = call("GET", f"/app/universities/{SEED_UNIV_HKU}/teachers?limit=1")
     d = r.get("data") or {}
-    check("UNIV-008 limit=1 分页：items=1、hasMore=true、nextCursor=1",
+    check("UNIV-008 limit=1 分页（香港大学 2 位名师）：items=1、hasMore=true、nextCursor=1",
           r.get("code") == 200 and len(d.get("items") or []) == 1 and d.get("hasMore") is True and d.get("nextCursor") == "1"
-          and d.get("total") == total_melb, brief(d, 200))
+          and d.get("total") == total_hku and total_hku >= 2, brief(d, 200))
     r = call("GET", f"/app/universities/{SEED_UNIV_COLUMBIA}/teachers")
     ids = [i.get("teacherId") for i in ((r.get("data") or {}).get("items") or [])]
     check("UNIV-008 哥伦比亚大学关联名师包含周岚（9000000000000000202）", r.get("code") == 200 and "9000000000000000202" in ids, brief(ids, 120))
@@ -531,7 +531,7 @@ def main():
           and d.get("matchTier") in ("SPRINT", "CORE", "SAFETY") and "档位" in (d.get("summary") or "")
           and "墨尔本大学" in (d.get("shareText") or "") and "不构成录取承诺" in (d.get("shareText") or "")
           and d.get("disclaimer") and d.get("createdAt"), brief(d, 320))
-    txt = json.dumps(d, ensure_ascii=False)
+    txt = json.dumps({k: v for k, v in d.items() if k not in ("recordId", "createdAt")}, ensure_ascii=False)
     check("RATE-005 分享内容脱敏：不含姓名、手机号、学术成绩 85、语言成绩 6.5 或档位等级代码（B4/L6）",
           "EVD-012" not in txt and phone not in txt and "85" not in txt and "6.5" not in txt
           and "B4" not in txt and "L6" not in txt and d.get("summary") != rd.get("evaluation"), brief(txt, 260))

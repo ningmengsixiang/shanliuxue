@@ -2,7 +2,7 @@
 project_id: shanliuxue
 doc_id: SELF-VERIFY-001
 doc_type: SELFCHECK
-spec_version: 0.16.0
+spec_version: 0.17.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
@@ -20,6 +20,7 @@ changelog:
   - 0.11.0 | 2026-12-28 | 第十一切片 S11：App 汇款 REMIT-001..004（4 个 op：汇款指引/收款账户、提交凭证、我的汇款记录、记录详情）实现并通过接口层全链路自验（EVD-014，50 条断言 PASS，DB 基线复核一致）；修复 cursor 缺省误判 400；App 已实现 126/155（未实现 29：S12–S14）
   - 0.12.0 | 2026-12-28 | 第十二切片 S12：App 商城/购物车/订单/优惠券 17 个 op（MALL-001..003、CART-001..004、ORDER-001..008、COUPON-001..002）实现并通过接口层全链路自验（EVD-015，102 条断言 PASS，DB 基线一致）；新增 3 张 App 表与商品/券模板种子；修复 POINTS+优惠券校验；App 已实现 143/155（未实现 12：S13–S14）
   - 0.13.0 | 2026-12-28 | 第十三/十四切片：App AI 小闪 S13（6 op）+ 翻译 S14（6 op）；EVD-016 全链路 92 条断言 PASS + DB 基线复核；App 契约 155/155 全部实现
+  - 0.17.0 | 2026-12-29 | 全量角色穿测质检：EVD-004..019 重跑；修复 App 重复登录 500、实名 submittedAt 一致性和 EVD-019 清理副作用；产出 QA-REPORT-001；接口层全绿，H5/管理端前端/三端原生仍为上线阻塞
   - 0.16.0 | 2026-12-29 | 管理端剩余 199 op（内容/院校域、考试/AI 域、业务域、平台/系统域）实现完成并通过接口层全量自验（EVD-019，202 条断言 PASS）；管理端 283/283 op 全部有接口层实现；未改 MATRIX，不宣称验收通过
 ---
 
@@ -508,3 +509,11 @@ python3 ../../docs/99-assets/evidence/EVD-005-app-cert-message-verify.py http://
 - 修复缺陷：院校排名保存 `source_id` 数字转换（非数字置 null）；功能开关 `identity_scope` JSON 序列化（数组/字符串安全写入）；测试脚本清理与必填列（appointment/remittance_record `submitted_at`）。
 - 进度：App 155/155；管理端 283/283（接口层全量实现 + EVD-004..019 接口层自验）；H5 仍为 mock 静态原型，管理端前端业务页未接，三端原生工程未建；MATRIX 仍 通过 3 / 未执行 191，不宣称验收通过。
 - 仍需推进：H5 接真实 `/app/**`、管理端前端业务页接 `/shlx/**`、三端原生工程、第三方适配器真实接入、Git 提交与 Wiki 维护。
+
+## 21. 全量角色穿测质检（2026-12-29，QA-REPORT-001）
+
+- 按学生/教师/运营/财务/系统管理员角色重跑 EVD-004..019；发现并修复 2 个产品缺陷：
+  1. `UserActionListener` 的 `doLogout/doKickout/doReplaced` 误用管理端 StpUtil 解析 app JWT，同账号重复登录触发踢下线时 `/app/auth/sms-login` 500 → 仅处理 `login` 类型后修复。
+  2. `AppMeService` 实名提交返回的 `submittedAt` 用 Java 当前时间而查询读 DB `now(3)`，毫秒不一致 → 统一绑定毫秒截断时间写入和返回。
+- 修复测试/数据问题：EVD-019 快照恢复协议与录取率规则状态、清理孤立内容版本；重放 `shlx_app_seed.sql` 恢复 4 个专业/默认收款账户；清理 28 个非种子测试用户（含测试认证老师）；更新 4 处漂移断言；EVD-009 客户端重试偶发 reset。
+- 结果：16 套 EVD 脚本全部通过（接口层）；QA 结论见 `docs/03-quality/QA-REPORT-001.md`。**上线阻塞项**：H5 仍 Mock、管理端 Vben 业务页未接 `/shlx/**`、三端原生未建、第三方适配器 Mock、MATRIX 3/191，不宣称可发布。

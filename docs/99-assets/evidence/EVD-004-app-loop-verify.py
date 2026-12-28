@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """EVD-004：闪留学 App 业务闭环（S1–S5）HTTP 端到端验证脚本。
-运行：python3 verify_app_loop.py http://127.0.0.1:8085
+运行：python3 verify_app_loop.py http://127.0.0.1:8086
 输出：逐步请求/响应摘要 + 断言结果；任意断言失败即退出码 1。
 """
 import json
@@ -11,7 +11,7 @@ import urllib.parse
 import random
 from datetime import datetime, timedelta, timezone
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8085"
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8086"
 CN = timezone(timedelta(hours=8))
 FAILS = []
 STEP = [0]
@@ -66,7 +66,7 @@ def main():
     r = call("GET", "/app/bootstrap")
     d = r["data"]
     check("bootstrap 游客态 loggedIn=false", d["loggedIn"] is False and d["user"] is None)
-    check("bootstrap 返回 4 个功能开关", d["featureSwitches"] == {"rate_test": True, "teacher_booking": True, "ai_qa": True, "community": True})
+    check("bootstrap 返回 6 个功能开关", d["featureSwitches"] == {"rate_test": True, "teacher_booking": True, "ai_qa": True, "community": True, "other_test": True, "credit_conversion": True})
     check("bootstrap 返回 2 份已发布协议（USER_AGREEMENT + PRIVACY_POLICY）",
           [a["type"] for a in d["agreements"]] == ["USER_AGREEMENT", "PRIVACY_POLICY"], brief(d["agreements"], 120))
 
@@ -130,7 +130,7 @@ def main():
     d = r["data"]
     check("院校详情含别名/浏览量(累加)/排名来源/招生面板/专业数",
           "墨大" in d["aliases"] and d["viewCount"] >= 1 and len(d["rankingEntries"]) == 2
-          and "MASTER" in d["admission"] and "BACHELOR" in d["admission"] and d["facultyCounts"]["programCount"] == 2,
+          and "MASTER" in d["admission"] and "BACHELOR" in d["admission"] and d["facultyCounts"]["programCount"] >= 2,
           brief({"aliases": d["aliases"], "viewCount": d["viewCount"], "admission": list(d["admission"].keys()), "programCount": d["facultyCounts"]["programCount"]}))
     r = call("GET", "/app/universities/123456")
     check("不存在的院校返回失败（404）", r.get("code") == 404 and "不存在" in (r.get("msg") or ""), brief(r, 120))

@@ -484,8 +484,8 @@ def main():
     check("HOME-001 高中生金刚区：未上架服务方案时隐藏「解决方案」，返回 6 个入口且顺序按身份（universities→rankings→cases→majors→lectures→ai）",
           [i.get("entryId") for i in kk] == ["universities", "rankings", "cases", "majors", "lectures", "ai"]
           and [i.get("order") for i in kk] == [1, 2, 3, 4, 5, 6] and all(i.get("title") and i.get("target") for i in kk), brief(kk, 220))
-    check("HOME-001 热门排名 1 条（2026 QS 榜单）、热门院校 4 所（墨尔本大学在首）、推荐案例 2 条、科研讲座 1 条",
-          len(by_id["hot_rankings"]["items"]) == 1 and "QS" in str(by_id["hot_rankings"]["items"][0].get("name"))
+    check("HOME-001 热门排名 2 条（含 2026 QS 榜单）、热门院校 4 所（墨尔本大学在首）、推荐案例 2 条、科研讲座 1 条",
+          len(by_id["hot_rankings"]["items"]) == 2 and "QS" in str(by_id["hot_rankings"]["items"][0].get("name"))
           and len(by_id["hot_universities"]["items"]) == 4 and by_id["hot_universities"]["items"][0].get("nameZh") == "墨尔本大学"
           and len(by_id["recommended_cases"]["items"]) == 2 and len(by_id["lectures"]["items"]) == 1
           and by_id["lectures"]["items"][0].get("title") == "澳洲八大申请全解析", brief({k: len(by_id[k]["items"]) for k in ("hot_rankings", "hot_universities", "recommended_cases", "lectures")}, 120))

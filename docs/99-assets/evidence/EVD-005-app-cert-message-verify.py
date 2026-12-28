@@ -145,7 +145,7 @@ def main():
           r.get("code") == 200 and d["user"]["userId"] == uid and d["user"]["identity"] is None
           and d["studentCertStatus"] == "NONE" and d["unreadCount"] == 0 and d["points"]["balance"] == 0
           and d["points"]["available"] == 0 and d["points"]["todayCheckedIn"] is False, brief(d, 260))
-    check("summary.features 返回 4 个功能开关", set((d.get("features") or {}).keys()) == {"rate_test", "teacher_booking", "ai_qa", "community"}, brief(d.get("features")))
+    check("summary.features 返回 6 个功能开关", set((d.get("features") or {}).keys()) == {"rate_test", "teacher_booking", "ai_qa", "community", "other_test", "credit_conversion"}, brief(d.get("features")))
 
     r = call("PUT", "/app/me/identity", {"identity": "UNDERGRADUATE", "confirm": False}, token=tk)
     check("PUT /app/me/identity confirm=false 被拒（400）", r.get("code") == 400 and "确认" in str(r.get("msg")), brief(r, 120))

@@ -85,17 +85,22 @@ def http_raw(method, url_or_path, data=None, headers=None):
     req = urllib.request.Request(url, data=data, method=method)
     for k, v in (headers or {}).items():
         req.add_header(k, v)
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return resp.status, resp.headers, resp.read()
-    except urllib.error.HTTPError as e:
-        return e.code, e.headers, e.read()
+    for attempt in range(2):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return resp.status, resp.headers, resp.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.headers, e.read()
+        except ConnectionResetError:
+            if attempt == 1:
+                raise
+            import time as _t; _t.sleep(0.2)
 
 
 def call(method, path, body=None, token=None, headers=None, raw_body=None):
     data = raw_body if raw_body is not None else (
         None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8"))
-    hd = {"Content-Type": "application/json"}
+    hd = {"Content-Type": "application/json", "Connection": "close"}
     if token:
         hd["Authorization"] = "Bearer " + token
     hd.update(headers or {})
