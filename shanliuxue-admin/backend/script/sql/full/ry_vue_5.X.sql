@@ -4947,6 +4947,8 @@ CREATE TABLE IF NOT EXISTS slx_app_user (
   ai_quota_total INT,
   ai_quota_used INT,
   payment_password_set TINYINT,
+  login_password_hash VARCHAR(200) COMMENT '登录密码哈希（PBKDF2-HMAC-SHA256）',
+  payment_password_hash VARCHAR(200) COMMENT '支付密码哈希（PBKDF2-HMAC-SHA256）',
   recommend_switch TINYINT,
   register_channel VARCHAR(50),
   last_login_at DATETIME(3),
@@ -5676,6 +5678,7 @@ CREATE TABLE IF NOT EXISTS slx_post (
   mention_user_ids JSON,
   location_json JSON,
   city_code VARCHAR(20),
+  university_id BIGINT COMMENT '所属院校（院校讨论归属）',
   status VARCHAR(20),
   review_status VARCHAR(20),
   machine_score DECIMAL(5 ,2),
@@ -6033,7 +6036,7 @@ CREATE TABLE IF NOT EXISTS slx_lead (
   phone_mask VARCHAR(20),
   phone_hash CHAR(64) NULL COMMENT 'D-09 HMAC 检索列（DDL-REVIEW-001 R-06）',
   target_university VARCHAR(150),
-  source VARCHAR(20),
+  source VARCHAR(32),
   source_id BIGINT,
   remark VARCHAR(500),
   status VARCHAR(16),
@@ -6981,3 +6984,43 @@ INSERT INTO sys_dict_data (dict_code, tenant_id, dict_sort, dict_label, dict_val
 INSERT INTO sys_dict_data (dict_code, tenant_id, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, create_dept, create_by, create_time, update_by, update_time, remark, status, ext_json) SELECT 91109, '000000', 1, '菜单', 'menu', 'slx_permission_type', '', 'default', 'N', 103, 1, sysdate(), null, null, 'RF-03/ENUM-001（I1-06）', 'enabled', null WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE tenant_id='000000' AND dict_type='slx_permission_type' AND dict_value='menu');
 INSERT INTO sys_dict_data (dict_code, tenant_id, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, create_dept, create_by, create_time, update_by, update_time, remark, status, ext_json) SELECT 91110, '000000', 2, '按钮', 'button', 'slx_permission_type', '', 'default', 'N', 103, 1, sysdate(), null, null, 'RF-03/ENUM-001（I1-06）', 'enabled', null WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE tenant_id='000000' AND dict_type='slx_permission_type' AND dict_value='button');
 INSERT INTO sys_dict_data (dict_code, tenant_id, dict_sort, dict_label, dict_value, dict_type, css_class, list_class, is_default, create_dept, create_by, create_time, update_by, update_time, remark, status, ext_json) SELECT 91111, '000000', 3, '接口', 'api', 'slx_permission_type', '', 'default', 'N', 103, 1, sysdate(), null, null, 'RF-03/ENUM-001（I1-06）', 'enabled', null WHERE NOT EXISTS (SELECT 1 FROM sys_dict_data WHERE tenant_id='000000' AND dict_type='slx_permission_type' AND dict_value='api');
+CREATE TABLE IF NOT EXISTS slx_cart_item (
+  id BIGINT UNSIGNED NOT NULL COMMENT '主键',
+  tenant_id VARCHAR(20) NOT NULL DEFAULT '000000' COMMENT '租户编号',
+  user_id BIGINT NOT NULL,
+  goods_id BIGINT NOT NULL,
+  quantity INT NOT NULL DEFAULT 1,
+  selected TINYINT NOT NULL DEFAULT 1,
+  create_time DATETIME(3) DEFAULT NULL,
+  update_time DATETIME(3) DEFAULT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_user_goods (tenant_id, user_id, goods_id),
+  KEY idx_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='TDD: cart_item (App 购物车)';
+
+CREATE TABLE IF NOT EXISTS slx_goods_footprint (
+  id BIGINT UNSIGNED NOT NULL COMMENT '主键',
+  tenant_id VARCHAR(20) NOT NULL DEFAULT '000000' COMMENT '租户编号',
+  user_id BIGINT NOT NULL,
+  goods_id BIGINT NOT NULL,
+  viewed_at DATETIME(3) NOT NULL,
+  create_time DATETIME(3) DEFAULT NULL,
+  update_time DATETIME(3) DEFAULT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_user_goods (tenant_id, user_id, goods_id),
+  KEY idx_user_viewed (user_id, viewed_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='TDD: goods_footprint (App 商品足迹)';
+
+CREATE TABLE IF NOT EXISTS slx_order_review (
+  id BIGINT UNSIGNED NOT NULL COMMENT '主键',
+  tenant_id VARCHAR(20) NOT NULL DEFAULT '000000' COMMENT '租户编号',
+  order_id BIGINT NOT NULL,
+  user_id BIGINT NOT NULL,
+  rating TINYINT NOT NULL,
+  content VARCHAR(500) DEFAULT NULL,
+  anonymous TINYINT NOT NULL DEFAULT 0,
+  create_time DATETIME(3) DEFAULT NULL,
+  update_time DATETIME(3) DEFAULT NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_order_id (tenant_id, order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='TDD: order_review (App 订单评价)';

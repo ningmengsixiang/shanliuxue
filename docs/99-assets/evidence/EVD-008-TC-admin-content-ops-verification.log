@@ -1,0 +1,139 @@
+== EVD-008 管理端内容运营后台（服务方案/科研讲座/话题/搜索热词 19 op）→ App 可见性 全链路验证 @ 2026-12-27T12:51:33.484011+08:00 base=http://127.0.0.1:8086 ==
+
+--- T0 未登录门禁 → admin 加密登录 ---
+[01] PASS 未登录访问 /shlx/service-plans 被拒（401 / 40101） | {"code": 40101, "msg": "未登录或令牌无效", "data": null}
+[02] PASS 管理端 admin 加密登录成功 | "操作成功"
+
+--- T1 服务方案：列表 → 参数校验 → 新建/详情/编辑 → 发布/版本/并发 → App 首页「解决方案」入口联动 → 下线 ---
+[03] PASS SERVICE-PLAN-LIST 初始无 EVD008 数据（rows=[] total=0） | {"total": 0, "rows": [], "code": 200, "msg": "查询成功"}
+[04] PASS SERVICE-PLAN-CREATE 缺方案名被拒（40001） | {"code": 40001, "msg": "方案名 不能为空", "data": null}
+[05] PASS SERVICE-PLAN-CREATE 价格上限小于下限被拒（40002） | {"code": 40002, "msg": "价格区间上限不能小于下限", "data": null}
+[06] PASS SERVICE-PLAN-CREATE 非数字金额被拒（40001） | {"code": 40001, "msg": "价格区间下限 必须为数字", "data": null}
+[07] PASS SERVICE-PLAN-CREATE 金额超过 2 位小数被拒（40001） | {"code": 40001, "msg": "价格区间下限 最多 2 位小数", "data": null}
+[08] PASS SERVICE-PLAN-CREATE sort 非整数被拒（40001） | {"code": 40001, "msg": "sort 必须为整数", "data": null}
+[09] PASS SERVICE-PLAN-CREATE 新建成功 status=draft、返回 id/updatedAt | {"id": "2137048718862471169", "status": "draft", "updatedAt": "2026-12-27T12:51:33.679+08:00"}
+[10] PASS SERVICE-PLAN-GET 详情字段齐全：名称/国家/阶段/人群/包含服务 3 项/价格 19800.00-39800.00/单位/排序 -5/时间 | {"id": "2137048718862471169", "name": "EVD008-英澳硕士直通计划（示例）", "countryCode": "AU", "applyStage": "MASTER", "targetAudience": "大三/大四在读及毕业生", "includedServices": ["选校定位", "文书精修", "网申递交"], "priceMin": "19800.00", "priceMax": "39800.00", "priceUnit": "CNY/方案", "introRich": "含 6 所院校申请与文书服务（示例）", "status": "draft", "sort": -5…
+[11] PASS SERVICE-PLAN-GET 不存在返回 40401 | {"code": 40401, "msg": "服务方案不存在", "data": null}
+[12] PASS SERVICE-PLAN-LIST keyword=EVD008 命中 1 条且为新建方案 | [{"id": "2137048718862471169", "name": "EVD008-英澳硕士直通计划（示例）", "countryCode": "AU", "applyStage": "MASTER", "targetAudience": "大三/大四在读及毕业生", …
+[13] PASS SERVICE-PLAN-LIST countryCode=US 过滤后 0 条 | {"total": 0, "rows": [], "code": 200, "msg": "查询成功"}
+[14] PASS SERVICE-PLAN-LIST status=draft + applyStage=MASTER + sortBy=createdAt 命中 1 条 | {"total": 1, "rows": [{"id": "2137048718862471169", "name": "EVD008-英澳硕士直通计划（示例）", "countryCode": "A…
+[15] PASS SERVICE-PLAN-LIST 非法 status 被拒（40001） | {"code": 40001, "msg": "status 必须为 draft/published/offline", "data": null}
+[16] PASS SERVICE-PLAN-LIST 非法 sortBy 被拒（40001） | {"code": 40001, "msg": "sortBy 仅支持 sort/createdAt/updatedAt", "data": null}
+[17] PASS SERVICE-PLAN-LIST pageSize=0 被拒（40001） | {"code": 40001, "msg": "pageSize 必须在 1-100 之间", "data": null}
+[18] PASS SERVICE-PLAN-UPDATE 编辑成功（保留 draft、updatedAt 前进） | {"id": "2137048718862471169", "status": "draft", "updatedAt": "2026-12-27T12:51:33.706+08:00"}
+[19] PASS SERVICE-PLAN-GET 编辑后：名称/4 项服务/20000.00-42000.00/排序 -6 生效 | {"id": "2137048718862471169", "name": "EVD008-英澳硕士直通计划（更新）", "countryCode": "AU", "applyStage": "MASTER", "targetAudience": "大三/大四在读及毕业生", "includedServices": ["选校定位", "文书精修", "网申递交", "签证指导"], "priceM…
+[20] PASS SERVICE-PLAN-UPDATE 价格上限小于下限被拒（40002） | {"code": 40002, "msg": "价格区间上限不能小于下限", "data": null}
+[21] PASS SERVICE-PLAN-UPDATE 缺方案名被拒（40001） | {"code": 40001, "msg": "方案名 不能为空", "data": null}
+[22] PASS SERVICE-PLAN-UPDATE 不存在返回 40401 | {"code": 40401, "msg": "服务方案不存在", "data": null}
+[23] PASS 发布前 App 首页金刚区 6 个入口（无已上架服务方案 → 隐藏 solutions） | ["universities", "rankings", "cases", "majors", "lectures", "ai"]
+[24] PASS SERVICE-PLAN-PUBLISH 携带过期 expectedUpdatedAt 被拒（40902） | {"code": 40902, "msg": "内容已被他人修改，请刷新后重试", "data": null}
+[25] PASS SERVICE-PLAN-PUBLISH 首次发布成功：status=published、versionNo=1、返回 versionId/updatedAt | {"id": "2137048718862471169", "status": "published", "versionId": "2137048719151878145", "versionNo": 1, "updatedAt": "2026-12-27T12:51:33.748+08:00"}
+[26] PASS SERVICE-PLAN-PUBLISH 再次发布：versionNo=2、新 versionId、updatedAt 前进 | {"id": "2137048718862471169", "status": "published", "versionId": "2137048719185432578", "versionNo": 2, "updatedAt": "2026-12-27T12:51:33.755+08:00"}
+[27] PASS SERVICE-PLAN-GET 发布后 status=published | {"id": "2137048718862471169", "name": "EVD008-英澳硕士直通计划（更新）", "countryCode": "AU"…
+[28] PASS DB content_version：service_plan 2 个版本（v1 is_current=0、v2 is_current=1，remark 落库，快照含方案名） | "{\"id\": \"2137048718862471169\", \"name\": \"EVD008-英澳硕士直通计划（更新）\", \"sort\": -6, \"status\": \"published\", \"priceMax\": \"42000.00\", \"priceMin\": \"20000…
+[29] PASS 发布后 App 首页金刚区 7 个入口，solutions「解决方案」按身份顺序出现在 lectures 之后、ai 之前（order=6） | ["universities", "rankings", "cases", "majors", "lectures", "solutions", "ai"]
+[30] PASS SERVICE-PLAN-OFFLINE 携带过期 expectedUpdatedAt 被拒（40902） | {"code": 40902, "msg": "内容已被他人修改，请刷新后重试", "data": null}
+[31] PASS SERVICE-PLAN-OFFLINE 下线成功：status=offline、updatedAt 返回 | {"id": "2137048718862471169", "status": "offline", "updatedAt": "2026-12-27T12:51:33.78+08:00"}
+[32] PASS SERVICE-PLAN-GET 下线后 status=offline | {"id": "2137048718862471169", "name": "EVD008-英澳硕士直通计划（更新）", "countryCode": "AU"…
+[33] PASS 下线后 App 首页金刚区回到 6 个入口（solutions 再次隐藏） | ["universities", "rankings", "cases", "majors", "lectures", "ai"]
+[34] PASS DB content_version：下线后 service_plan 版本均 is_current=0 | [{"is_current": 0}, {"is_current": 0}]
+[35] PASS SERVICE-PLAN-OFFLINE 对非 published 对象再次下线被拒（40901） | {"code": 40901, "msg": "仅已发布的服务方案可下线", "data": null}
+[36] PASS SERVICE-PLAN-PUBLISH 下线后可重新发布：versionNo=3 | {"id": "2137048718862471169", "status": "published", "versionId": "2137048719374176257", "versionNo": 3, "updatedAt": "2…
+[37] PASS 重新发布后 App 首页金刚区再次出现 solutions（7 个入口） | ["universities", "rankings", "cases", "majors", "lectures", "solutions", "ai"]
+[38] PASS SERVICE-PLAN-LIST status=published 过滤命中 1 条 | {"total": 1, "rows": [{"id": "2137048718862471169", "name": "EVD008-英澳硕士直通计划（更新）", "countryCode": "A…
+
+--- T2 科研讲座：参数校验 → 新建/详情/编辑 → 发布（写版本/补 published_at）→ App 首页科研讲座联动 → 下线 ---
+[39] PASS LECTURE-CREATE 缺 durationSeconds 被拒（40001） | {"code": 40001, "msg": "时长（秒） 不能为空", "data": null}
+[40] PASS LECTURE-CREATE 时长为负被拒（40001） | {"code": 40001, "msg": "时长（秒）不能为负数", "data": null}
+[41] PASS LECTURE-CREATE 非法 publishedAt 被拒（40001） | {"code": 40001, "msg": "发布日期 时间格式不正确（需 ISO 8601）", "data": null}
+[42] PASS LECTURE-CREATE 非法 universityIds 被拒（40001） | {"code": 40001, "msg": "universityId 必须为数字字符串", "data": null}
+[43] PASS LECTURE-CREATE 播放量为负被拒（40001） | {"code": 40001, "msg": "播放量不能为负数", "data": null}
+[44] PASS LECTURE-CREATE 新建讲座成功 status=draft | {"id": "2137048719520976897", "status": "draft", "updatedAt": "2026-12-27T12:51:33.836+08:00"}
+[45] PASS LECTURE-GET 详情字段齐全：标题/时长 2700/播放 15/简介/院校[墨尔本]/老师[陈立]/排序 -3/publishedAt=null/status=draft | {"id": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（示例）", "coverFileId": null, "durationSeconds": 2700, "playCount": 15, "publishedAt": null, "introRich": "院校特点、专业选择与申请时间线（示例）", "videoFileId": null, "universityIds": ["9000000000000000101"], "teacherIds": ["9000000000000000201"], "status": "draft…
+[46] PASS LECTURE-GET 不存在返回 40401 | {"code": 40401, "msg": "科研讲座不存在", "data": null}
+[47] PASS LECTURE-LIST keyword=EVD008 命中 1 条 | [{"id": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（示例）", "coverFileId": null, "durationSeconds": 2700, "playCount": 15, "publishedAt":…
+[48] PASS LECTURE-LIST universityId=墨尔本大学（JSON 数组包含）命中 1 条 | {"total": 1, "rows": [{"id": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（示例）", "coverFileId": n…
+[49] PASS LECTURE-LIST 用老师 ID 做 universityId 过滤命中 0 条（院校/老师 JSON 列隔离） | {"total": 0, "rows": [], "code": 200, "msg": "查询成功"}
+[50] PASS LECTURE-LIST teacherId=陈立 命中 1 条 | {"total": 1, "rows": [{"id": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（示例）", "coverFileId": n…
+[51] PASS LECTURE-LIST status=draft + sortBy=playCount 命中 1 条 | {"total": 1, "rows": [{"id": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（示例）", "coverFileId": n…
+[52] PASS LECTURE-LIST 非法 status 被拒（40001） | {"code": 40001, "msg": "status 必须为 draft/published/offline", "data": null}
+[53] PASS LECTURE-LIST 非法 sortBy 被拒（40001） | {"code": 40001, "msg": "sortBy 仅支持 sort/publishedAt/playCount/createdAt/updatedAt", "data": null}
+[54] PASS LECTURE-UPDATE 编辑成功（保留 draft、updatedAt 前进） | {"id": "2137048719520976897", "status": "draft", "updatedAt": "2026-12-27T12:51:33.873+08:00"}
+[55] PASS LECTURE-GET 编辑后：标题/时长 3000/播放 20/publishedAt=2026-12-20T10:00:00+08:00/排序 -4 | {"id": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（更新）", "coverFileId": null, "durationSeconds": 3000, "playCount": 20, "publishedAt": "2026-12-20T10:00:00+08:00", "introRich": "院校特点、专业选择与申请时间线（示例）", "videoFileId": null, "universityIds…
+[56] PASS LECTURE-UPDATE 不存在返回 40401 | {"code": 40401, "msg": "科研讲座不存在", "data": null}
+[57] PASS 发布前 App 首页科研讲座仅种子 1 条（不含 EVD008） | ["澳洲八大申请全解析"]
+[58] PASS LECTURE-PUBLISH 携带过期 expectedUpdatedAt 被拒（40902） | {"code": 40902, "msg": "内容已被他人修改，请刷新后重试", "data": null}
+[59] PASS LECTURE-PUBLISH 发布成功：status=published、versionNo=1、返回 versionId/updatedAt | {"id": "2137048719520976897", "status": "published", "versionId": "2137048719793606658", "versionNo": 1, "updatedAt": "2026-12-27T12:51:33.9+08:00"}
+[60] PASS LECTURE-GET 发布后 status=published、publishedAt 保留显式值 | {"id": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（更新）", "coverFileId": null, "durationSeconds"…
+[61] PASS 发布后 App 首页科研讲座区块：新讲座排第 1（sort -4）、lectureId/时长 3000/播放 20/publishedAt 与后台一致 | [{"lectureId": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（更新）", "coverUrl": null, "durationSeconds": 3000, "playCount": 20, "publishedAt": "2026-12-20T10:00:00+08:00"}, {"lectureId": "9000000000000001801", "title": "澳洲八大申请全解析", "coverUrl": null, "duratio…
+[62] PASS LECTURE-CREATE 新建讲座二（未传 publishedAt）status=draft | {"id": "2137048719843938305", "status": "draft", "updatedAt": "2026-12-27T12:51:33.913+08:00"}
+[63] PASS LECTURE-PUBLISH 讲座二发布成功 versionNo=1 | {"id": "2137048719843938305", "status": "published", "versionId": "2137048719877492738", "versionNo": 1, "updatedAt": "2…
+[64] PASS LECTURE-GET 讲座二发布时自动补 published_at=今天（2026-12-27） | "2026-12-27T12:51:33.919+08:00"
+[65] PASS App 首页科研讲座 3 条：讲座二(-5) → 讲座一(-4) → 种子讲座(1) | ["EVD008-澳洲留学签证讲座（示例）", "EVD008-澳洲硕士申请讲座（更新）", "澳洲八大申请全解析"]
+[66] PASS LECTURE-LIST publishedFrom/publishedTo 时间窗过滤：仅讲座一（2026-12-20）命中 1 条 | [{"id": "2137048719520976897", "title": "EVD008-澳洲硕士申请讲座（更新）", "coverFileId": null, "durationSeconds": 3000, "playCount": 20, "publishedAt":…
+[67] PASS LECTURE-OFFLINE 讲座二下线成功 status=offline | {"id": "2137048719843938305", "status": "offline", "updatedAt": "2026-12-27T12:51:33.94+08:00"}
+[68] PASS 下线后 App 首页科研讲座回到 2 条：[讲座一, 种子讲座] | ["EVD008-澳洲硕士申请讲座（更新）", "澳洲八大申请全解析"]
+[69] PASS DB content_version：讲座二下线后 is_current=0 | [{"version_no": 1, "is_current": 0}]
+[70] PASS LECTURE-OFFLINE 非 published 再次下线被拒（40901） | {"code": 40901, "msg": "仅已发布的科研讲座可下线", "data": null}
+
+--- T3 话题：参数校验 → 新建/重名 40903/详情/编辑 → 推荐/置顶/停用/启用（recommend 动作） ---
+[71] PASS TOPIC-CREATE 缺话题名被拒（40001） | {"code": 40001, "msg": "话题名 不能为空", "data": null}
+[72] PASS TOPIC-CREATE 简介超过 500 字被拒（40001） | {"code": 40001, "msg": "话题简介 不能超过 500 个字符", "data": null}
+[73] PASS TOPIC-CREATE 新建话题成功 status=draft | {"id": "2137048720057847809", "status": "draft", "updatedAt": "2026-12-27T12:51:33.964+08:00"}
+[74] PASS TOPIC-CREATE 话题名重复被拒（40903） | {"code": 40903, "msg": "话题名已存在", "data": null}
+[75] PASS TOPIC-GET 详情字段：名称/简介/官方话题 true/推荐 false/排序 90/浏览 0/帖子 0/status=draft/coverFileId=null | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（示例）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browseCount": 0, "postCount": 0, "isOfficial": true, "isRecommended": false, "sort": 90, "status": "draft", "createdAt": "2026-12-27T12:51:33.964+08:00", "updatedAt": "2026-12-27T12:51:3…
+[76] PASS TOPIC-GET 不存在返回 40401 | {"code": 40401, "msg": "话题不存在", "data": null}
+[77] PASS TOPIC-LIST keyword=EVD008 命中 1 条 | [{"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（示例）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "brows…
+[78] PASS TOPIC-LIST isOfficial=true + status=draft + sortBy=sort 命中 1 条 | {"total": 1, "rows": [{"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（示例）", "description": "澳洲留…
+[79] PASS TOPIC-LIST isRecommended=true 过滤暂命中 0 条 | {"total": 0, "rows": [], "code": 200, "msg": "查询成功"}
+[80] PASS TOPIC-LIST 非法 status 被拒（40001） | {"code": 40001, "msg": "status 必须为 draft/published/offline", "data": null}
+[81] PASS TOPIC-LIST 非法 sortBy 被拒（40001） | {"code": 40001, "msg": "sortBy 仅支持 sort/createdAt/updatedAt/browseCount/postCount", "data": null}
+[82] PASS TOPIC-UPDATE 编辑成功（保留 draft、updatedAt 前进） | {"id": "2137048720057847809", "status": "draft", "updatedAt": "2026-12-27T12:51:33.991+08:00"}
+[83] PASS TOPIC-GET 编辑后：名称更新/推荐 true/排序 80 | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browseCount": 0, "postCount": 0, "isOfficial":…
+[84] PASS TOPIC-UPDATE 改名为已存在话题（种子「澳洲留学」）被拒（40903） | {"code": 40903, "msg": "话题名已存在", "data": null}
+[85] PASS TOPIC-UPDATE 不存在返回 40401 | {"code": 40401, "msg": "话题不存在", "data": null}
+[86] PASS TOPIC-RECOMMEND 非法 action 被拒（40001） | {"code": 40001, "msg": "action 必须为 recommend/unrecommend/top/untop/disable/enable", "data": null}
+[87] PASS TOPIC-RECOMMEND 携带过期 expectedUpdatedAt 被拒（40902） | {"code": 40902, "msg": "内容已被他人修改，请刷新后重试", "data": null}
+[88] PASS TOPIC-RECOMMEND action=enable → status=published | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browse…
+[89] PASS TOPIC-RECOMMEND action=recommend&sort=5 → isRecommended=true、sort=5 | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browse…
+[90] PASS TOPIC-RECOMMEND action=unrecommend → isRecommended=false | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browse…
+[91] PASS TOPIC-RECOMMEND action=top → sort=当前最小 sort-1 = 0（极值置顶语义） | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browse…
+[92] PASS TOPIC-RECOMMEND action=untop → sort=当前最大 sort+1 = 3 | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browse…
+[93] PASS TOPIC-RECOMMEND action=disable → status=offline | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browse…
+[94] PASS TOPIC-RECOMMEND action=enable → status 恢复 published | {"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留学常见问题讨论（示例）", "coverFileId": null, "browse…
+[95] PASS TOPIC-LIST status=published 命中 1 条 | {"total": 1, "rows": [{"id": "2137048720057847809", "name": "EVD008-澳洲留学问答（更新）", "description": "澳洲留…
+
+--- T4 搜索热词：读取配置 → 校验 → 全量覆盖保存（新增/改序/删除/停用/时间窗）→ App 热搜与首页热词联动 → 恢复原配置 ---
+[96] PASS HOT-SEARCH-GET 返回 8 条（global 5 / community 2 / mall 1），status 映射 enabled、带 updatedAt | {"community": ["澳洲留学", "申请经验"], "global": ["墨尔本大学", "悉尼大学", "香港大学", "哥伦比亚大学", "教育学硕士"], "mall": ["留学礼包"]}
+[97] PASS HOT-SEARCH-GET scene=global 过滤返回 5 条 | {"items": [{"id": "9000000000000001501", "scene": "global", "keyword": "墨尔本大学", "sort": 1, "status": "enabled", "startAt…
+[98] PASS HOT-SEARCH-GET 非法 scene 被拒（40001） | {"code": 40001, "msg": "scene 必须为 global/community/mall", "data": null}
+[99] PASS HOT-SEARCH-UPDATE 缺 items 被拒（40001） | {"code": 40001, "msg": "items 必须为数组", "data": null}
+[100] PASS HOT-SEARCH-UPDATE 非法 scene 被拒（40001） | {"code": 40001, "msg": "scene 必须为 global/community/mall", "data": null}
+[101] PASS HOT-SEARCH-UPDATE 缺 keyword 被拒（40001） | {"code": 40001, "msg": "热词 不能为空", "data": null}
+[102] PASS HOT-SEARCH-UPDATE 不存在的 id 被拒（40401） | {"code": 40401, "msg": "热词配置不存在：999", "data": null}
+[103] PASS HOT-SEARCH-UPDATE 非法 status 被拒（40001） | {"code": 40001, "msg": "status 必须为 enabled 或 disabled", "data": null}
+[104] PASS HOT-SEARCH-UPDATE 生效开始晚于结束被拒（40001） | {"code": 40001, "msg": "生效开始时间不能晚于结束时间", "data": null}
+[105] PASS HOT-SEARCH-UPDATE items 内 id 重复被拒（40001） | {"code": 40001, "msg": "items 中 id 重复：9000000000000001511", "data": null}
+[106] PASS HOT-SEARCH-UPDATE 携带过期 expectedUpdatedAt 被拒（40902） | {"code": 40902, "msg": "内容已被他人修改，请刷新后重试", "data": null}
+[107] PASS HOT-SEARCH-UPDATE 全量覆盖保存成功：12 条（8+4），新热词获得 id，墨尔本大学/留学礼包 mapped disabled，updatedAt 更新 | [["community", "澳洲留学", 1, "enabled"], ["community", "申请经验", 2, "enabled"], ["community", "待删除热词（示例）", 9, "enabled"], ["global", "已过期热词（示例）", 0, "enabled"], ["global", "未开始热词（示例）", 0, "enabled"], ["global", "新加坡国立大学（示例）", 1, "enabled"], ["global", "墨尔本大学", 1, "disabled"], ["global", "悉尼大学", 2, "enabled"], ["global", "香港…
+[108] PASS DB slx_hot_search：库存 12 条、enabled 落 published、disabled 落 offline | [["澳洲留学", "published"], ["申请经验", "published"], ["待删除热词（示例）", "published"], ["已过期热词（示例）", "published"], ["未开始热词（示例）", "published"], ["新加坡国立大学（示例）", "published"], ["墨尔本大学", "offline"], ["悉尼大学", "published"], ["香港大学", "publ…
+[109] PASS App /app/search/hot?scene=global：按 sort 返回 5 个生效热词（新词第 1；停用/已过期/未开始 均不出现） | ["新加坡国立大学（示例）", "悉尼大学", "香港大学", "哥伦比亚大学", "教育学硕士"]
+[110] PASS App /app/search/hot?scene=mall：停用后返回空列表 | {"items": []}
+[111] PASS App /app/search/hot?scene=community：原 2 条 + 新增待删除热词（sort 9 排最后） | ["澳洲留学", "申请经验", "待删除热词（示例）"]
+[112] PASS App /app/home 搜索区 hotKeywords 与后台新配置一致（5 个） | {"placeholder": "搜索院校、专业、案例、名师", "hotKeywords": ["新加坡国立大学（示例）", "悉尼大学", "香港大学", "哥伦比亚大学", "教育学硕士"]}
+[113] PASS HOT-SEARCH-UPDATE 携带最新 expectedUpdatedAt 保存通过：删除待删除热词后 11 条、其余 id 不变、updatedAt 前进 | 11
+[114] PASS DB slx_hot_search：全量覆盖删除后剩 11 条（待删除热词行已物理删除） | [{"c": 11}]
+[115] PASS App /app/search/hot?scene=community 待删除热词移除后回到 2 条 | ["澳洲留学", "申请经验"]
+[116] PASS HOT-SEARCH-UPDATE 恢复原始 8 条配置成功（id 与原始一致） | 8
+[117] PASS 恢复后 App /app/search/hot?scene=global 回到种子 5 词 | ["墨尔本大学", "悉尼大学", "香港大学", "哥伦比亚大学", "教育学硕士"]
+[118] PASS 恢复后 App /app/search/hot?scene=mall 恢复 1 条（留学礼包） | {"items": [{"keyword": "留学礼包", "heat": null, "kind": "mall"}]}
+[119] PASS 恢复后 App /app/home 搜索区 hotKeywords 回到种子 5 词 | {"placeholder": "搜索院校、专业、案例、名师", "hotKeywords": ["墨尔本大学", "悉尼大学", "香港大学", "哥伦比亚大学", "教育学硕士"]}
+[120] PASS 恢复后携带旧 expectedUpdatedAt 保存被拒（40902 并发保护） | {"code": 40902, "msg": "内容已被他人修改，请刷新后重试", "data": null}
+[121] PASS 清理测试数据后 App 首页金刚区回到 6 个入口（测试服务方案已删除） | ["universities", "rankings", "cases", "majors", "lectures", "ai"]
+[122] PASS 清理测试数据后 App 首页科研讲座回到种子 1 条 | ["澳洲八大申请全解析"]
+[123] PASS DB 复核（清理后基线）：服务方案 0、科研讲座 1、话题 2、搜索热词 8、content_version 0 | sp=0 lecture=1 topic=2 hot=8 cv=0
+[124] PASS DB 复核：无 EVD008 前缀行、无「示例」热词残留 | {"a": 0, "b": 0, "c": 0, "d": 0}
+[125] PASS DB 复核：搜索热词 8 条全部 status=published（与种子一致） | published=8
+
+== 汇总：断言 125 条，失败 0 条 ==
+ALL PASS

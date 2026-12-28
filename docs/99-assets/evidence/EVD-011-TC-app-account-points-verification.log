@@ -1,0 +1,139 @@
+== EVD-011 App 账户/协议/积分/设备（S8）自验 BASE=http://127.0.0.1:8086 ==
+清理前基线: {'user': 18, 'consent': 66, 'checkin': 0, 'ledger': 0, 'task': 0, 'device': 0, 'status_log': 0, 'config': 1, 'switch': 4}
+测试用户 phone=13998450185 userId=2137481117555539970
+
+---- 1. 协议与关于我们（LEGAL-001/002、ABOUT-001）----
+[01] PASS LEGAL-001 游客拉取协议列表：200 且含用户协议/隐私政策两条 | [{"agreementCode": "9000000000000000001", "type": "USER_AGREEMENT", "version": "1.0", "title": "闪留学用户服务协议", "effectiveAt": "2026-12-28T17:26:18+08:00"}, {"agreementCode": "9000000000000000002", "type": "PRIVACY_POLICY", "version": "1.0", "title": "闪留学隐私政策", "effectiveAt": "2026-12-28T17:26:18+08:00"…
+[02] PASS LEGAL-001 协议摘要字段齐全（agreementCode/version/title/effectiveAt）
+[03] PASS LEGAL-002 协议详情：contentMarkdown 含协议正文、type=USER_AGREEMENT | {"agreementCode": "9000000000000000001", "type": "USER_AGREEMENT", "version": "1.0", "title": "闪留学用户服务协议", "effectiveAt": "2026-12-28T17:26:18+08:00", "contentMarkdown": "闪留学用户服务协议（示例文本，仅用于本地联调）"}
+[04] PASS LEGAL-002 不存在协议返回 404 | {"code": 404, "msg": "协议不存在", "data": null}
+[05] PASS LEGAL-002 非法 agreementCode 返回 404 | {"code": 404, "msg": "协议不存在", "data": null}
+[06] PASS ABOUT-001 关于我们：版本号/版本码/客服电话/工作时间/协议列表 | {"versionName": "1.0.0", "versionCode": 10000, "customerServicePhone": "400-000-0000", "workingHours": "周一至周五 9:00-18:00", "agreements": [{"agreementCode": "9000000000000000001", "type": "USER_AGREEMENT", "version": "1.0", "title": "闪留学用户服务协议", "effectiveAt": "2026-12-28T17:26:18…
+
+---- 2. 协议同意留痕（LEGAL-003）----
+[07] PASS LEGAL-003 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[08] PASS LEGAL-003 空协议列表返回 400(40023) | {"code": 40023, "msg": "请先阅读并同意用户协议与隐私政策", "data": null}
+[09] PASS LEGAL-003 不存在的协议版本返回 400(40024) | {"code": 40024, "msg": "协议版本不存在或已失效", "data": null}
+[10] PASS LEGAL-003 登录态记录协议同意并落库 slx_app_consent(AGREED) | {"resp": {"success": true, "message": "协议同意已记录"}, "db": [{"consent_status": "AGREED", "agreement_type": "privacy_policy", "agreement_version": "1.0"}]}
+[11] PASS LEGAL-003 重复同意幂等（slx_app_consent 不新增行） | {"count": 1}
+
+---- 3. 密码体系（AUTH-003/005/008）----
+[12] PASS AUTH-003 未设置密码账号密码登录 → 40031 | {"code": 40031, "msg": "该账号尚未设置登录密码，请使用验证码登录", "data": null}
+[13] PASS AUTH-003 未注册手机号 → 40030 | {"code": 40030, "msg": "账号或密码错误", "data": null}
+[14] PASS AUTH-003 非法账号 → 40030 | {"code": 40030, "msg": "账号或密码错误", "data": null}
+[15] PASS AUTH-005 未发验证码 → 40021 | {"code": 40021, "msg": "验证码已过期，请重新获取", "data": null}
+[16] PASS AUTH-005 验证码错误 → 40022 | {"code": 40022, "msg": "验证码错误", "data": null}
+[17] PASS AUTH-005 两次密码不一致 → 400 | {"code": 400, "msg": "两次输入的密码不一致", "data": null}
+[18] PASS AUTH-005 新密码长度不足 6 位 → 400 | {"code": 400, "msg": "新密码长度需为 6-16 位", "data": null}
+[19] PASS AUTH-005 重置密码成功并直接登录（返回 tokens/user/isNewUser=false） | {"tokens": {"accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJsb2dpblR5cGUiOiJhcHAiLCJsb2dpbklkIjoyMTM3NDgxMTE3NTU1NTM5OTcwLCJyblN0ciI6Ilk1YzRZUkRrMUV0VFNzNnVwWHFlbXhzS052cHRmcVFJIn0.k0uxAdJCeuJ…
+[20] PASS AUTH-005 密码以 PBKDF2 哈希落库（非明文）
+[21] PASS AUTH-005 未注册手机号重置 → 40025 | {"code": 40025, "msg": "该手机号尚未注册，请先完成注册", "data": null}
+[22] PASS AUTH-003 密码错误 → 40030 | {"code": 40030, "msg": "账号或密码错误", "data": null}
+[23] PASS AUTH-003 账号密码登录成功（无需协议参数，返回令牌与用户摘要） | {"tokens": {"accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJsb2dpblR5cGUiOiJhcHAiLCJsb2dpbklkIjoyMTM3NDgxMTE3NTU1NTM5OTcwLCJyblN0ciI6IkdPaHpDMVdzb0xPR052eXdxZ1V3aTh1NndJZ0l2THlRIn0.Ek6tO-XEzDxVtOLAU7HmR_R3e8cevNC…
+[24] PASS AUTH-003 带协议参数登录并留存同意 | 200
+[25] PASS AUTH-008 未登录修改密码 → 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[26] PASS AUTH-008 原密码错误 → 40030 | {"code": 40030, "msg": "原密码不正确", "data": null}
+[27] PASS AUTH-008 新密码与原密码相同 → 400 | {"code": 400, "msg": "新密码不能与原密码相同", "data": null}
+[28] PASS AUTH-008 新密码长度不足 → 400 | {"code": 400, "msg": "新密码长度需为 6-16 位", "data": null}
+[29] PASS AUTH-008 修改登录密码成功（success=true） | {"success": true, "message": "登录密码修改成功"}
+[30] PASS AUTH-008 修改后旧密码不可登录 → 40030 | {"code": 40030, "msg": "账号或密码错误", "data": null}
+[31] PASS AUTH-008 修改后新密码可登录 | 200
+
+---- 4. 一键登录（AUTH-004，开发模拟适配器）----
+[32] PASS AUTH-004 缺少协议同意 → 40023 | {"code": 40023, "msg": "请先阅读并同意用户协议与隐私政策", "data": null}
+[33] PASS AUTH-004 无效凭证 → 40032 | {"code": 40032, "msg": "一键登录凭证无效或已过期，请使用手机号登录", "data": null}
+[34] PASS AUTH-004 mock 凭证一键登录（新号自动建号，isNewUser=true，协议留痕） | {"tokens": {"accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJsb2dpblR5cGUiOiJhcHAiLCJsb2dpbklkIjoyMTM3NDgxMTE5MTI4NDAzOTY5LCJyblN0ciI6IkViM2xBeXBVWEMxQ29Jck1jWEpta3Z6MEZTNTNBN1haIn0.AiZTxB9GgZ9…
+[35] PASS AUTH-004 同手机号再次一键登录 isNewUser=false | {"userId": "2137481119128403969", "nickname": "闪友0185", "avatarUrl": null, "identity": null, "studentCertStatus": "NONE"…
+[36] PASS AUTH-004 Redis 一次性凭证一键登录（映射手机号，消费后失效） | {"userId": "2137481119128403969", "nickname": "闪友0185", "avatarUrl": null, "identity": null, "studentCertStatus": "NONE"…
+
+---- 5. 账号注销申请与冷静期撤销（ME-006）----
+[37] PASS ME-006 未登录 → 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[38] PASS ME-006 未二次确认 → 400 | {"code": 400, "msg": "请二次确认后再提交注销申请", "data": null}
+[39] PASS ME-006 注销申请成功（coolingOffDays=7，scheduledDeletionAt 返回，DB deletion_status=pending） | {"resp": {"scheduledDeletionAt": "2027-01-04T17:29:46.02686+08:00", "coolingOffDays": 7}, "db": {"deletion_status": "pending", "deletion_apply_at": "2026-12-28 17:29:46.027000", "deletion_effective_at": "2027-01-04 17:29:46.027000"}}
+[40] PASS ME-006 注销冷静期内 bootstrap.hasPendingDeletion=true | true
+[41] PASS ME-006 冷静期内再次登录自动撤销注销（deletion_status=none，时间字段清空） | {"deletion_status": "none", "deletion_apply_at": null, "deletion_effective_at": null}
+[42] PASS ME-006 撤销后 bootstrap.hasPendingDeletion=false
+[43] PASS ME-006 注销申请写入 slx_user_status_log(DELETION_APPLY + 冷静期起止) | [{"action": "DELETION_APPLY", "reason": "EVD-011 联调测试注销", "start_at": "2026-12-28 17:29:46.027000", "end_at": "2027-01-04 17:29:46.027000"}]
+
+---- 6. 他人主页（ME-010）----
+[44] PASS ME-010 游客查看他人主页：200 且返回昵称/动态列表（种子林同学 2 条帖子） | {"userId": "9000000000000000301", "nickname": "林同学", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStatus": "APPROVED", "teacherCertStatus": "NONE", "followerCount": 0, "followingCount": 0, "pointsBalance": 0, "bio": "准备申请澳洲硕士…
+[45] PASS ME-010 动态摘要字段：postId/authorName/contentStatus=published/topicTags 非空 | {"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCount": 3, "favoriteCount": 2, "contentStatus": "PUBL…
+[46] PASS ME-010 archived 为对象（identity/joinedAt）
+[47] PASS ME-010 不存在用户 → 404 | {"code": 404, "msg": "用户不存在", "data": null}
+[48] PASS ME-010 非法 userId → 404 | {"code": 404, "msg": "用户不存在", "data": null}
+[49] PASS ME-014 关注种子用户（准备 isFollowing 断言） | {"code": 200, "msg": "操作成功", "data": {"following": true, "followerCount": 1}}
+[50] PASS ME-010 登录态查看已关注用户 isFollowing=true，回显 liked/favorited 布尔 | {"isFollowing": true}
+[51] PASS ME-010 查看自己主页复用 UserSummary（手机号掩码非空） | {"userId": "2137481117555539970", "nickname": "闪友0185", "avatarUrl": null, "identity": null, "studentCertStatus": "NONE", "teacherCertStatus": "NONE", "follower…
+
+---- 7. 支付密码设置/修改/找回（ME-012、ME-013）----
+[52] PASS ME-012 未登录 → 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[53] PASS ME-012 支付密码非 6 位数字 → 400 | {"code": 400, "msg": "支付密码须为 6 位数字", "data": null}
+[54] PASS ME-012 两次输入不一致 → 400 | {"code": 400, "msg": "两次输入的支付密码不一致", "data": null}
+[55] PASS ME-012 首次设置支付密码成功（payment_password_set=1，哈希落库） | {"success": true, "message": "支付密码设置成功"}
+[56] PASS ME-012 设置后 /app/me/settings.paymentPasswordSet=true
+[57] PASS ME-012 已设置后无原密码修改 → 400 | {"code": 400, "msg": "请输入原支付密码", "data": null}
+[58] PASS ME-012 原支付密码错误 → 40030 | {"code": 40030, "msg": "原支付密码不正确", "data": null}
+[59] PASS ME-012 新支付密码与原密码相同 → 400 | {"code": 400, "msg": "新支付密码不能与原支付密码相同", "data": null}
+[60] PASS ME-012 校验原密码后修改成功 | {"success": true, "message": "支付密码修改成功"}
+[61] PASS ME-013 手机号与当前账号不一致 → 400 | {"code": 400, "msg": "手机号与当前账号不一致", "data": null}
+[62] PASS ME-013 短信验证码错误 → 40022 | {"code": 40022, "msg": "验证码错误", "data": null}
+[63] PASS ME-013 支付密码找回成功（success=true） | {"success": true, "message": "支付密码重置成功"}
+[64] PASS ME-013 找回后旧支付密码失效 → 40030 | {"code": 40030, "msg": "原支付密码不正确", "data": null}
+[65] PASS ME-013 找回后的新支付密码可修改成功 | {"success": true, "message": "支付密码修改成功"}
+
+---- 8. 积分概览与签到（POINTS-001、POINTS-002）----
+[66] PASS POINTS-001 未登录 → 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[67] PASS POINTS-001 初始积分：balance=0/available=0/frozen=0/pending=0/todayCheckedIn=false | {"balance": 0, "available": 0, "frozen": 0, "pending": 0, "consecutiveCheckinDays": 0, "todayCheckedIn": false, "checkinRewards": [{"day": 1, "points": 1, "state": "TODAY"}, {"day": 2, "points": 1, "state": "PENDING"}, {…
+[68] PASS POINTS-001 7 日签到奖励 +1/+1/+3/+6/+8/+10/+20 且今日为第 1 天(TODAY) | [{"day": 1, "points": 1, "state": "TODAY"}, {"day": 2, "points": 1, "state": "PENDING"}, {"day": 3, "points": 3, "state": "PENDING"}, {"day": 4, "points": 6, "state": "PENDING"}, {"day": 5, "points": 8, "state": "PENDING"}, {"day": 6, "points": 10, "state": "PENDING"}, {"day": 7, "points": 20, "stat…
+[69] PASS POINTS-001 每日任务 3 项（favorite/follow_teacher/school_choice），初始 progress=0 未完成未领取 | [{"taskId": "favorite", "title": "收藏一所院校", "rewardPoints": 1, "progress": 0, "target": 1, "completed": false, "claimed": false}, {"taskId": "follow_teacher", "title": "关注一位名师", "rewardPoints": 1, "progress": 0, "target": 1, "completed": false, "claimed": false}, {"taskId": "school_choice", "title": "添加选校方案", "rewardPoi…
+[70] PASS ME-001 我的首页聚合 points 同步 7 日奖励与任务 | {"balance": 0, "available": 0, "frozen": 0, "pending": 0, "consecutiveCheckinDays": 0, "todayCheckedIn": false, "checkinRewards": [{"day": 1, "points": 1, "stat…
+[71] PASS POINTS-002 未登录签到 → 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[72] PASS POINTS-002 首次签到成功：+1 积分，连续 1 天，余额 1 | {"success": true, "awardedPoints": 1, "consecutiveCheckinDays": 1, "balance": 1}
+[73] PASS POINTS-002 签到落库 slx_app_checkin 并写 slx_points_ledger(sign_in,+1,balance_after=1) | {"checkin": [{"consecutive_days": 1, "awarded_points": 1}], "ledger": [{"change_type": "sign_in", "change_amount": 1, "balance_after": 1, "remark": "每日签到（连续 1 天）"}]}
+[74] PASS POINTS-002 同日重复签到不重复发放（success=false，awardedPoints=0，DB 仅 1 行） | {"success": false, "awardedPoints": 0, "consecutiveCheckinDays": 1, "balance": 1}
+[75] PASS POINTS-001 签到后：todayCheckedIn=true，连续 1 天，第 1 天 CLAIMED，第 2 天 PENDING | {"todayCheckedIn": true, "rewards": [{"day": 1, "points": 1, "state": "CLAIMED"}, {"day": 2, "points": 1, "state": "PENDING"}, {"day": 3, "points": 3, "state": "PENDING"}, {"day": 4, "points": 6, "state": "PENDING"}, {"day": 5, "points": 8,…
+
+---- 9. 每日任务领取（POINTS-003）----
+[76] PASS POINTS-003 任务未完成领取 → 400 | {"code": 400, "msg": "任务尚未完成，暂不可领取", "data": null}
+[77] PASS POINTS-003 不存在任务 → 404 | {"code": 404, "msg": "任务不存在", "data": null}
+[78] PASS 前置 ME-008 收藏墨尔本大学成功 | {"code": 200, "msg": "操作成功", "data": {"saved": true, "savedAt": "2026-12-28T17:29:46.34+08:00"}}
+[79] PASS 前置 ME-003 身份选择为 HIGH_SCHOOL（选校功能要求学生身份） | {"code": 200, "msg": "操作成功", "data": {"userId": "2137481117555539970", "nickname": "闪友0185", "avatarUrl": null, "identit…
+[80] PASS 前置 SCHOOL-002 添加选校成功 | {"code": 200, "msg": "操作成功", "data": {"itemId": "2137481120864845825", "universityId": "9000000000000000101", "nameZh": …
+[81] PASS 前置 TEACHER-003 关注名师成功 | {"code": 200, "msg": "操作成功", "data": {"following": true, "followerCount": 1}}
+[82] PASS POINTS-001 三个任务均显示 completed=true progress=1/1 且未领取 | [{"taskId": "favorite", "title": "收藏一所院校", "rewardPoints": 1, "progress": 1, "target": 1, "completed": true, "claimed": false}, {"taskId": "follow_teacher", "title": "关注一位名师", "rewardPoints": 1, "progress": 1, "target": 1, "completed": true, "claimed": false}, {"taskId": "school_choice", "title": "添加选校方案", "rewardPoint…
+[83] PASS POINTS-003 领取 favorite 任务：success=true +1（余额 2） | {"success": true, "awardedPoints": 1}
+[84] PASS POINTS-003 同任务当日重复领取不重复发放（success=false，+0，余额仍 2） | {"success": false, "awardedPoints": 0}
+[85] PASS POINTS-003 领取 school_choice 任务：+2（余额 4） | {"success": true, "awardedPoints": 2}
+[86] PASS POINTS-003 领取 follow_teacher 任务：+1（余额 5） | {"success": true, "awardedPoints": 1}
+[87] PASS POINTS-003 任务进度落库 slx_user_task_progress（3 行，completed=1 且 rewarded_at 非空） | [{"task_key": "favorite", "completed": 1, "rewarded_at": "2026-12-28 17:29:46.367000"}, {"task_key": "follow_teacher", "completed": 1, "rewarded_at": "2026-12-28 17:29:46.385000"}, {"task_key": "school_choice", "completed": 1, "rewarded_at"…
+
+---- 10. 积分流水（POINTS-004）----
+[88] PASS POINTS-004 未登录 → 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[89] PASS POINTS-004 默认按时间倒序返回 4 条流水且 hasMore=false/nextCursor=null | [["task", 1, 5], ["task", 2, 4], ["task", 1, 2], ["sign_in", 1, 1]]
+[90] PASS POINTS-004 流水条目字段：ledgerId/createdAt/reference/status | {"ledgerId": "2137481121011646466", "type": "task", "change": 1, "balanceAfter": 5, "reference": "每日任务：关注一位名师", "createdAt": "2026-12-28T17:29:46.386+08:00", "status": null}
+[91] PASS POINTS-004 type=sign_in 过滤仅 1 条签到流水 | {"items": [{"ledgerId": "2137481120734822402", "type": "sign_in", "change": 1, "balanceAfter": 1, "reference": "每日签到（连续 1 天）", "createdAt": "2026-12-28T17:29:46.32+08:00", "status": null}], "nextCurso…
+[92] PASS POINTS-004 游标分页第 1 页：limit=2 → 2 条 + hasMore=true + nextCursor=第 2 条 ledgerId | {"nextCursor": "2137481120990674946", "hasMore": true}
+[93] PASS POINTS-004 游标分页第 2 页：返回剩余 2 条且 hasMore=false | {"items": [{"ledgerId": "2137481120940343297", "type": "task", "change": 1, "balanceAfter": 2, "reference": "每日任务：收藏一所院校", "createdAt": "2026-12-28T17:29:46.368+08:00", "status": null}, {"ledgerId": "…
+
+---- 11. 推送设备（MSG-005、MSG-006）----
+[94] PASS MSG-005 未登录注册设备 → 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[95] PASS MSG-005 非法 platform → 400 | {"code": 400, "msg": "platform 仅支持 IOS 或 ANDROID", "data": null}
+[96] PASS MSG-005 缺少 pushToken → 400 | {"code": 400, "msg": "pushToken 不能为空", "data": null}
+[97] PASS MSG-005 注册设备成功：返回 deviceId/platform=IOS，DB 落库 ACTIVE | {"resp": {"deviceId": "2137481121082949633", "platform": "IOS", "createdAt": "2026-12-28T17:29:46.403799+08:00"}, "db": [{"user_id": 2137481117555539970, "platform": "IOS", "status": "ACTIVE", "device_model": "iPhone 15"…
+[98] PASS MSG-005 同 pushToken 幂等刷新（deviceId 不变，DB 仍 1 行，appVersion/deviceModel 更新） | {"deviceId": "2137481121082949633", "platform": "IOS", "createdAt": "2026-12-28T17:29:46.402+08:00"}
+[99] PASS MSG-006 非本人设备解绑 → 404 | {"code": 404, "msg": "设备不存在", "data": null}
+[100] PASS MSG-006 不存在设备 → 404 | {"code": 404, "msg": "设备不存在", "data": null}
+[101] PASS MSG-006 解绑本人设备成功（success=true，DB status=INVALID） | {"success": true, "message": "设备已解绑"}
+
+---- 12. 邀请好友配置（INVITE-001）----
+[102] PASS INVITE-001 未登录 → 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[103] PASS INVITE-001 未配置时 enabled=false（其余字段返回空结构） | {"enabled": false, "title": "邀请好友", "description": "", "couponAmount": null, "rules": [], "expiresAt": null}
+[104] PASS INVITE-001 已配置且在活动期内：enabled=true，couponAmount=50.00，description=cashbackText，rules=2 条 | {"enabled": true, "title": "邀请好友", "description": "邀请好友注册并完成身份选择，返现 20 元", "couponAmount": "50.00", "rules": ["规则一：邀请新用户注册", "规则二：新用户完成身份选择后发放"], "expiresAt": "2027-12-31T23:59:59+08:00"}
+[105] PASS INVITE-001 活动过期自动关闭：enabled=false | {"enabled": false, "title": "邀请好友", "description": "已过期活动", "couponAmount": "50.00", "rules": ["规则"], "expiresAt": "2025-12-31T23:59:59+08:00"}
+[106] PASS INVITE-001 功能开关 invite_friend 关闭时强制 enabled=false | {"enabled": false, "title": "邀请好友", "description": "有效活动", "couponAmount": "50.00", "rules": ["规则"], "expiresAt": "2027-12-31T23:59:59+08:00"}
+
+---- 清理测试数据并复核基线 ----
+清理后基线: {'user': 18, 'consent': 66, 'checkin': 0, 'ledger': 0, 'task': 0, 'device': 0, 'status_log': 0, 'config': 1, 'switch': 4}
+[107] PASS 清理后 DB 基线恢复（user/consent/checkin/ledger/task/device/status_log/config/switch 与清理前一致） | {"before": {"user": 18, "consent": 66, "checkin": 0, "ledger": 0, "task": 0, "device": 0, "status_log": 0, "config": 1, "switch": 4}, "after": {"user": 18, "consent": 66, "checkin": 0, "ledger": 0, "task": 0, "device": 0, "status_log": 0, "config": 1, "switch": 4}}
+
+== 结果：107/107 通过，失败 0 项 ==

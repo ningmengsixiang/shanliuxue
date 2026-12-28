@@ -41,8 +41,12 @@ public class SaPermissionImpl implements StpInterface {
             // 其他端 自行根据业务编写
         }
         if (CollUtil.isNotEmpty(loginUser.getMenuPermission())) {
-            // SYS_USER 默认返回权限
-            return new ArrayList<>(loginUser.getMenuPermission());
+            // SYS_USER 默认返回权限；超管 *:*:* 同时放行两段式权限码（如 dashboard:view）
+            List<String> perms = new ArrayList<>(loginUser.getMenuPermission());
+            if (perms.contains("*:*:*") && !perms.contains("*:*")) {
+                perms.add("*:*");
+            }
+            return perms;
         } else {
             return new ArrayList<>();
         }

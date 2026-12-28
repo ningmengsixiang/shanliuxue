@@ -1,0 +1,117 @@
+==== 1. 鉴权 ====
+[01] PASS AI-001 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[02] PASS TRANS-001 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+
+==== 2. AI-001 首页 ====
+[03] PASS AI-001 首页 200 且 enabled=true | {"code": 200, "msg": "操作成功", "data": {"quotaRemaining": 8000, "quotaTotal": 8000, "quickPrompts": ["英国硕士申请时间线是怎么安排的？", "…
+[04] PASS AI-001 初始额度 8000/剩余 8000（新用户自动初始化） | {"t": 8000, "r": 8000}
+[05] PASS AI-001 quickPrompts 4 条 + guessedQuestions 3 条
+[06] PASS AI-001 recommendedUniversities 返回 3 所 published 院校（含字段） | [{"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "abbreviation": "UniMelb", "logoUrl": null, "country": "AU", "region": "OCEANIA…
+[07] PASS AI-001 disclaimer 含免责声明（不构成录取承诺与专业建议） | 以上内容由 AI 生成，仅供参考，不构成录取承诺或专业建议。
+[08] PASS AI-001 初始化落库 ai_quota_total=8000 used=0 | {'ai_quota_total': 8000, 'ai_quota_used': 0}
+
+==== 3. AI-002/003 会话 ====
+[09] PASS AI-002 新用户会话列表为空 hasMore=false
+[10] PASS AI-003 新建会话（不传 title 默认「新对话」） | {"code": 200, "msg": "操作成功", "data": {"sessionId": "2137583179853266946", "title": "新对话", "createdAt": "2026-12-29T00:15:19.114386+08:00"}}
+[11] PASS AI-003 标题超 200 字返回 400 | {"code": 400, "msg": "标题不超过 200 字", "data": null}
+[12] PASS AI-003 新建带标题会话成功 | {"code": 200, "msg": "操作成功", "data": {"sessionId": "2137583180000067585", "title": "英国硕士申请", "createdAt": "2026-12-29T00…
+[13] PASS AI-002 limit=1 分页 hasMore=true 且返回 nextCursor | {"items": [{"sessionId": "2137583180000067585", "title": "英国硕士申请", "lastMessageAt": "2026-12-29T00:15:19.146+08:00", "messageCount": 0}], "nextCursor": "1", "ha…
+[14] PASS AI-002 翻页取到第 2 条会话
+[15] PASS AI-002 列表项含 sessionId/title/lastMessageAt/messageCount | {"sessionId": "2137583179853266946", "title": "新对话", "lastMessageAt": "2026-12-29T00:15:19.11+08:00", "messageCount": 0}
+[16] PASS AI-002 其他用户看不到当前用户会话（空列表隔离）
+
+==== 4. AI-005 发送与额度扣减 ====
+[17] PASS AI-005 缺少 Idempotency-Key 返回 400 | {"code": 400, "msg": "缺少幂等键 Idempotency-Key", "data": null}
+[18] PASS AI-005 空内容返回 400 | {"code": 400, "msg": "消息内容不能为空", "data": null}
+[19] PASS AI-005 内容超 2000 字返回 400 | {"code": 400, "msg": "消息内容不超过 2000 字", "data": null}
+[20] PASS AI-005 capability 非法返回 400 | {"code": 400, "msg": "capability 不合法", "data": null}
+[21] PASS AI-005 PHOTO 缺少 imageFileId 返回 400 | {"code": 400, "msg": "拍照提问需提供 imageFileId", "data": null}
+[22] PASS AI-005 不存在的会话返回 404 | {"code": 404, "msg": "会话不存在", "data": null}
+[23] PASS AI-005 他人会话返回 404（越权隔离） | {"code": 404, "msg": "会话不存在", "data": null}
+[24] PASS AI-005 发送成功返回 2 条消息（USER+ASSISTANT） | {"code": 200, "msg": "操作成功", "data": {"messages": [{"messageId": "2137583180604047362", "sessionId": "2137583179853266946", "role": "USER", "content": "英国硕士申请时间…
+[25] PASS AI-005 用户消息内容回显且无 disclaimer
+[26] PASS AI-005 助手消息带免责声明 disclaimer | "以上内容由 AI 生成，仅供参考，不构成录取承诺或专业建议。"
+[27] PASS AI-005 usage 记录输入/输出字数与内容长度一致 | {"inputChars": 16, "outputChars": 125}
+[28] PASS AI-005 额度一次性扣减 = 输入+输出字符数 | deducted=141 in=16 out=125
+[29] PASS AI-005 quotaRemaining = 8000 - quotaDeducted 且 assistant.quotaAfter 一致 | {"rem": 7859, "after": 7859}
+[30] PASS AI-005 扣减落库 slx_app_user.ai_quota_used 与 quotaDeducted 一致 | db=141 ded=141
+[31] PASS AI-005 会话 message_count=2 / total_chars=扣减字数 / 默认标题自动更新 | {'title': '英国硕士申请时间线是怎么安排的？', 'message_count': 2, 'total_chars': 141}
+[32] PASS AI-005 默认标题取自首条提问前 20 字 | 英国硕士申请时间线是怎么安排的？
+[33] PASS AI-005 相同 Idempotency-Key 重试幂等（返回相同 messageId、不重复扣额） | {"messages": [{"messageId": "2137583180604047362", "sessionId": "2137583179853266946", "role": "USER", "content": "英国硕士申请时间线是怎么安排的？", "creat…
+[34] PASS AI-005 幂等重试不新增消息（DB 仍 2 条） | count=2
+
+==== 5. AI-004 消息列表 ====
+[35] PASS AI-004 消息列表 200 返回 2 条 + quotaRemaining | {"items": [{"messageId": "2137583180604047362", "sessionId": "2137583179853266946", "role": "USER", "content": "英国硕士申请时间线是怎么安排的？", "createdAt": "2026-12-29T00:1…
+[36] PASS AI-004 消息字段 messageId/sessionId/role/content/createdAt 齐全 | {"messageId": "2137583180604047362", "sessionId": "2137583179853266946", "role": "USER", "content": "英国硕士申请时间线是怎么安排的？", "createdAt": "2026-1…
+[37] PASS AI-004 limit=1 分页 hasMore=true nextCursor=1 | {"items": [{"messageId": "2137583180604047362", "sessionId": "2137583179853266946", "role": "USER", "content": "英国硕士申请时间线是怎么安排的？", "createdA…
+[38] PASS AI-004 翻页取到第 2 条（ASSISTANT）
+[39] PASS AI-004 他人会话消息返回 404 | {"code": 404, "msg": "会话不存在", "data": null}
+
+==== 6. 敏感词、图片提问、额度耗尽、开关 ====
+[40] PASS AI-005 输入含敏感词返回 400 且不扣额度 | {"code": 400, "msg": "内容包含敏感词，请修改后重试", "data": null}
+[41] PASS FILE-001/002 上传 AI_IMAGE 测试图片成功 | {"upload": {"httpStatus": 200}, "complete": {"code": 200, "msg": "操作成功", "data": {"fileId": "2137583180771819521", "status": "READY"}}}
+[42] PASS AI-005 PHOTO 模式带 imageFileId 发送成功且助手回复识别图片 | [{"messageId": "2137583180918620163", "sessionId": "2137583179853266946", "role": "ASSISTANT", "content": "小闪（演示版）已收到你上传的图片与问题「请分析这张图片」。建议先核对图片中的院校/项目名称与申请轮次，再按目标专业要求准备材料；如需进一步分析，可补充目标国家与均分。", "create…
+[43] PASS AI-005 第二次消息累计扣额（quotaRemaining = 8000 - 两次合计） | {"ded2": 90, "rem": 7769}
+[44] PASS AI-005 PHOTO 传不存在的 imageFileId 返回 400 | {"code": 400, "msg": "图片文件不存在或未上传完成", "data": null}
+[45] PASS AI-005 额度不足返回 42210 | {"code": 42210, "msg": "AI 额度不足（需 131 字符，剩余 5）", "data": null}
+[46] PASS AI-005 额度不足时不扣额度、不落消息 | {'ai_quota_used': 7995, 'ai_quota_total': 8000}
+[47] PASS AI-001..005 总开关关闭全部返回 40302 | [40302, 40302, 40302, 40302, 40302]
+[48] PASS AI-001 开关恢复后首页可访问
+
+==== 7. AI-006 删除会话 ====
+[49] PASS AI-006 他人删除会话返回 404 | {"code": 404, "msg": "会话不存在", "data": null}
+[50] PASS AI-006 本人删除会话成功 success=true | {"code": 200, "msg": "操作成功", "data": {"success": true, "message": "已删除"}}
+[51] PASS AI-006 删除后 DB 会话与消息均已清除
+[52] PASS AI-006 删除后访问消息列表返回 404
+[53] PASS AI-006 重复删除返回 404
+
+==== 8. TRANS-001 配置与 TRANS-002 文本翻译 ====
+[54] PASS TRANS-001 返回语言 zh/en、两对互译、3 场景、textMaxLength=2000 | {"languages": [{"code": "zh", "name": "中文"}, {"code": "en", "name": "英文"}], "pairs": [{"from": "zh", "to": "en"}, {"from": "en", "to": "zh"}], "scenes": [{"code": "GENERAL", "name": "通用"}, {"code": "APPLICATION", "name":…
+[55] PASS TRANS-002 中→英（auto 识别 zh）译文 Hello | {"translationId": "2137583181191249921", "sourceText": "你好", "translatedText": "Hello", "sourceLang": "zh", "targetLang": "en", "detectedLang": "zh", "scene": "GENERAL", "createdAt": "2026-12-29T00:15…
+[56] PASS TRANS-002 返回 translationId/sourceText/createdAt/canSpeak=false
+[57] PASS TRANS-002 历史落库 source_type=TEXT、expire_at≈30 天后 | ('TEXT', datetime.datetime(2027, 1, 28, 0, 15, 19, 429000), datetime.datetime(2026, 12, 29, 0, 15, 19, 429000))
+[58] PASS TRANS-002 auto 中文→英（scene=APPLICATION）命中词典译文 | {"translationId": "2137583181249970178", "sourceText": "我想申请留学", "translatedText": "I want to apply to study abroad", "sourceLang": "zh", "targetLang": "en", "detectedLang": "zh", …
+[59] PASS TRANS-002 auto 英文→中译文 你好（detectedLang=en） | {"translationId": "2137583181270941697", "sourceText": "Hello", "translatedText": "你好", "sourceLang": "en", "targetLang": "zh", "detectedLang": "en", "scene": "…
+[60] PASS TRANS-002 指定源语言 en→zh 未命中词典返回 Mock 模板译文 | {"translationId": "2137583181287718914", "sourceText": "hello world", "translatedText": "[Mock ZH] hello world", "sourceLang": "en", "target…
+[61] PASS TRANS-002 空文本返回 400
+[62] PASS TRANS-002 targetLang 非 zh/en 返回 400
+[63] PASS TRANS-002 源语言=目标语言返回 400
+[64] PASS TRANS-002 超长文本（2001 字）返回 42901 限流 | {"code": 42901, "msg": "翻译文本超过上限 2000 字", "data": null}
+[65] PASS TRANS-002 scene 非法返回 400
+[66] PASS TRANS-002 恰好 2000 字可正常翻译（边界）
+
+==== 9. TRANS-003 图片 OCR 翻译 ====
+[67] PASS FILE-001/002 上传 TRANSLATE_IMAGE 测试图片成功 | {"upload": {"httpStatus": 200}, "complete": {"code": 200, "msg": "操作成功", "data": {"fileId": "2137583181396770818", "stat…
+[68] PASS TRANS-003 OCR 英→中返回示例译文（Mock OcrProvider） | {"translationId": "2137583181472268290", "sourceText": "This is a sample OCR text for application documents.", "translatedText": "这是一段用于申请文书的示例 OCR 文本。", "sourceLang": "en", "targetLang": "zh", "detec…
+[69] PASS TRANS-003 历史落库 source_type=OCR 且记录 ocr_file_id | ('OCR', 2137583181396770818)
+[70] PASS TRANS-003 缺少 fileId 返回 400
+[71] PASS TRANS-003 不存在/未上传的 fileId 返回 400
+[72] PASS TRANS-003 他人文件 fileId 返回 400（归属校验） | {"code": 400, "msg": "图片文件不存在或未上传完成", "data": null}
+[73] PASS TRANS-003 OCR 源语言=目标语言返回 400
+
+==== 10. TRANS-004 历史 ====
+[74] PASS TRANS-004 历史按时间倒序返回全部 6 条（含 total=6） | {"len": 6, "total": 6}
+[75] PASS TRANS-004 历史项字段齐全（translationId/translatedText/canSpeak 等）
+[76] PASS TRANS-004 最新一条为 OCR 记录 | [{"translationId": "2137583181472268290", "sourceText": "This is a sample OCR text for application documents.", "translatedText": "这是一段用于申请文书的示例 OCR 文本。", "sour…
+[77] PASS TRANS-004 range=3d 返回 6 条
+[78] PASS TRANS-004 range=7d 返回 6 条
+[79] PASS TRANS-004 range 非法返回 400
+[80] PASS TRANS-004 limit=2 分页 hasMore=true nextCursor=2 | {"items": [{"translationId": "2137583181472268290", "sourceText": "This is a sample OCR text for application documents.", "translatedText": …
+[81] PASS TRANS-004 第二页返回 2 条且不与第一页重复
+[82] PASS TRANS-004 超过 30 天保留期（expire_at 过期）记录不再返回 | {"total": 5}
+[83] PASS TRANS-004 历史按用户隔离（user2 为空）
+
+==== 11. TRANS-005/006 删除与清空 ====
+[84] PASS TRANS-005 他人删除记录返回 404
+[85] PASS TRANS-005 本人删除单条成功 success=true
+[86] PASS TRANS-005 删除后 DB 记录已移除
+[87] PASS TRANS-005 重复删除返回 404
+[88] PASS TRANS-005 非法 translationId 返回 404
+[89] PASS TRANS-006 清空历史成功 success=true | {"code": 200, "msg": "操作成功", "data": {"success": true, "message": "已清空 5 条记录"}}
+[90] PASS TRANS-006 清空后 DB 该用户历史为 0
+[91] PASS TRANS-006 清空后历史列表为空 total=0
+
+==== 12. 清理与基线恢复 ====
+[92] PASS 清理后基线恢复：user/session/message/translation/file/sensitive_word 计数与初始一致 | before={'u': 18, 's': 0, 'm': 0, 't': 0, 'f': 0, 'w': 0} after={'u': 18, 's': 0, 'm': 0, 't': 0, 'f': 0, 'w': 0}
+
+===== SUMMARY: 92/92 PASS, 0 FAIL =====

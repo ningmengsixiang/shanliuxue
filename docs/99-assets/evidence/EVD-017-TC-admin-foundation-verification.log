@@ -1,0 +1,27 @@
+PASS AUTH-CODE 200 + uuid {'code': 200, 'msg': '操作成功', 'data': {'captchaEnabled': True, 'uuid': 'e2d5eae181a0400cb5bca756be2a5512', 'img': 'iVBORw
+PASS AUTH-LOGIN 加密登录 {'code': 200, 'msg': '操作成功', 'data': {'scope': None, 'openid': None, 'access_token': 'eyJhbGciOiJIUz
+PASS AUTH-ME {'code': 200, 'msg': '操作成功', 'data': {'userId': '1', 'username': 'admin', 'realName': '运营', 'phoneMasked': None, 'email'
+PASS AUTH-REFRESH {'code': 200, 'msg': '操作成功', 'data': {'access_token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJsb2dpblR5cGUiOiJsb2dpbiIs
+PASS AUTH-REFRESH rotates old token {'code': 40101, 'msg': '未登录或令牌无效', 'data': None}
+PASS OTP-SEND {'code': 200, 'msg': '操作成功', 'data': {'sent': True, 'maskedReceiver': '管理员绑定手机号', 'expiresInSeconds': 300}}
+PASS OTP-VERIFY {'code': 200, 'msg': '操作成功', 'data': {'sensitiveToken': '5a76098c42114c469d51761ef684d207', 'expiresInSeconds': 900, 'scene': 'user_detail_s
+PASS OTP-VERIFY single-use {'code': 400, 'msg': '验证码已过期，请重新发送', 'data': None}
+PASS DASHBOARD-TODOS {'code': 200, 'msg': '操作成功', 'data': {'items': [], 'generatedAt': '2026-12-29T00:27:17.229+08:00'}}
+PASS DASHBOARD-OVERVIEW {'code': 200, 'msg': '操作成功', 'data': {'todayNewUsers': 0, 'todayAppointments': 0, 'todayOrders': 0, 'pendingTodoTotal': 0, 'pendingRemittanceCount': 0, 'announc
+PASS DASHBOARD-FUNNEL 6 stages [{'key': 'rate_test_completed', 'label': '完成录取率测试', 'count': 6, 'conversionFromPrevious': None}, {'key': 'report_viewed', 'label': '查看测试报告',
+PASS DASHBOARD-FUNNEL identity filter {'code': 200, 'msg': '操作成功', 'data': {'dateFrom': '2026-12-01T00:00:00+08:00', 'dateTo': '2026-12-31
+PASS USER-LIST pagination {'total': 18, 'rows': [{'userId': '9000000000000000301', 'nickname': '林同学', 'avatarUrl': None, 'phoneMasked': '138****0002', 'identity': 'undergraduate', 'certS
+PASS USER-GET 360 {'code': 200, 'msg': '操作成功', 'data': {'profile': {'userId': '9000000000000000301', 'nickname': '林同学', 'avatarUrl': None, 'phoneMasked': '138
+PASS USER-GET existing {'code': 200, 'msg': '操作成功', 'data': {'profile': {'userId': '9000000000000000301', 'nickname': '林同学'
+PASS USER-LOGS-LIST {'total': 0, 'rows': [], 'code': 200, 'msg': '查询成功'}
+PASS USER-CANCELLATION-LIST {'total': 0, 'rows': [], 'code': 200, 'msg': '查询成功'}
+PASS USER-STATUS mute {'code': 200, 'msg': '操作成功', 'data': {'userId': '9000000000000000301', 'status': 'muted', 'mutedUntil': '2026-12-30T00:27:17.3+08:00', 'bann
+PASS USER-LOGS has mute log [{'logId': '2137586192168902658', 'logType': 'status_change', 'action': 'mute', 'reason': 'EVD-017 验证禁言', 'fromStatus': 
+PASS USER-STATUS unmute {'code': 200, 'msg': '操作成功', 'data': {'userId': '9000000000000000301', 'status': 'normal', 'mutedUntil': None, 'bannedUntil': None, 'statusL
+PASS USER-STATUS rejects invalid duration {'code': 40001, 'msg': 'durationDays 仅支持 1/7/30', 'data': None}
+PASS USER-STATUS ban {'code': 200, 'msg': '操作成功', 'data': {'userId': '9000000000000000301', 'status': 'banned', 'mutedUntil': None, 'bannedUntil': '2027-01-05T00
+PASS USER-STATUS unban {'code': 200, 'msg': '操作成功', 'data': {'userId': '9000000000000000301', 'status': 'normal', 'mutedUntil': None, 'bannedUntil': None, 'statusL
+PASS AUTH-LOGOUT {'code': 200, 'msg': '操作成功', 'data': None}
+PASS AUTH-LOGOUT invalidates token {'code': 40101, 'msg': '未登录或令牌无效', 'data': None}
+
+RESULT 25/25 PASS

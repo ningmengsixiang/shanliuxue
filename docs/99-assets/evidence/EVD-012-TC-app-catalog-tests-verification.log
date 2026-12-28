@@ -1,0 +1,139 @@
+== EVD-012 App 院校/排名/专业/学分转化/测试（S9）自验 BASE=http://127.0.0.1:8086 ==
+清理前基线: {'user': 18, 'lead': 0, 'rate_record': 6, 'other_record': 0, 'other_test': 2, 'other_question': 6, 'other_band': 6, 'post': 2, 'switch': 6, 'other_test_on': 1}
+[01] PASS 前置：新用户短信登录并选择学生身份（undergraduate） | {"userId": "2137489351569846274", "nickname": "闪友2148", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStat…
+测试用户 phone=13998452148 userId=2137489351569846274
+
+---- 1. 院系列表与详情（UNIV-003/004）----
+[02] PASS UNIV-003 墨尔本大学院系列表：2 个院系，教育学院本硕博项目数 1/1/1、专业数 1 | [{"facultyId": "9000000000000001511", "nameZh": "教育学院", "nameEn": "Faculty of Education", "majorCount": 1, "bachelorProgramCount": 1, "masterProgramCount": 1, "doctorateProgramCount": 1}, {"facultyId": "9000000000000001512", "nameZh": "计算机与信息系统学院", "nameEn": "School of Computing and Information Systems", "majorCount": …
+[03] PASS UNIV-003 计算机学院：majorCount=1、硕士项目 1、本科/博士 0、nameEn 非空 | {"facultyId": "9000000000000001512", "nameZh": "计算机与信息系统学院", "nameEn": "School of Computing and Information Systems", "majorCount": 1, "bachelorProgramCount": 0, "masterProgramCount": 1, "doctorateProgramCount": 0}
+[04] PASS UNIV-003 院校汇总 counts：facultyCount=2、majorCount=2、本科 1 / 硕士 2 / 博士 1 | {"facultyCount": 2, "majorCount": 2, "bachelorProgramCount": 1, "masterProgramCount": 2, "doctorateProgramCount": 1}
+[05] PASS UNIV-003 stage=master 返回 2 个院系
+[06] PASS UNIV-003 stage=bachelor 仅返回有本科项目的教育学院 | [{"facultyId": "9000000000000001511", "nameZh": "教育学院", "nameEn": "Faculty of Education", "majorCount": 1, "bachelorProgramCount": 1, "masterProgramCount": 1, "…
+[07] PASS UNIV-003 非法 stage 返回 400 | {"code": 400, "msg": "stage 参数不合法", "data": null}
+[08] PASS UNIV-003 不存在院校返回 404 | {"code": 404, "msg": "院校不存在或已下架", "data": null}
+[09] PASS UNIV-003 非法院校 id 返回 404 | {"code": 404, "msg": "院校不存在或已下架", "data": null}
+[10] PASS UNIV-004 教育学院详情：名称/英文名/简介/院校/数量统计 | {"facultyId": "9000000000000001511", "nameZh": "教育学院", "nameEn": "Faculty of Education", "intro": "墨尔本大学教育学院（示例数据）", "universityId": "9000000000000000101", "universityName": "墨尔本大学", "counts": {"majorCount": 1, "bachelorProgramCount": 1, "masterProgramCount": …
+[11] PASS UNIV-004 项目列表含本科/硕士/博士 3 个项目（按 degreeLevel） | ["bachelor", "doctorate", "master"]
+[12] PASS UNIV-004 硕士项目字段：名称/院校/标签/学制/学费（非 USD/CNY 文本原样透出 tuitionText，tuition=null） | {"programId": "9000000000000001301", "name": "Master of Education", "universityName": "墨尔本大学", "tags": ["教育"], "duration": "2 年", "tuition": null, "tuitionText": "约 4 万澳元/年（示例）", "degreeLevel": "master"}
+[13] PASS UNIV-004 不存在院系返回 404 | {"code": 404, "msg": "院系不存在", "data": null}
+[14] PASS UNIV-004 非法院系 id 返回 404 | {"code": 404, "msg": "院系不存在", "data": null}
+
+---- 2. 院校联盟列表与详情（UNIV-005/006）----
+[15] PASS UNIV-005 联盟列表固定三个入口且顺序正确（常春藤/罗素/U15） | [{"leagueId": "9000000000000001401", "nameZh": "常春藤联盟", "nameEn": "Ivy League", "logoUrl": null, "intro": "美国东北部八所私立大学组成的联盟（示例数据）", "memberCount": 1}, {"leagueId": "9000000000000001402", "nameZh": "罗素大学集团", "nameEn": "Russell Group", "logoUrl": null, "intro": "英国研究型大学集团（示例数据）", "memberCount": 2}, {"leagueId": "90000000…
+[16] PASS UNIV-005 成员数与配置一致（1/2/1），logoUrl 为空时返回 null
+[17] PASS UNIV-006 罗素大学集团详情：名称/简介/成员数 2 | {"leagueId": "9000000000000001402", "nameZh": "罗素大学集团", "nameEn": "Russell Group", "logoUrl": null, "intro": "英国研究型大学集团（示例数据）", "memberCount": 2, "members": [{"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "na…
+[18] PASS UNIV-006 成员院校按配置 sort 升序（墨尔本大学 → 悉尼大学） | [{"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "abbreviation": "UniMelb", "logoUrl": null, "country": "AU", "region": "OCEANIA", "worldRank": 13, "worldRankSource": "QS", "worldRankYear": 2026, "regionRank": 1, "regionRankSour…
+[19] PASS UNIV-006 不存在联盟返回 404 | {"code": 404, "msg": "联盟不存在", "data": null}
+
+---- 3. 院校讨论（UNIV-007）----
+[20] PASS UNIV-007 墨尔本大学讨论：2 条已发布过审帖子，综合排序置顶高赞帖 | [{"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCount": 3, "favoriteCount": 2, "contentStatus": "PUBLISHED", "publishedAt": "2026-12-28T18:00:30.128+08:00", "re…
+[21] PASS UNIV-007 讨论摘要字段：authorName/头像/点赞/评论/分类/话题标签/时间/liked/favorited | {"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCount": 3, "favoriteCount": 2, "contentStatus": "PUBLISHED", "publishedAt": "2026-12-28T18:00:30.128+08:00", "reg…
+[22] PASS UNIV-007 sort=最新 + limit=1：首条为最新临时帖，hasMore=true, nextCursor=1 | {"items": [{"postId": "9000000000000009994", "title": "EVD-012 临时讨论帖", "coverUrl": null, "authorId": "2137489351569846274", "authorName": "闪友2148", "authorAvatarUrl": null, "likeCount": 0, "commentCount": 0, "favoriteCount": 0, "contentStat…
+[23] PASS UNIV-007 第二页：剩余 1 条（seed 帖），hasMore=false, nextCursor=null | {"items": [{"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCo…
+[24] PASS UNIV-007 香港大学暂无讨论：items=[]、total=0、hasMore=false | {"items": [], "hasMore": false, "nextCursor": null, "total": 0}
+[25] PASS UNIV-007 不存在院校返回 404 | {"code": 404, "msg": "院校不存在或已下架", "data": null}
+
+---- 4. 院校关联名师（UNIV-008）----
+[26] PASS UNIV-008 墨尔本大学关联名师：包含陈立（认证通过、擅长院校匹配） | [{"teacherId": "9000000000000000201", "name": "陈立", "avatarUrl": null, "city": "上海", "verified": true, "tags": ["澳洲留学", "英联邦申请"], "expertiseCountries": ["AU", "HK"], "expertiseBusiness": ["留学规划", "选校定位"], "followerCount": 0}, {"teacherId": "2137025597849772033", "name": "王老师", "avatarUrl": null, "city": "深圳", "verified…
+[27] PASS UNIV-008 名师摘要字段：followerCount/expertiseCountries/expertiseBusiness 齐全 | {"teacherId": "9000000000000000201", "name": "陈立", "avatarUrl": null, "city": "上海", "verified": true, "tags": ["澳洲留学", "英联邦申请"], "expertiseCountries": ["AU", "HK"], "expertiseBusiness": ["留学规划", "选校定位"], "followerCount": 0}
+[28] PASS UNIV-008 limit=1 分页：items=1、hasMore=true、nextCursor=1 | {"items": [{"teacherId": "9000000000000000201", "name": "陈立", "avatarUrl": null, "city": "上海", "verified": true, "tags": ["澳洲留学", "英联邦申请"], "expertiseCountries": ["AU", "HK"], "expertiseBusiness": ["留…
+[29] PASS UNIV-008 哥伦比亚大学关联名师包含周岚（9000000000000000202） | ["9000000000000000202"]
+[30] PASS UNIV-008 不存在院校返回 404 | {"code": 404, "msg": "院校不存在或已下架", "data": null}
+
+---- 5. 排名榜单列表与详情（RANK-001/002）----
+[31] PASS RANK-001 榜单列表：200 且含世界大学排名榜（boardId 1901，QS，2026，已匹配院校数 4） | [{"boardId": "9000000000000001901", "name": "2026 QS 世界大学排名（示例）", "institutionName": "QS", "institutionLogoUrl": null, "year": 2026, "universityCount": 4}, {"boardId": "9000000000000001902", "name": "2026 QS 亚洲大学排名（示例）", "institutionName": "QS", "institutionLogoUrl": null, "year": 2026, "universityCount": 2}]
+[32] PASS RANK-001 keyword=QS 命中 2 个榜单
+[33] PASS RANK-001 keyword 无匹配返回 0 条
+[34] PASS RANK-001 type=世界（scope=WORLD）仅返回世界榜 1901 | [{"boardId": "9000000000000001901", "name": "2026 QS 世界大学排名（示例）", "institutionName": "QS", "institutionLogoUrl": null, "year": 2026, "universityCount": 4}]
+[35] PASS RANK-001 type=大学（category=university）仅返回亚洲大学榜 1902 | [{"boardId": "9000000000000001902", "name": "2026 QS 亚洲大学排名（示例）", "institutionName": "QS", "institutionLogoUrl": null, "year": 2026, "universityCount": 2}]
+[36] PASS RANK-001 type=综合排名 + year=2026 返回 1901
+[37] PASS RANK-001 year=2025 无榜单
+[38] PASS RANK-001 limit=1 分页：hasMore=true、nextCursor=1、total=2 | {"items": [{"boardId": "9000000000000001901", "name": "2026 QS 世界大学排名（示例）", "institutionName": "QS", "institutionLogoUrl": null, "year": 2026, "universityCount": 4}], "hasMore": true, "nextCursor": "1…
+[39] PASS RANK-002 榜单详情：名称/机构/年份/院校数/简介对象（introRich/source/category/scope） | {"boardId": "9000000000000001901", "name": "2026 QS 世界大学排名（示例）", "institutionName": "QS", "institutionLogoUrl": null, "year": 2026, "universityCount": 4, "intro": {"introRich": "QS 世界大学排名（示例数据，仅用于本地联调）", "source": null, "category": "comprehensive", "scope": "WORLD", "publisher": "QS", "year": 2026}, "items": [{"rank": …
+[40] PASS RANK-002 名次列表按 rank 升序：13 墨尔本 / 17 香港 / 18 悉尼 / 34 哥伦比亚，含英文名与国家 | [{"rank": 13, "universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "logoUrl": null, "country": "AU"}, {"rank": 17, "universityId": "9000000000000000103", "nameZh": "香港大学", "nameEn": "The University of Hong Kong", "logoUrl": null, "country": "HK"}, {"rank": 18, "universityId": "9000000000000000102", "nameZh": "悉尼大学", "nameEn": "The University of Sydney", "logoUrl": null, "…
+[41] PASS RANK-002 limit=2 分页：items=2、hasMore=true、nextCursor=2、total=4 | {"boardId": "9000000000000001901", "name": "2026 QS 世界大学排名（示例）", "institutionName": "QS", "institutionLogoUrl": null, "year": 2026, "universityCount": 4, "intro": {"introRich": "QS 世界大学排名（示例数据，仅用于本地联调…
+[42] PASS RANK-002 第二页：items rank [18,34]、hasMore=false、nextCursor=null | {"boardId": "9000000000000001901", "name": "2026 QS 世界大学排名（示例）", "institutionName": "QS", "institutionLogoUrl": null, "year": 2026, "universityCount": 4, "intro…
+[43] PASS RANK-002 不存在榜单返回 404 | {"code": 404, "msg": "榜单不存在或已下架", "data": null}
+[44] PASS RANK-002 非法榜单 id 返回 404 | {"code": 404, "msg": "榜单不存在或已下架", "data": null}
+
+---- 6. 专业列表与详情（MAJOR-001/002）----
+[45] PASS MAJOR-001 专业列表：4 个已发布专业按 sort 升序（教育学/计算机科学/商学/数据科学） | [{"majorId": "9000000000000001601", "nameZh": "教育学", "nameEn": "Education", "category": "EDUCATION", "discipline": "EDU"}, {"majorId": "9000000000000001602", "nameZh": "计算机科学", "nameEn": "Computer Science", "category": "COMPUTER", "discipline": "CS"}, {"majorId": "9000000000000001603", "nameZh": "商学", "nameEn": "Busine…
+[46] PASS MAJOR-001 keyword=教育 命中教育学
+[47] PASS MAJOR-001 keyword=Computer 命中计算机科学（英文名匹配）
+[48] PASS MAJOR-001 category=COMPUTER 命中计算机科学+数据科学
+[49] PASS MAJOR-001 discipline=edu 命中教育学
+[50] PASS MAJOR-001 limit=2 分页：items=2、hasMore=true、nextCursor=2
+[51] PASS MAJOR-002 教育学详情：定义/分支/经典课程/就业形势 | {"majorId": "9000000000000001601", "nameZh": "教育学", "nameEn": "Education", "category": "EDUCATION", "discipline": "EDU", "definition": "研究教育现象与教育规律的一级学科（示例数据）", "branches": ["教育管理", "课程与教学"], "classicCourses": ["教育心理学", "课程设计", "教育研究方法"], "employment": "教育管理、教育研究、教学设计等方向（示例数据）", "careers": [{"title": "教育管理专员", "titleEn…
+[52] PASS MAJOR-002 岗位薪资：title/titleEn/averageSalary(USD 两位小数, sourceName/sourceYear)/sourceName/sourceYear | [{"title": "教育管理专员", "titleEn": "Education Administrator", "averageSalary": {"amount": "58000.00", "currency": "USD", "sourceName": "QS 毕业生薪资报告（示例）", "sourceYear": 2026}, "sourceName": "QS 毕业生薪资报告（示例）", "sourceYear": 2026}]
+[53] PASS MAJOR-002 计算机科学详情：薪资 98000.00 USD、分支/课程非空 | {"title": "软件工程师", "titleEn": "Software Engineer", "averageSalary": {"amount": "98000.00", "currency": "USD", "sourceName": "QS 毕业生薪资报告（示例）", "sourceYear": 2026}, "sourceName": "QS 毕业生薪资报告（示例）", "sourceYear": 2026}
+[54] PASS MAJOR-002 不存在专业返回 404 | {"code": 404, "msg": "专业不存在或已下架", "data": null}
+[55] PASS MAJOR-002 非法专业 id 返回 404 | {"code": 404, "msg": "专业不存在或已下架", "data": null}
+
+---- 7. 学分转化（CT-001/002）----
+[56] PASS CT-001 学分转化项目列表：3 个项目、按 sort 升序、公立/私立与 CNY 服务费 | [{"projectId": "9000000000000002441", "name": "墨尔本大学教育学学分转化项目", "universityName": "墨尔本大学", "ownership": "PUBLIC", "serviceFee": {"amount": "19800.00", "currency": "CNY"}, "country": "AU", "region": "AU"}, {"projectId": "9000000000000002442", "name": "悉尼大学商学学分转化项目", "universityName": "悉尼大学", "ownership": "PUBLIC", "serviceFee": {"amount": "16800.00", "currenc…
+[57] PASS CT-001 country=us 命中哥伦比亚大学项目（PRIVATE，29800.00 CNY）
+[58] PASS CT-001 country=AU 命中 2 个澳洲项目
+[59] PASS CT-001 major=教育 命中墨尔本教育学项目 | [{"projectId": "9000000000000002441", "name": "墨尔本大学教育学学分转化项目", "universityName": "墨尔本大学", "ownership": "PUBLIC", "serviceFee": {"amount": "19800.00", "currency…
+[60] PASS CT-001 sort=fee_asc 服务费升序（16800 → 19800 → 29800） | [{"projectId": "9000000000000002442", "name": "悉尼大学商学学分转化项目", "universityName": "悉尼大学", "ownership": "PUBLIC", "serviceFee": {"amount": "16800.00", "currency": "CNY"}, "country": "AU", "region": "AU"}…
+[61] PASS CT-001 sort=fee_desc 服务费降序（29800 → 19800 → 16800）
+[62] PASS CT-001 limit=2 分页：items=2、hasMore=true、nextCursor=2
+[63] PASS CT-002 项目详情：名称/简介/院校 id/serviceQrAvailable 布尔（默认无二维码=false） | {"projectId": "9000000000000002441", "name": "墨尔本大学教育学学分转化项目", "universityName": "墨尔本大学", "ownership": "PUBLIC", "serviceFee": {"amount": "19800.00", "currency": "CNY"}, "country": "AU", "region": "AU", "intro": "面向教育背景申请者的学分转化服务（示例数据）", "universityId": "90000…
+[64] PASS CT-002 不存在项目返回 404 | {"code": 404, "msg": "学分转化项目不存在或已下架", "data": null}
+[65] PASS CT-002 非法项目 id 返回 404 | {"code": 404, "msg": "学分转化项目不存在或已下架", "data": null}
+
+---- 8. 留资提交（LEAD-001）----
+[66] PASS LEAD-001 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[67] PASS LEAD-001 缺少 Idempotency-Key 返回 400 | {"code": 400, "msg": "缺少幂等键 Idempotency-Key", "data": null}
+[68] PASS LEAD-001 手机号格式错误返回 400 | {"code": 400, "msg": "请填写正确的手机号", "data": null}
+[69] PASS LEAD-001 姓名缺失返回 400 | {"code": 400, "msg": "请填写姓名（不超过 50 字）", "data": null}
+[70] PASS LEAD-001 来源类型不合法返回 400 | {"code": 400, "msg": "来源类型不合法", "data": null}
+[71] PASS LEAD-001 学分转化项目不存在返回 400 | {"code": 400, "msg": "学分转化项目不存在或已下架", "data": null}
+[72] PASS LEAD-001 学分转化留资成功：返回 leadId + success=true | {"leadId": "2137489352370958337", "success": true}
+[73] PASS LEAD-001 留资落库：姓名/手机号掩码 138****8000/密文+指纹/来源 credit_project/来源 id/目标院校回填墨尔本大学/状态 pending | {"id": "2137489352370958337", "tenant_id": "000000", "name": "EVD-012 测试留资", "phone_cipher": "b'\\xa6f\\x95\\x89\\x0f\\xffDh \\xd9rM\\x80p\\x1", "phone_mask": "138****8000", "phone_hash": "fafc58e64d16bb1b0f5574809592fba902c7d92c", "target_university": "墨尔本大学", "source": "credit_project", "source_id": "9000000000000002441", "remark": "想了解学分转化", "status": "pe…
+[74] PASS LEAD-001 同一 Idempotency-Key 重试幂等：返回相同 leadId，DB 仍 1 条 | {"leadId": "2137489352370958337", "success": true}
+[75] PASS LEAD-001 新幂等键提交招生项目留资：生成新记录，source=enrollment_project_cs，target_university=自定义目标大学，掩码 139****9000 | {"id": 2137489352412901377, "tenant_id": "000000", "name": "EVD-012 招生留资", "phone_cipher": "b'*o\\xf1\\xc0\\xdc\\xee\\x00\\xe6c\\x86\\xb9\\xd3H\\xc1\\xed\\xa7\\xd8\\n\\x9a\\tz\\xac\\x9d\\x05\\x93\\x82…
+
+---- 9. 录取率测试入口与脱敏分享（RATE-001/005）----
+[76] PASS RATE-001 入口（游客可读）：参与人数≥1、滚动播报非空、免责声明非空 | {"participantCount": 1, "tickerItems": ["有同学刚刚测了「香港大学」，匹配档位：冲刺", "有同学刚刚测了「墨尔本大学」，匹配档位：核心"], "hotUniversities": [{"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "abbreviation": "UniMelb", "logoUrl": null, "cou…
+[77] PASS RATE-001 大家都在测：4 所已配置院校按 sort 升序（墨尔本/香港/悉尼/哥伦比亚） | [{"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "abbreviation": "UniMelb", "logoUrl": null, "country": "AU", "region": "OCEANIA", "worldRank": 13, "worldRankSource": "QS", "worldRankYear": 2026, "regionRank"…
+[78] PASS RATE-001 滚动播报不含用户姓名/手机号/成绩明细（仅院校名+档位文案） | ["有同学刚刚测了「香港大学」，匹配档位：冲刺", "有同学刚刚测了「墨尔本大学」，匹配档位：核心"]
+[79] PASS 前置：提交录取率测试生成本人报告记录 | {"recordId": "2137489352471621634", "university": {"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "abbreviat…
+[80] PASS RATE-005 未登录查看分享内容返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[81] PASS RATE-005 本人分享：recordId/universityName=墨尔本大学/matchTier/summary/shareText/disclaimer/createdAt 齐全 | {"recordId": "2137489352471621634", "universityName": "墨尔本大学", "matchTier": "CORE", "summary": "我的「墨尔本大学」录取率测试匹配档位为：核心档", "createdAt": "2026-12-28T18:02:28.919+08:00", "shareText": "我在闪留学完成了「墨尔本大学」录取率测试，匹配档位：核心。仅供初步评估，不构成录取承诺", "disclaimer": "仅供初步评估，不构成录取承诺"}
+[82] PASS RATE-005 分享内容脱敏：不含姓名、手机号、学术成绩 85、语言成绩 6.5 或档位等级代码（B4/L6） | "{\"recordId\": \"2137489352471621634\", \"universityName\": \"墨尔本大学\", \"matchTier\": \"CORE\", \"summary\": \"我的「墨尔本大学」录取率测试匹配档位为：核心档\", \"createdAt\": \"2026-12-28T18:02:28.919+08:00\", \"shareText\": \"我在闪留学完成了「墨尔本大学」录取率测试，匹配档位：核心。仅供初步评估，不构成录取承诺\", \"discl…
+[83] PASS RATE-005 其他学生查看他人报告分享返回 403 | {"code": 403, "msg": "无权查看该测试报告", "data": null}
+[84] PASS RATE-005 不存在报告返回 404 | {"code": 404, "msg": "测试报告不存在", "data": null}
+[85] PASS RATE-005 非法报告 id 返回失败（非 200） | {"code": 500, "msg": "测试报告不存在", "data": null}
+[86] PASS RATE-005 非学生身份（educator）返回 40311（仅学生可用） | {"code": 40311, "msg": "请先选择学生身份", "data": null}
+
+---- 10. 其他测试（OTHER-001..004）----
+[87] PASS OTHER-001 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[88] PASS OTHER-001 学生拉取列表：学历提升评估 + 移民评估 两套，均 enabled=true（开关开启且题目/区间已配置） | [{"testId": "9000000000000002501", "name": "学历提升评估", "description": "评估当前学历背景与提升路径（示例测试）", "enabled": true}, {"testId": "9000000000000002502", "name": "移民评估", "description": "评估留学移民规划适配度（示例测试）", "enabled": true}]
+[89] PASS OTHER-002 学历提升评估题目：testId + 3 题按 order 1/2/3 返回 | [{"questionId": "9000000000000002511", "order": 1, "title": "你目前的最高学历是？", "options": [{"optionId": "q1_a", "label": "高中及以下"}, {"optionId": "q1_b", "label": "大专"}, {"optionId": "q1_c", "label": "本科"}, {"optionId": "q1_d", "label": "硕士及以上"}]}, {"questionId": "90…
+[90] PASS OTHER-002 选项返回 optionId + label（4 个选项），且不暴露分值 score | [{"optionId": "q1_a", "label": "高中及以下"}, {"optionId": "q1_b", "label": "大专"}, {"optionId": "q1_c", "label": "本科"}, {"optionId": "q1_d", "label": "硕士及以上"}]
+[91] PASS OTHER-002 不存在测试返回 404 | {"code": 404, "msg": "测试不存在或未开放", "data": null}
+[92] PASS OTHER-002 非法测试 id 返回 404 | {"code": 404, "msg": "测试不存在或未开放", "data": null}
+[93] PASS OTHER-003 空答案返回 400 | {"code": 400, "msg": "请提交答案", "data": null}
+[94] PASS OTHER-003 未完成全部题目返回 400 | {"code": 400, "msg": "请完成所有题目", "data": null}
+[95] PASS OTHER-003 选项不属于题目返回 400 | {"code": 400, "msg": "选项不合法", "data": null}
+[96] PASS OTHER-003 未知题目返回 400 | {"code": 400, "msg": "答案包含未知题目", "data": null}
+[97] PASS OTHER-003 提交满档答案（3+3+3=9 分）：命中「优势明显」区间，otherSuggestions 3 条，otherTests 含另一套测试（不含当前测试） | {"recordId": "2137489352765222914", "testId": "9000000000000002501", "score": 9, "resultTitle": "优势明显", "resultText": "综合条件较好，可冲刺更高层次目标院校（示例结果）", "otherSuggestions": ["梳理个人陈述与推荐信", "关注申请时间节点", "咨询老师完善申请方案"], "otherTests": [{"testId": "9000000000000002502", "name": "移民评估", "description": "评估留学移民规划适配度（示例测试）", "enabled": …
+[98] PASS OTHER-003 答题记录落库：user_id/test_id/score=9/result_band_id=2533/answers_json 3 条 | {"id": 2137489352765222914, "tenant_id": "000000", "user_id": 2137489351569846274, "test_id": 9000000000000002501, "answers_json": "[{\"optionId\": \"q1_d\", \"questionId\": \"9000000000000002511\"}, {\"optionId\": \"q2_d\", \"questionId\": \"90000000000000025…
+[99] PASS OTHER-003 提交低档答案（0 分）：命中「起步阶段」区间 | {"recordId": "2137489352798777345", "testId": "9000000000000002501", "score": 0, "resultTitle": "起步阶段", "resultText": "当前处于规划起步阶段，建议先明确目标与基础条件（示例结果）", "otherSuggestions": ["了解目标院校申…
+[100] PASS OTHER-003 中间答案（2+1+1=4 分）：命中「进阶阶段」区间 | {"recordId": "2137489352823943169", "testId": "9000000000000002501", "score": 4, "resultTitle": "进阶阶段", "resultText": "具备一定基础，可进一步聚焦目标院校与专业（示例结果）", "otherSuggestions": ["对照要求补齐背景材料…
+[101] PASS OTHER-004 历史结果仅本人可查：返回与提交一致的得分/标题/建议/其他测评 | {"recordId": "2137489352765222914", "testId": "9000000000000002501", "score": 9, "resultTitle": "优势明显", "resultText": "综合条件较好，可冲刺更高层次目标院校（示例结果）", "otherSuggestions": ["梳理个人陈述与推荐信", "关注申请时间节点", "咨询老师完善申请方案"], "otherTests": [{"testId": "9000000000000002502", "name": "移民评估", "descri…
+[102] PASS OTHER-004 他人查看测试记录返回 404 | {"code": 404, "msg": "测试记录不存在", "data": null}
+[103] PASS OTHER-004 不存在记录返回 404 | {"code": 404, "msg": "测试记录不存在", "data": null}
+[104] PASS OTHER-001 功能开关 other_test 关闭：列表仍返回但 enabled=false | [{"testId": "9000000000000002501", "name": "学历提升评估", "description": "评估当前学历背景与提升路径（示例测试）", "enabled": false}, {"testId": "9000000000000002502", "name": "移民评估", "description": "评估留学…
+[105] PASS OTHER-002 功能开关关闭时取题返回 404（模块不开放） | {"code": 404, "msg": "测试模块暂未开放", "data": null}
+[106] PASS OTHER-003 功能开关关闭时提交返回 404 | {"code": 404, "msg": "测试模块暂未开放", "data": null}
+[107] PASS OTHER-004 功能开关关闭后历史结果仍可查看（200） | {"code": 200, "msg": "操作成功", "data": {"recordId": "2137489352765222914", "testId": "9000000000000002…
+[108] PASS OTHER-001 已发布但未配置题目/区间的测试：列表 enabled=false | {"testId": "9000000000000009993", "name": "EVD-012 未配题测试", "description": "临时测试（未配置题目）", "enabled": false}
+[109] PASS OTHER-002 未配置题目/区间的测试取题返回 404（配置上线前不开放） | {"code": 404, "msg": "测试配置未完成，暂未开放", "data": null}
+[110] PASS OTHER-001 非学生身份（educator）返回 40311 | {"code": 40311, "msg": "请先选择学生身份", "data": null}
+
+---- 清理测试数据并复核基线 ----
+清理后基线: {'user': 18, 'lead': 0, 'rate_record': 6, 'other_record': 0, 'other_test': 2, 'other_question': 6, 'other_band': 6, 'post': 2, 'switch': 6, 'other_test_on': 1}
+[111] PASS 清理后 DB 基线恢复（user/lead/rate_record/other_record/other_test/题目/区间/post/switch/开关状态 与清理前一致） | {"before": {"user": 18, "lead": 0, "rate_record": 6, "other_record": 0, "other_test": 2, "other_question": 6, "other_band": 6, "post": 2, "switch": 6, "other_test_on": 1}, "after": {"user": 18, "lead": 0, "rate_record": 6, "other_record": 0, "other_test": 2, "other_question": 6, "other_band": 6, "post": 2, "switch": 6, "other_test_on": 1}}
+
+== 结果：111/111 通过，失败 0 项 ==

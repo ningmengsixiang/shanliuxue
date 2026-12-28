@@ -1,0 +1,144 @@
+== EVD-007 学生侧 选校/收藏/关注/搜索/首页 全链路验证 @ 2026-12-27T12:05:59.220419+08:00 base=http://127.0.0.1:8086 ==
+
+--- T0 新号登录 → 身份门禁 → 选择 UNDERGRADUATE ---
+学生新用户手机号(随机): 13776015045
+[01] PASS 新号登录成功 isNewUser=true、identity=null | {"userId": "2137037249844371458", "nickname": "闪友5045", "avatarUrl": null, "identity": null, "studentCertStatus": "NONE", "teacherCertStatus": "NONE", "follower…
+[02] PASS 游客访问选校列表 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[03] PASS 游客访问收藏列表 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[04] PASS 游客访问关注列表 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[05] PASS 未选身份访问选校列表被拒（40311 请先选择学生身份） | {"code": 40311, "msg": "请先选择学生身份", "data": null}
+[06] PASS 选择身份 UNDERGRADUATE 成功 | {"userId": "2137037249844371458", "nickname": "闪友5045", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStat…
+[07] PASS 教育从业者访问选校列表被拒（40311） | {"code": 40311, "msg": "请先选择学生身份", "data": null}
+
+--- T1 我的选校：列表初始态 → 参数校验 → 添加/幂等 → 档位 → 分页 → 对比 → 删除 → 上限 42215 ---
+[08] PASS SCHOOL-001 选校列表初始为空（items=[] total=0） | {"items": [], "total": 0}
+[09] PASS SCHOOL-002 缺 universityId 被拒（400） | {"code": 400, "msg": "请选择院校", "data": null}
+[10] PASS SCHOOL-002 非法档位 DREAM 被拒（400） | {"code": 400, "msg": "选校档位仅支持 SPRINT/CORE/SAFETY", "data": null}
+[11] PASS SCHOOL-002 不存在院校被拒（404） | {"code": 404, "msg": "院校不存在或已下架", "data": null}
+[12] PASS SCHOOL-002 添加墨尔本大学（SPRINT）成功：名称/排名/档位/选择人数/时间齐全 | {"itemId": "2137037250276384769", "universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "logoUrl": null, "country": "AU", "tier": "SPRINT", "worldRank": 13, "regionRank": 1, "chosenCount": 1, "addedAt": "2026-12-27T…
+[13] PASS SCHOOL-002 重复添加幂等返回同一条目（保留档位、total 仍 1） | {"itemId": "2137037250276384769", "universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "logoUrl": null, "country":…
+[14] PASS SCHOOL-002 添加悉尼大学（CORE）成功 | {"itemId": "2137037250322522113", "universityId": "9000000000000000102", "nameZh": "悉尼大学", "nameEn": "The University of Sydney", "logoUrl": null, "country": "AU…
+[15] PASS SCHOOL-002 添加香港大学（不传档位）成功、tier=null | {"itemId": "2137037250347687937", "universityId": "9000000000000000103", "nameZh": "香港大学", "nameEn": "The University of Hong Kong", "logoUrl": null, "country": …
+[16] PASS SCHOOL-002 添加哥伦比亚大学（SAFETY）成功 | {"itemId": "2137037250372853762", "universityId": "9000000000000000104", "nameZh": "哥伦比亚大学", "nameEn": "Columbia University", "logoUrl": null, "country": "US", …
+[17] PASS SCHOOL-001 列表 total=4、按加入时间倒序（哥伦比亚→香港→悉尼→墨尔本） | [{"itemId": "2137037250372853762", "universityId": "9000000000000000104", "nameZh": "哥伦比亚大学", "nameEn": "Columbia University", "logoUrl": null, "country": "US", "tier": "SAFETY", "worldRank": 34, "reg…
+[18] PASS SCHOOL-001 分页 limit=2 返回 2 条且 total=4 | {"items": [{"itemId": "2137037250372853762", "universityId": "9000000000000000104", "nameZh": "哥伦比亚大学", "nameEn": "Columbia University", "lo…
+[19] PASS SCHOOL-001 cursor=2 取到剩余 2 条（墨尔本在最后） | [{"itemId": "2137037250322522113", "universityId": "9000000000000000102", "nameZh": "悉尼大学", "nameEn": "The University of Sydney", "logoUrl": null, "country": "A…
+[20] PASS SCHOOL-003 设置香港大学档位 SAFETY 成功 | {"itemId": "2137037250347687937", "universityId": "9000000000000000103", "nameZh": "香港大学", "nameEn": "The University of Hong Kong", "logoUrl": null, "country": …
+[21] PASS SCHOOL-003 非法档位被拒（400） | {"code": 400, "msg": "选校档位仅支持 SPRINT/CORE/SAFETY", "data": null}
+[22] PASS SCHOOL-003 缺 tier 字段被拒（400 请选择选校标签） | {"code": 400, "msg": "请选择选校标签", "data": null}
+[23] PASS SCHOOL-003 不存在的选校项被拒（404） | {"code": 404, "msg": "选校项不存在", "data": null}
+[24] PASS SCHOOL-005 对比缺参数被拒（400） | {"code": 400, "msg": "请选择两所院校进行对比", "data": null}
+[25] PASS SCHOOL-005 同一所院校对比被拒（400） | {"code": 400, "msg": "请选择两所不同的院校进行对比", "data": null}
+[26] PASS SCHOOL-005 墨尔本 vs 悉尼：left/right 为院校详情（含 admission 面板） | ["left", "right", "rows"]
+[27] PASS SCHOOL-005 对比 7 个维度：世界排名 13/18、地区排名 1/2、录取率 10%-25% vs 12%-28% | {"worldRank": {"key": "worldRank", "label": "世界排名", "leftValue": 13, "rightValue": 18}, "regionRank": {"key": "regionRank", "label": "地区排名", "leftValue": 1, "rightValue": 2}, "acceptanceRate": {"key": "acceptanceRate", "label": "录取率", "leftValue": "10%-25%", "rightValue": "12%-28%"}, "totalCostUsd":…
+[28] PASS SCHOOL-005 总花费/学费/住宿费/生活费区间：60000-80000 vs 58000-78000、35000-45000 vs 33000-45000、15000-25000 vs 14000-24000、12000-20000 vs 12000-20000 | {"worldRank": {"key": "worldRank", "label": "世界排名", "leftValue": 13, "rightValue": 18}, "regionRank": {"key": "regionRank", "label": "地区排名", "leftValue": 1, "rightValue": 2}, "acceptanceRate": {"key": "acceptanceRate", "label": "录取率", "leftValue": "10%-25%", "rightValue": "12%-28%"}, "totalCostUsd":…
+[29] PASS SCHOOL-005 他人选校项对比被拒（404） | {"code": 404, "msg": "选校项不存在", "data": null}
+[30] PASS SCHOOL-003 修改他人选校项被拒（404） | {"code": 404, "msg": "选校项不存在", "data": null}
+[31] PASS SCHOOL-004 删除他人选校项被拒（404） | {"code": 404, "msg": "选校项不存在", "data": null}
+[32] PASS SCHOOL-004 删除哥伦比亚大学选校成功（success=true） | {"success": true, "message": "已删除选校"}
+[33] PASS SCHOOL-004 重复删除返回 404 | {"code": 404, "msg": "选校项不存在", "data": null}
+[34] PASS SCHOOL-001 删除后 total=3 | {"items": [{"itemId": "2137037250347687937", "universityId": "9000000000000000103", "nameZh": "香港大学"…
+[35] PASS SCHOOL-002 选校达到 20 所后再添加被拒（42215） | {"code": 42215, "msg": "选校数量已达上限（20）", "data": null}
+[36] PASS SCHOOL-001 上限状态下列表 total 仍为 3（17 条临时院校未发布不可见） | {"items": [{"itemId": "2137037250347687937", "universityId": "9000000000000000103", "nameZh": "香港大学", "nameEn": "The Uni…
+
+--- T2 我的收藏：初始空 → 六类收藏/幂等 → 分页 → 类型过滤 → 取消收藏（幂等） ---
+[37] PASS ME-007 收藏初始为空（items=[] total=0 hasMore=false），且加选校不会自动收藏 | {"items": [], "nextCursor": null, "hasMore": false, "total": 0}
+[38] PASS ME-008 非法收藏类型被拒（400） | {"code": 400, "msg": "收藏类型不合法", "data": null}
+[39] PASS ME-008 收藏不存在的对象被拒（404） | {"code": 404, "msg": "收藏对象不存在或已下架", "data": null}
+[40] PASS ME-007 非法 kind 过滤被拒（400） | {"code": 400, "msg": "收藏类型不合法", "data": null}
+[41] PASS ME-008 收藏院校（墨尔本大学）成功 saved=true 且有 savedAt | {"saved": true, "savedAt": "2026-12-27T12:05:59.5+08:00"}
+[42] PASS ME-008 重复收藏幂等（savedAt 不变） | {"saved": true, "savedAt": "2026-12-27T12:05:59.5+08:00"}
+[43] PASS ME-008 收藏专业（教育学）成功 | {"saved": true, "savedAt": "2026-12-27T12:05:59.514+08:00"}
+[44] PASS ME-008 收藏案例成功 | {"saved": true, "savedAt": "2026-12-27T12:05:59.518+08:00"}
+[45] PASS ME-008 收藏名师（陈立）成功 | {"saved": true, "savedAt": "2026-12-27T12:05:59.521+08:00"}
+[46] PASS ME-008 收藏帖子成功 | {"saved": true, "savedAt": "2026-12-27T12:05:59.524+08:00"}
+[47] PASS ME-008 收藏话题（澳洲留学）成功 | {"saved": true, "savedAt": "2026-12-27T12:05:59.527+08:00"}
+[48] PASS ME-007 六类收藏共 6 条（倒序：话题在最前），字段 kind/targetId/title/savedAt 齐全 | [{"kind": "topic", "targetId": "9000000000000001701", "title": "澳洲留学", "subtitle": "澳洲院校申请、专业与生活交流圈（示例话题）", "imageUrl": null, "savedAt": "2026-12-27T12:05:59.527+08:00"}, {"kind": "post", "targetId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "subtitl…
+[49] PASS ME-007 按 kind=university 过滤：1 条，标题=墨尔本大学、副标题含 AU | {"kind": "university", "targetId": "9000000000000000101", "title": "墨尔本大学", "subtitle": "AU · Melbourne", "imageUrl": null, "savedAt": "2026…
+[50] PASS ME-007 按 kind=teacher 过滤：1 条，标题=陈立、副标题=上海 | [{"kind": "teacher", "targetId": "9000000000000000201", "title": "陈立", "subtitle": "上海", "imageUrl": null, "savedAt": "2026-12-27T12:05:59.5…
+[51] PASS ME-007 分页 limit=2：items=2、hasMore=true、nextCursor=2、total=6 | {"items": [{"kind": "topic", "targetId": "9000000000000001701", "title": "澳洲留学", "subtitle": "澳洲院校申请、专业与生活交流圈（示例话题）", "imageUrl": null, "sav…
+[52] PASS ME-007 末页 cursor=4：items=2、hasMore=false、nextCursor=null | {"items": [{"kind": "major", "targetId": "9000000000000001601", "title": "教育学", "subtitle": "EDUCATION", "imageUrl": null, "savedAt": "2026-…
+[53] PASS ME-009 取消收藏帖子成功（success=true） | {"success": true, "message": "已取消收藏"}
+[54] PASS ME-009 重复取消收藏幂等成功 | {"success": true, "message": "已取消收藏"}
+[55] PASS ME-007 取消后帖子收藏 total=0 | {"items": [], "nextCursor": null, "hasMore": false, "total": 0}
+[56] PASS ME-008 重新收藏帖子成功（新的 savedAt） | {"saved": true, "savedAt": "2026-12-27T12:05:59.549+08:00"}
+
+--- T3 关注：关注/取关用户 → 粉丝/关注列表 → 关注/取关名师 → 名师主页同步 → 我的摘要计数 ---
+[57] PASS ME-011 关注列表初始为空（默认 following，items=[] total=0 hasMore=false） | {"items": [], "nextCursor": null, "hasMore": false, "total": 0}
+[58] PASS ME-011 非法 type 被拒（400） | {"code": 400, "msg": "仅支持 followers/following", "data": null}
+[59] PASS ME-014 关注种子学生（林同学）成功 following=true followerCount=1 | {"following": true, "followerCount": 1}
+[60] PASS ME-014 重复关注幂等（followerCount 仍 1） | {"following": true, "followerCount": 1}
+[61] PASS ME-014 关注自己被拒（400） | {"code": 400, "msg": "不能关注自己", "data": null}
+[62] PASS ME-014 关注不存在用户被拒（404） | {"code": 404, "msg": "用户不存在", "data": null}
+[63] PASS ME-014 缺 following 参数被拒（400） | {"code": 400, "msg": "缺少 following 参数", "data": null}
+[64] PASS ME-011 关注列表（following）1 条：林同学、identity=UNDERGRADUATE、不回显手机号/邮箱、bio 正确 | {"userId": "9000000000000000301", "nickname": "林同学", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStatus": "APPROVED", "teacherCertStatus": "NONE", "followerCount": 1, "followingCount": 0, "pointsBalance": 120, "bio": "准备申请澳洲…
+[65] PASS ME-011 林同学的粉丝列表（followers）包含新用户 | ["2137037249844371458"]
+[66] PASS ME-014 取关林同学成功 following=false followerCount=0 | {"following": false, "followerCount": 0}
+[67] PASS ME-014 重新关注林同学成功 followerCount=1 | {"following": true, "followerCount": 1}
+[68] PASS TEACHER-003 关注名师陈立成功 following=true followerCount=1 | {"following": true, "followerCount": 1}
+[69] PASS TEACHER-003 重复关注名师幂等（followerCount 仍 1） | {"following": true, "followerCount": 1}
+[70] PASS TEACHER-002 名师主页同步 following=true、followerCount=1 | {"teacherId": "9000000000000000201", "name": "陈立", "avatarUrl": null, "city": "上海", "verified": true, "tags": ["澳洲留学", "英联邦申请"], "expertiseCountries": ["AU", "H…
+[71] PASS TEACHER-003 关注非名师用户被拒（404） | {"code": 404, "msg": "名师不存在", "data": null}
+[72] PASS TEACHER-003 关注不存在名师被拒（404） | {"code": 404, "msg": "名师不存在", "data": null}
+[73] PASS ME-011 关注列表 2 条（林同学 + 陈立），名师条目 identity=EDUCATOR、teacherCertStatus=APPROVED | [{"userId": "9000000000000000201", "nickname": "陈立", "avatarUrl": null, "identity": "EDUCATOR", "studentCertStatus": "NONE", "teacherCertStatus": "APPROVED", "followerCount": 1, "followingCount": 0, "pointsBalance": 0, "bio": null, "phoneMasked": null, "emailM…
+[74] PASS TEACHER-003 取关名师陈立成功 followerCount=0 | {"following": false, "followerCount": 0}
+[75] PASS TEACHER-002 取关后名师主页 following=false、followerCount=0 | {"teacherId": "9000000000000000201", "name": "陈立", "avatarUrl": null, "city": "上海", "verified": true, "tags": ["澳洲留学", "英联邦申请"], "expertiseC…
+[76] PASS TEACHER-003 重新关注名师陈立成功 followerCount=1 | {"following": true, "followerCount": 1}
+[77] PASS ME-001 我的摘要反映关注关系：followingCount=2、followerCount=0 | {"userId": "2137037249844371458", "nickname": "闪友5045", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStatus": "NONE", "teacherCertStatus": "NONE", "followerCount": 0, "followingCount": …
+
+--- T4 搜索：热门搜索三场景 → 关键词/范围校验 → 综合搜索聚合 → scope 过滤 → 空结果 → 游客可用 ---
+[78] PASS SEARCH-002 全球热门搜索 5 条（按 sort 升序，kind=global，heat=null） | [{"keyword": "墨尔本大学", "heat": null, "kind": "global"}, {"keyword": "悉尼大学", "heat": null, "kind": "global"}, {"keyword": "香港大学", "heat": null, "kind": "global"}, {"keyword": "哥伦比亚大学", "heat": null, "ki…
+[79] PASS SEARCH-002 圈子热门搜索 2 条（澳洲留学、申请经验） | {"items": [{"keyword": "澳洲留学", "heat": null, "kind": "community"}, {"keyword": "申请经验", "heat": null, "kind": "community"}]}
+[80] PASS SEARCH-002 商城热门搜索 1 条（留学礼包） | {"items": [{"keyword": "留学礼包", "heat": null, "kind": "mall"}]}
+[81] PASS SEARCH-002 非法场景被拒（400） | {"code": 400, "msg": "场景仅支持 global/community/mall", "data": null}
+[82] PASS SEARCH-001 缺关键词被拒（400） | {"code": 400, "msg": "请输入搜索关键词", "data": null}
+[83] PASS SEARCH-001 空白关键词被拒（400） | {"code": 400, "msg": "请输入搜索关键词", "data": null}
+[84] PASS SEARCH-001 关键词超过 50 字被拒（400） | {"code": 400, "msg": "搜索关键词不能超过 50 个字符", "data": null}
+[85] PASS SEARCH-001 非法 scope 被拒（400） | {"code": 400, "msg": "搜索范围不合法", "data": null}
+[86] PASS SEARCH-001 综合搜索「墨尔本大学」：院校命中 1（墨尔本大学）、圈子命中 2 条帖子、案例总数 1 | {"university": 1, "teacher": 0, "post": 2, "major": 0, "case": 1, "program": 0, "mall": 0} | ["墨尔本大学"]
+[87] PASS SEARCH-001 帖子摘要字段：标题/作者=林同学/话题标签=澳洲留学/状态 PUBLISHED/点赞 12/评论 3 | {"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCount": 3, "favoriteCount": 2, "contentStatus": "PUBLISHED", "publishedAt…
+[88] PASS SEARCH-001 登录用户对已收藏的帖子 favorited=true、liked=false | {"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "aut…
+[89] PASS SEARCH-001 搜索「教育学」：专业命中 1、案例 1、帖子 1（院校/名师 0） | {"university": 0, "teacher": 0, "post": 1, "major": 1, "case": 1, "program": 0, "mall": 0}
+[90] PASS SEARCH-001 scope=university 只返回院校数组（teachers/posts 为空，totals 仅含 university，limit 生效） | {"query": "墨尔本", "scope": "university", "universities": [{"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "abbreviation": "UniMelb", "logoUrl": null, "country": "AU", "r…
+[91] PASS SEARCH-001 scope=teacher 搜索「陈立」：命中 1，含城市/擅长国家/擅长业务/followerCount=1 | {"teacherId": "9000000000000000201", "name": "陈立", "avatarUrl": null, "city": "上海", "verified": true, "tags": ["澳洲留学", "英联邦申请"], "expertiseCountries": ["AU", "HK"], "expertiseBusiness": ["留学规划", "选校定位"], "followerCount": 1}
+[92] PASS SEARCH-001 scope=community 搜索「申请经验」：命中帖子 1（1751 墨尔本大学教育学硕士申请经验分享），话题标签=澳洲留学、作者=林同学、院校/名师数组为空 | [{"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCount": 3, "favoriteCount": 2, "…
+[93] PASS SEARCH-001 游客 scope=case 搜索「教育学」：totals.case=1、数组为空（SearchResult 仅含院校/名师/帖子数组） | {"query": "教育学", "scope": "case", "universities": [], "teachers": [], "posts": [], "totals": {"case": 1}}
+[94] PASS SEARCH-001 无结果：各数组为空、totals 全 0（游客可用，如「香港大学」游客可搜） | {"query": "不存在的内容xyz", "scope": "all", "universities": [], "teachers": [], "posts": [], "totals": {"university": 0, "teacher": 0, "post": 0, "major": 0, "case": 0, "program": 0, "mall": 0}}
+[95] PASS SEARCH-001 游客搜索「香港大学」命中院校 1（香港大学） | ["香港大学"]
+
+--- T5 首页：游客默认 → 身份差异（双卡 Q2 / 金刚区 Q3）→ 登录身份优先 → 区块内容与未读数 ---
+[96] PASS HOME-001 游客默认 HIGH_SCHOOL、9 个区块按顺序（brand→search→dual_cards→kingkong→banner→hot_rankings→hot_universities→recommended_cases→lectures）、unreadCount=0 | ["brand", "search", "dual_cards", "kingkong", "banner", "hot_rankings", "hot_universities", "recommended_cases", "lectures"]
+[97] PASS HOME-001 区块可见性：品牌/搜索/双卡/金刚区/热门排名/热门院校/推荐案例/科研讲座可见，banner 无数据源隐藏 | {"brand": true, "search": true, "dual_cards": true, "kingkong": true, "banner": false, "hot_rankings": true, "hot_universities": true, "recommended_cases": true, "lectures": true}
+[98] PASS HOME-001 搜索区占位文案 + 热门搜索词 5 个（来自 slx_hot_search global） | {"placeholder": "搜索院校、专业、案例、名师", "hotKeywords": ["墨尔本大学", "悉尼大学", "香港大学", "哥伦比亚大学", "教育学硕士"]}
+[99] PASS HOME-001 高中生双卡=院校库+成功案例（Q2） | [{"cardId": "universities", "title": "院校库", "subtitle": "查院校排名与录取要求", "target": "/universities"}, {"cardId": "cases", "title": "成功案例", "subtitle": "看看学长学姐的录取故事", "target": "/cases"}]
+[100] PASS HOME-001 高中生金刚区：未上架服务方案时隐藏「解决方案」，返回 6 个入口且顺序按身份（universities→rankings→cases→majors→lectures→ai） | [{"entryId": "universities", "title": "院校库", "icon": null, "target": "/universities", "order": 1}, {"entryId": "rankings", "title": "排名榜", "icon": null, "target": "/rankings", "order": 2}, {"entryId": "cases", "title": "…
+[101] PASS HOME-001 热门排名 1 条（2026 QS 榜单）、热门院校 4 所（墨尔本大学在首）、推荐案例 2 条、科研讲座 1 条 | {"hot_rankings": 1, "hot_universities": 4, "recommended_cases": 2, "lectures": 1}
+[102] PASS HOME-001 游客 identity=UNDERGRADUATE：双卡=院校库+学分转化，金刚区顺序 universities→majors→rankings→lectures→cases→ai | [{"entryId": "universities", "title": "院校库", "icon": null, "target": "/universities", "order": 1}, {"entryId": "majors", "title": "专业库", "icon": null, "target": "/majors", "order": 2}, {"entryId": "ra…
+[103] PASS HOME-001 游客 identity=EMPLOYED：双卡=院校库+学历提升，金刚区顺序 universities→majors→lectures→cases→rankings→ai | [{"entryId": "universities", "title": "院校库", "icon": null, "target": "/universities", "order": 1}, {"entryId": "majors", "title": "专业库", "icon": null, "target": "/majors", "order": 2}, {"entryId": "le…
+[104] PASS HOME-001 游客 identity=OVERSEAS_STUDENT：双卡=院校库+学分转化（与大学生同）
+[105] PASS HOME-001 非法身份参数被拒（400） | {"code": 400, "msg": "身份类型不合法", "data": null}
+[106] PASS HOME-001 已登录以服务端身份为准（传 HIGH_SCHOOL 仍返回 UNDERGRADUATE）、未读数与消息汇总一致（0） | "UNDERGRADUATE"
+[107] PASS HOME-001 已实名种子学生首页：identity=UNDERGRADUATE、unreadCount 等于 /app/messages/unread-summary.total | home=1 unread=1
+
+== 汇总：断言 107 条，失败 0 条 ==
+ALL PASS
+
+== DB 复核（自验后，临时账号互动数据已清理，种子数据保留） @ 2026-12-27T12:06:13.074393+08:00 ==
+slx_app_school_choice: 0
+slx_app_interaction: 0
+slx_app_follow: 0
+slx_hot_search: 8
+slx_major: 2
+slx_global_case: 2
+slx_topic: 2
+slx_post: 2
+slx_lecture: 1
+slx_ranking_board: 1
+slx_ranking_board_item: 4
+slx_university: 4
+slx_app_user: 18
+hot_search by scene: [('community', 2), ('global', 5), ('mall', 1)]
+temp interaction/follow/choice rows left: {'f': 0, 'i': 0, 'c': 0}
+temp university 930000000000000999 left: 0
+seed student follows: 0
+seed teacher 201 followers: 0

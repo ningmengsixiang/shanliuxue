@@ -115,6 +115,29 @@ security:
     - /error
     - /*/api-docs
     - /*/api-docs/**
+    # 闪留学 App 适配层（B2）：App 端令牌由 ruoyi-shlx-app 自带 StpLogic("app") 校验，不经过管理端 SaInterceptor
+    - /app/**
+    # 闪留学文件直传/签名读取（第六切片）：由 HMAC 短时签名自行鉴权，不经过管理端 SaInterceptor
+    - /shlx/files/*/content
+
+# 闪留学 App 适配层配置（B2）
+shlx:
+  app:
+    sms:
+      # 开发/测试固定验证码（生产必须通过短信通道下发，禁止使用固定码）
+      fixed-code: "123456"
+      code-ttl-seconds: 300
+      resend-interval-seconds: 60
+    token:
+      access-timeout-seconds: 604800
+      refresh-timeout-seconds: 2592000
+  # 文件本地签名存储（第六切片）：本机未部署对象存储，用本地磁盘 + HMAC 短时签名 URL 承载签名直传/读取
+  file:
+    storage-dir: ./data/shlx-files
+    base-url: http://127.0.0.1:8086
+    upload-expire-seconds: 600
+    preview-expire-seconds: 300
+    sign-secret: shanliuxue-dev-file-sign-secret-2026
 
 # 多租户配置
 tenant:

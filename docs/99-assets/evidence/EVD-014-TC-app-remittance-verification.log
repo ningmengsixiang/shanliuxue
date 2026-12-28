@@ -1,0 +1,70 @@
+== EVD-014 App 汇款 S11（4 个 op）自验 BASE=http://127.0.0.1:8086 ==
+清理前基线: {'user': 18, 'remit': 0, 'account': 1, 'file': 0}
+测试用户1 uid=2137580416150839298；测试用户2 uid=2137580422199025666
+
+---- 1. REMIT-001 汇款指引与实名/身份门槛 ----
+[01] PASS REMIT-001 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[02] PASS REMIT-001 未选择学生身份返回 40311 | {"code": 40311, "msg": "请先选择学生身份", "data": null}
+[03] PASS REMIT-001 已选学生身份但未实名返回 40312 | {"code": 40312, "msg": "提交汇款凭证需先完成实名认证", "data": null}
+[04] PASS REMIT-001 已实名学生可访问（进入下一步校验） | {"code": 200, "msg": "操作成功", "data": {"enabled": true, "account": {"accountName": "闪留学教育咨询有限公司", "bankName": "中国工商银行杭州分行…
+[05] PASS REMIT-001 已实名学生返回 overview：enabled=true、account.accountName/bankName/accountNoMasked/note 齐全、不泄露完整账号 | {"enabled": true, "account": {"accountName": "闪留学教育咨询有限公司", "bankName": "中国工商银行杭州分行", "accountNoMasked": "6222 **** **** 5678", "currency": "CNY", "note": "请备注“学生姓名+汇款编号”"}, "commonPayers": [], "instructions": "请通过银行柜台或手机银行向以下账户线下汇款：闪留学教育咨询有限公司（中国工商银行杭州分行，账号 6222 **** **** 5678）。汇款备注：请备注“学生姓名+汇款编号”。汇款完成后在 App 上传汇款凭证并填写金额与汇款时间；单笔满 5 万元将进入双人复核，审核时效 1 个工作日。App …
+[06] PASS REMIT-001 commonPayers=[]、instructions 含线下汇款与满 5 万双人复核提示、不代扣款 | "请通过银行柜台或手机银行向以下账户线下汇款：闪留学教育咨询有限公司（中国工商银行杭州分行，账号 6222 **** **** 5678）。汇款备注：请备注“学生姓名+汇款编号”。汇款完成后在 App 上传汇款凭证并填写金额与汇款时间；单笔满 5 万元将进入双人复核，审核时效 1 个工作日。App 不代扣款。"
+[07] PASS REMIT-001 无启用账户（status=inactive）返回 40401 且不返回 account | {"code": 40401, "msg": "未配置启用的收款账户", "data": null}
+[08] PASS REMIT-001 启用但非默认（is_default=0）仍返回 40401 | {"code": 40401, "msg": "未配置启用的收款账户", "data": null}
+[09] PASS REMIT-001 恢复默认启用账户后可访问
+
+---- 2. 上传汇款凭证（FILE-001/002 + 签名直传）----
+[10] PASS FILE-001 申请 REMITTANCE_PROOF 上传凭证成功（返回 uploadUrl + expires + sig） | {"fileId": "2137580422534569985", "uploadUrl": "http://127.0.0.1:8086/app/files/2137580422534569985/content?expires=1798474461&sig=c8fe88f1207b360f2561cb064df2c7ab8be09783e9798709f9d9916dcef72dc2", "m…
+[11] PASS 签名直传凭证成功 | {"code": 200, "msg": "操作成功", "data": {"fileId": "2137580422534569985", "size": 68, "sha256": "4b5c5c92cec3b23e6a294fc0eea43234ef5126c5a64f4c6c531ac8430ab0b844"}…
+[12] PASS FILE-002 确认上传凭证 READY
+[13] PASS 凭证 slx_file：biz_type=REMITTANCE_PROOF、is_private=1、sha256 已写
+
+---- 3. REMIT-002 提交汇款凭证 ----
+[14] PASS REMIT-002 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[15] PASS REMIT-002 缺少 Idempotency-Key 返回 400 | {"code": 400, "msg": "缺少幂等键 Idempotency-Key", "data": null}
+[16] PASS REMIT-002 缺少金额返回 400 | {"code": 400, "msg": "请填写汇款金额", "data": null}
+[17] PASS REMIT-002 金额非法返回 400 | {"code": 400, "msg": "汇款金额格式不正确（最多两位小数）", "data": null}
+[18] PASS REMIT-002 金额为 0 返回 400 | {"code": 400, "msg": "汇款金额须大于 0", "data": null}
+[19] PASS REMIT-002 金额超过两位小数返回 400 | {"code": 400, "msg": "汇款金额格式不正确（最多两位小数）", "data": null}
+[20] PASS REMIT-002 非 CNY 币种返回 400 | {"code": 400, "msg": "币种仅支持 CNY", "data": null}
+[21] PASS REMIT-002 汇款时间格式非法返回 400 | {"code": 400, "msg": "汇款时间格式不正确", "data": null}
+[22] PASS REMIT-002 汇款时间晚于当前返回 400 | {"code": 400, "msg": "汇款时间不能晚于当前时间", "data": null}
+[23] PASS REMIT-002 凭证文件不存在返回 400 | {"code": 400, "msg": "汇款凭证文件不存在", "data": null}
+[24] PASS REMIT-002 使用他人凭证文件返回 400 | {"code": 400, "msg": "汇款凭证文件不存在", "data": null}
+[25] PASS REMIT-002 提交成功：recordId/Money{amount=1000.50,currency=CNY}/remittedAt/submittedAt/status=PENDING/rejectReason=null | {"recordId": "2137580422886891522", "amount": {"amount": "1000.50", "currency": "CNY"}, "remittedAt": "2026-12-28T10:30:00+08:00", "submittedAt": "2026-12-29T00:04:21.797+08:00", "status": "PENDING", "rejectReason": null, "proofFileUrl": "http://127.0.0.1:8086/app/files/2137580422534569985/content?e…
+[26] PASS REMIT-002 返回 proofFileUrl 为短时签名 URL（含 expires/sig） | "http://127.0.0.1:8086/app/files/2137580422534569985/content?expires=1798474161&sig=6acf7aa2b6cab9c30a7229aa3085015d03196d11c46d2c65cd13669c9bf581c3"
+[27] PASS REMIT-002 落库：status=pending、amount=1000.50、currency=CNY、proof_file_id、recheck_required=0、review_round=0、sla_due_at 非空、user_id | "{'id': 2137580422886891522, 'tenant_id': '000000', 'user_id': 2137580416150839298, 'amount': Decimal('1000.50'), 'currency': 'CNY', 'remit_time': datetime.datetime(2026, 12, 28, 10, 30), 'proof_file_id': 2137580422534569985, 'status': 'pending', 'reject_reason': None, 'recheck_required': 0, 'first_r"
+[28] PASS REMIT-002 同一 Idempotency-Key 重试幂等：返回相同 recordId、DB 仅 1 条 | {"recordId": "2137580422886891522", "amount": {"amount": "1000.50", "currency": "CNY"}, "remittedAt": "2026-12-28T10:30:…
+[29] PASS REMIT-002 金额 50000 → Money 50000.00、recheck_required=1（≥5 万双人复核） | {"recordId": "2137580422979166209", "amount": {"amount": "50000.00", "currency": "CNY"}, "remittedAt": "2026-12-28T11:00:00+08:00", "submittedAt": "2026-12-29T00:04:21.819+08:00", …
+[30] PASS REMIT-002 金额 49999.99 → recheck_required=0（未达阈值） | {"recordId": "2137580423029497857", "amount": {"amount": "49999.99", "currency": "CNY"}, "remittedAt": "2026-12-27T09:00:00+08:00", "submittedAt": "2026-12-29T00:04:21.832+08:00", …
+
+---- 4. REMIT-003 我的汇款记录 ----
+[31] PASS REMIT-003 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[32] PASS REMIT-003 老师身份返回 40311 | {"code": 40311, "msg": "请先选择学生身份", "data": null}
+[33] PASS REMIT-003 用户2 无记录返回 items=[]、hasMore=false、nextCursor=null | {"items": [], "nextCursor": null, "hasMore": false}
+[34] PASS REMIT-003 用户1 全部记录 3 条，按提交时间倒序（rec3→rec2→rec1），hasMore=false
+[35] PASS REMIT-003 limit=2 分页：首两条 [rec3,rec2]、hasMore=true、nextCursor=2 | {"items": [{"recordId": "2137580423029497857", "amount": {"amount": "49999.99", "currency": "CNY"}, "remittedAt": "2026-12-27T09:00:00+08:00", "submittedAt": "2026-12-29T00:04:21.832+08:00", "status": "PENDING", "rejectR…
+[36] PASS REMIT-003 第二页 cursor=2：返回 [rec1]、hasMore=false、nextCursor=null | {"items": [{"recordId": "2137580422886891522", "amount": {"amount": "1000.50", "currency": "CNY"}, "remittedAt": "2026-12-28T10:30:00+08:00", "submittedAt": "20…
+[37] PASS REMIT-003 range=7d 返回 3 条
+[38] PASS REMIT-003 range=all 返回 3 条
+[39] PASS REMIT-003 非法 range 返回 400 | {"code": 400, "msg": "range 不合法（7d/30d/90d/1y/all）", "data": null}
+[40] PASS REMIT-003 非法 cursor 返回 400 | {"code": 400, "msg": "cursor 不合法", "data": null}
+
+---- 5. REMIT-004 汇款记录详情与状态 ----
+[41] PASS REMIT-004 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[42] PASS REMIT-004 查看他人记录返回 404 | {"code": 404, "msg": "汇款记录不存在", "data": null}
+[43] PASS REMIT-004 记录不存在返回 404 | {"code": 404, "msg": "汇款记录不存在", "data": null}
+[44] PASS REMIT-004 记录 id 非法返回 404 | {"code": 404, "msg": "汇款记录不存在", "data": null}
+[45] PASS REMIT-004 本人详情返回完整 RemittanceRecord：recordId/amount/remittedAt/submittedAt/status=PENDING/rejectReason/proofFileUrl | {"recordId": "2137580422886891522", "amount": {"amount": "1000.50", "currency": "CNY"}, "remittedAt": "2026-12-28T10:30:00+08:00", "submittedAt": "2026-12-29T00:04:21.797+08:00", "status": "PENDING", "rejectReason": null, "proofFileUrl": "http://127.0.0.1:8086…
+[46] PASS REMIT-004 DB rejected → status=REJECTED 且 rejectReason=凭证模糊无法辨认 | {"recordId": "2137580422886891522", "amount": {"amount": "1000.50", "currency": "CNY"}, "remittedAt": "2026-12-28T10:30:00+08:00", "submittedAt": "2026-12-29T00:04:21.797+08:00", "status": "REJECTED",…
+[47] PASS REMIT-004 DB confirmed → status=SUCCESS、rejectReason=null | {"recordId": "2137580422886891522", "amount": {"amount": "1000.50", "currency": "CNY"}, "remittedAt": "2026-12-28T10:30:00+08:00", "submittedAt": "2026-12-29T00:04:21.797+08:00", "status": "SUCCESS", …
+[48] PASS REMIT-004 DB pending_recheck → App status=PENDING
+
+---- 6. overview commonPayers 回显 ----
+[49] PASS REMIT-001 已有汇款记录后 commonPayers 返回最近 3 条（amount/currency/lastRemittedAt） | [{"amount": "49999.99", "currency": "CNY", "lastRemittedAt": "2026-12-27T09:00:00+08:00"}, {"amount": "50000.00", "currency": "CNY", "lastRemittedAt": "2026-12-28T11:00:00+08:00"}, {"amount": "1000.50", "currency": "CNY", "lastRemittedAt": "2026-12-28T10:30:00…
+
+---- 清理测试数据并复核基线 ----
+清理后基线: {'user': 18, 'remit': 0, 'account': 1, 'file': 0} 收款账户已恢复: True
+[50] PASS 清理后 DB 基线恢复（user/remit/account/file 计数一致）且默认收款账户字段恢复 | {"before": {"user": 18, "remit": 0, "account": 1, "file": 0}, "after": {"user": 18, "remit": 0, "account": 1, "file": 0}, "accountRestored": true}
+
+== 结果：50/50 通过，失败 0 项 ==

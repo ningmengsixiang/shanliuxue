@@ -1,0 +1,37 @@
+PASS HOTSPOT-GET {'code': 200, 'msg': '操作成功', 'data': {'items': [{'id': '9000000000000002601', 'title': '澳洲留学申请季开启', 'heatValue': '98.6万', 'topicId': '9000000000000001701', 'sort': 1, 'status': 'published'}, {'id': '9
+PASS HOTSPOT-SAVE {'code': 200, 'msg': '操作成功', 'data': {'items': [{'id': '9000000000000002601', 'title': '澳洲留学申请季开启', 'heatValue': '98.6万', 'topicId': '9000000000000001701', 'sort': 1, 'status': 'published'}, {'id': '9
+PASS HOTSPOT-SAVE validates title {'code': 40001, 'msg': '热点 title 不能为空', 'data': None}
+PASS HOTSPOT-RESTORE {'code': 200, 'msg': '操作成功', 'data': {'items': [{'id': '9000000000000002601', 'title': '澳洲留学申请季开启', 'heatValue': '98.6万', 'topicId': '9000000000000001701', 'sort': 1, 'status': 'published'}, {'id': '9
+PASS POST-LIST {'total': 3, 'rows': [{'postId': '990001', 'author': {'userId': '9000000000000000301', 'nickname': '林同学', 'avatarUrl': None, 'phoneMasked': '138****0002'}, 'tit
+PASS POST-LIST filter {'total': 1, 'rows': [{'postId': '990001', 'author': {'userId': '9000000000000000301', 'nickname': '林同学', 'avatarUrl': None, 'phoneMasked': '138****0002'}, 'tit
+PASS POST-GET detail {'code': 200, 'msg': '操作成功', 'data': {'postId': '990001', 'author': {'userId': '9000000000000000301', 'nickname': '林同学', 'avatarUrl': None, 'phoneMasked': '138****0002'}, 'title': 
+PASS POST-MODERATE take_down {'code': 200, 'msg': '操作成功', 'data': {'postId': '990001', 'status': 'offline', 'reviewStatus': 'taken_down', 'reviewLogId': '2137586879250321410', 'operatedAt': '2026-12-29T00:30:01.113+08:00'}}
+PASS POST-MODERATE expected conflict 40901 {'code': 40901, 'msg': '审核状态已变化，请刷新后重试', 'data': None}
+PASS POST-MODERATE restore {'code': 200, 'msg': '操作成功', 'data': {'postId': '990001', 'status': 'published', 'reviewStatus': 'restored', 'reviewLogId': '2137586879300653058', 'operatedAt': '2026-12-29T00:30:01.125+08:00'}}
+PASS POST-FEATURE true {'code': 200, 'msg': '操作成功', 'data': {'postId': '990001', 'isFeatured': True, 'updatedAt': '2026-12-29T00:30:01.133+08:00'}}
+PASS POST-FEATURE false {'code': 200, 'msg': '操作成功', 'data': {'postId': '990001', 'isFeatured': False, 'updatedAt': '2026-12-29T00:30:01.139+08:00'}}
+PASS POST-BATCH-MODERATE {'code': 200, 'msg': '操作成功', 'data': {'total': 1, 'succeeded': 1, 'failed': 0, 'results': [{'postId': '990001', 'success': True, 'reviewStatus': 'passed', 'reviewLogId': '2137586879380344834', 'errorC
+PASS POST-BATCH duplicate rejected {'code': 40001, 'msg': 'postIds 不允许重复', 'data': None}
+PASS COMMENT-LIST {'total': 1, 'rows': [{'commentId': '990002', 'postId': '990001', 'postTitle': 'EVD-018 测试帖', 'author': {'userId': '9000000000000000301', 'nickname': '林同学', 'av
+PASS COMMENT-MODERATE {'code': 200, 'msg': '操作成功', 'data': {'commentId': '990002', 'status': 'offline', 'reviewStatus': 'taken_down', 'reviewLogId': '2137586879443259393', 'operatedAt': '2026-12-29T00:30:01.159+08:00'}}
+PASS DISCUSSION-LIST {'total': 1, 'rows': [{'discussionId': '990003', 'universityId': '9000000000000000101', 'universityName': '墨尔本大学', 'author': {'userId': '9000000000000000301', '
+PASS DISCUSSION-MODERATE {'code': 200, 'msg': '操作成功', 'data': {'discussionId': '990003', 'status': 'published', 'reviewStatus': 'passed', 'reviewLogId': '2137586879485202434', 'operatedAt': '2026-12-29T00:30:01.169+08:00'}}
+PASS SENSITIVE-LIST {'total': 0, 'rows': [], 'code': 200, 'msg': '查询成功'}
+PASS SENSITIVE-CREATE {'code': 200, 'msg': '操作成功', 'data': {'wordId': '2137586879594254337', 'word': 'EVD018测试词', 'level': 'block', 'category': 'test', 'status': 'enabled', 'createdBy': '1', 'createdAt': '2026-12-29T00:30:
+PASS SENSITIVE-CREATE duplicate 40903 {'code': 40903, 'msg': '敏感词已存在', 'data': None}
+PASS SENSITIVE-GET {'code': 200, 'msg': '操作成功', 'data': {'wordId': '2137586879594254337', 'word': 'EVD018测试词', 'level': 'block', 'category': 'test', 'status': 'enabled', 'createdBy': '1', 'createdAt': '2026-12-29T00:30:
+PASS SENSITIVE-UPDATE {'code': 200, 'msg': '操作成功', 'data': {'wordId': '2137586879594254337', 'word': 'EVD018测试词', 'level': 'review', 'category': 'test', 'status': 'disabled', 'createdBy': '1', 'createdAt': '2026-12-29T00:3
+PASS SENSITIVE-IMPORT skip {'code': 200, 'msg': '操作成功', 'data': {'total': 3, 'inserted': 1, 'updated': 0, 'skipped': 1, 'failed': 1, 'errors': [{'rowNo': 3, 'word': '', 'message': 'word 必填且不超过 100 字'}]}}
+PASS SENSITIVE-IMPORT overwrite {'code': 200, 'msg': '操作成功', 'data': {'total': 1, 'inserted': 0, 'updated': 1, 'skipped': 0, 'failed': 0, 'errors': []}}
+PASS SENSITIVE-DELETE {'code': 200, 'msg': '操作成功', 'data': {'wordId': '2137586879594254337', 'deleted': True}}
+PASS SENSITIVE-GET 404 after delete {'code': 40401, 'msg': '敏感词不存在', 'data': None}
+PASS REPORT-LIST {'total': 1, 'rows': [{'reportId': '990004', 'targetType': 'post', 'targetId': '990001', 'targetSummary': 'EVD-018 测试帖', 'reporter': {'userId': '900000000000000
+PASS REPORT-GET {'code': 200, 'msg': '操作成功', 'data': {'reportId': '990004', 'targetType': 'post', 'targetId': '990001', 'targetSummary': 'EVD-018 测试帖', 'reporter': {'userId': '9000000000000000301', 'nickname': '林同学',
+PASS REPORT-HANDLE valid {'code': 200, 'msg': '操作成功', 'data': {'reportId': '990004', 'status': 'valid', 'handledAt': '2026-12-29T00:30:01.276+08:00', 'handlerId': '1', 'linkedResult': {'targetType': 'post', 'targetId': '99000
+PASS REPORT-HANDLE twice 40901 {'code': 40901, 'msg': '举报单已处理', 'data': None}
+PASS APPEAL-LIST {'total': 1, 'rows': [{'appealId': '990005', 'contentType': 'post', 'contentId': '990001', 'contentSummary': 'EVD-018 测试帖', 'appellant': {'userId': '90000000000
+PASS APPEAL-REVIEW approve {'code': 200, 'msg': '操作成功', 'data': {'appealId': '990005', 'status': 'approved', 'reviewerId': '1', 'reviewedAt': '2026-12-29T00:30:01.318+08:00', 'contentStatus': 'restored'}}
+PASS APPEAL-REVIEW twice 40901 {'code': 40901, 'msg': '申诉单已复核', 'data': None}
+PASS CLEANUP baseline (0, 0, 0)
+
+RESULT 35/35 PASS

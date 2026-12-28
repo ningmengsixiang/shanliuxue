@@ -1,0 +1,92 @@
+== EVD-009 文件上传闭环自验 BASE=http://127.0.0.1:8086 ==
+App 测试用户 13998350381 userId=2137062506940633089
+管理端 admin 登录成功，userId=1
+
+---- 1. App FILE-001 获取上传凭证（POST /app/files/upload-url）----
+[01] PASS FILE-001 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[02] PASS FILE-001 缺 purpose 返回 40001 | {"code": 40001, "msg": "purpose 不能为空", "data": null}
+[03] PASS FILE-001 非法 purpose 返回 40001 | {"code": 40001, "msg": "purpose 不合法：BAD_PURPOSE", "data": null}
+[04] PASS FILE-001 缺 contentType 返回 40001 | {"code": 40001, "msg": "contentType 不能为空", "data": null}
+[05] PASS FILE-001 缺 fileSize 返回 40001 | {"code": 40001, "msg": "fileSize 不能为空", "data": null}
+[06] PASS FILE-001 STUDENT_CERT_FRONT 传 application/pdf 返回 40002 | {"code": 40002, "msg": "该用途不支持此文件类型：application/pdf", "data": null}
+[07] PASS FILE-001 AVATAR 超 2MB 上限返回 40002 | {"code": 40002, "msg": "文件大小超过上限（2MB）", "data": null}
+[08] PASS FILE-001 合法申请返回 fileId/uploadUrl(PUT, expires+sig)/method=PUT/headers.Content-Type/expiresAt | {"fileId": "2137062507569778690", "uploadUrl": "http://127.0.0.1:8086/app/files/2137062507569778690/content?expires=1798350981&sig=59af5429723031d7a834cc49f319bcedd7704b943811e0bfaf6afb479cdd60b9", "method": "PUT", "headers": {"Content-Type": "image/png"}, "ex…
+[09] PASS FILE-001 落库 slx_file：AVATAR is_private=0、sha256 为空（未上传）、mime/size 与申请一致 | {'id': 2137062507569778690, 'is_private': 0, 'sha256': None, 'mime': 'image/png', 'size': 987, 'biz_type': 'AVATAR'}
+
+---- 2. App 签名直传（PUT /app/files/{id}/content）----
+[10] PASS PUT 无 expires/sig 返回 40002 | {"code": 40002, "msg": "上传地址无效或已过期", "data": null}
+[11] PASS PUT 伪造 sig 返回 40002 | {"code": 40002, "msg": "上传地址无效或已过期", "data": null}
+[12] PASS PUT 过期签名返回 40002 | {"code": 40002, "msg": "上传地址无效或已过期", "data": null}
+[13] PASS PUT Content-Type 与申请不一致（image/jpeg）返回 40002 | {"code": 40002, "msg": "Content-Type 与申请不一致（申请 image/png，实际 image/jpeg）", "data": null}
+[14] PASS PUT 实际字节少于声明返回 40002，未落盘且 sha256 仍为空 | {"code": 40002, "msg": "文件大小与申请不一致（声明 1003 字节，实际 987 字节）", "data": null}
+[15] PASS PUT 实际字节超过声明返回 40002（流式截断，不落盘） | {"code": 40002, "msg": "文件大小超过声明（10 字节）", "data": null}
+
+---- 3. App FILE-002 确认上传（POST /app/files/{id}/complete）----
+[16] PASS 未 PUT 即 complete 返回 40002（文件尚未上传完成） | {"code": 40002, "msg": "文件尚未上传完成", "data": null}
+[17] PASS PUT 合法签名直传成功：返回 size 与 sha256 与实际一致 | {"code": 200, "msg": "操作成功", "data": {"fileId": "2137062507569778690", "size": 987, "sha256": "742825a4cdef93806a4acadc83445fc109777257c83cecffc6710536d3b937c8"}}
+[18] PASS 直传成功后 slx_file.sha256 已写入 | {'sha256': '742825a4cdef93806a4acadc83445fc109777257c83cecffc6710536d3b937c8'}
+[19] PASS 已完成文件再次 PUT 返回 40901（不可覆盖） | {"code": 40901, "msg": "文件已上传完成，不可覆盖", "data": null}
+[20] PASS complete checksum 格式非法返回 40001 | {"code": 40001, "msg": "checksum 必须为 64 位十六进制 SHA-256", "data": null}
+[21] PASS complete checksum 不符返回 40002 | {"code": 40002, "msg": "文件校验和不一致", "data": null}
+[22] PASS complete 正确 checksum 返回 READY | {"code": 200, "msg": "操作成功", "data": {"fileId": "2137062507569778690", "status": "READY"}}
+[23] PASS 重复 complete 幂等返回 READY | {"code": 200, "msg": "操作成功", "data": {"fileId": "2137062507569778690", "status": "READY"}}
+[24] PASS complete 不存在 fileId 返回 40401 | {"code": 40401, "msg": "文件不存在", "data": null}
+
+---- 4. App 文件读取与私有文件保护（GET /app/files/{id}/content）----
+[25] PASS 公开文件（AVATAR）无签名直读 200 且字节一致 | status=200 len=987
+[26] PASS STUDENT_CERT_FRONT 落库 is_private=1（敏感用途） | {'is_private': 1}
+[27] PASS 私有证件签名 PUT 成功 | {"code": 200, "msg": "操作成功", "data": {"fileId": "2137062507750133761", "size": 942, "sha256": "f28f484adccd5bd9b73dc8602b0df34072ceb62d5e32b…
+[28] PASS 私有证件 complete READY | {"code": 200, "msg": "操作成功", "data": {"fileId": "2137062507750133761", "status": "READY"}}
+[29] PASS 私有文件无签名 GET 返回 40301 | {"code": 40301, "msg": "预览地址无效或已过期", "data": null}
+[30] PASS 私有文件伪造签名 GET 返回 40301 | {"code": 40301, "msg": "预览地址无效或已过期", "data": null}
+[31] PASS 私有文件有效 GET 签名直读 200 且字节一致 | status=200 len=942
+[32] PASS 他人 fileId complete 返回 40401 | {"code": 40401, "msg": "文件不存在", "data": null}
+
+---- 5. App 业务 URL 解析（头像 / 名师头像 / offer 凭证）----
+[33] PASS PATCH /app/me 绑定头像后返回 UserSummary.avatarUrl 为公开直读 URL | avatarUrl=http://127.0.0.1:8086/app/files/2137062507569778690/content
+[34] PASS GET /app/me/summary user.avatarUrl 回显头像公开 URL | avatarUrl=http://127.0.0.1:8086/app/files/2137062507569778690/content
+[35] PASS avatarUrl 直接 GET 200 且字节一致 | status=200 len=987
+[36] PASS GET /app/teachers 列表：陈立 avatarUrl 回显公开 URL | avatarUrl=http://127.0.0.1:8086/app/files/2137062507569778690/content
+[37] PASS OFFER_PROOF 上传 + complete READY | {"code": 200, "msg": "操作成功", "data": {"fileId": "2137062507989209090", "status": "READY"}}
+[38] PASS GET /app/teachers/{陈立} offers[].imageUrl 为带 expires+sig 的签名 URL | http://127.0.0.1:8086/app/files/2137062507989209090/content?expires=1798350681&sig=84bb029464de103efbe87996a7c57d4cdeb888c223e46189934578b27d9ab511
+[39] PASS offer 凭证签名 URL 直读 200 且字节一致 | status=200 len=942
+
+---- 6. 管理端 FILE-UPLOAD-TOKEN（POST /shlx/files/upload-token）----
+[40] PASS 管理端 upload-token 未登录被拒（401/40101） | {"code": 40101, "msg": "未登录或令牌无效", "data": null}
+[41] PASS 管理端 upload-token 缺 fileName 返回 40001 | {"code": 40001, "msg": "fileName 不能为空", "data": null}
+[42] PASS 管理端 upload-token 类型不支持返回 70002 | {"code": 70002, "msg": "不支持的文件类型：application/x-msdownload", "data": null}
+[43] PASS 管理端 upload-token 超 500MB 返回 70001 | {"code": 70001, "msg": "文件大小超过上限（500MB）", "data": null}
+[44] PASS 管理端 upload-token 非法 sha256 返回 40001 | {"code": 40001, "msg": "sha256 必须为 64 位十六进制", "data": null}
+[45] PASS 管理端 upload-token 合法返回 fileId/uploadUrl(含 &sha256=)/method=PUT/headers/expiresAt | {"fileId": "2137062508173758465", "uploadUrl": "http://127.0.0.1:8086/shlx/files/2137062508173758465/content?expires=1798350981&sig=2a794c77d86de79d5e77c3958160eac85d50df3875c3ad750b0c7e028e004b95&sha256=cdc2eb5ee36807d86994238e1e790b9c15a8244ce485a4f471f3dc350d27336d", "method":…
+[46] PASS 管理端 uploadUrl 直传成功：sha256 与声明一致 | {"code": 200, "msg": "操作成功", "data": {"fileId": "2137062508173758465", "size": 977, "sha256": "cdc2eb5ee36807d86994238e1e790b9c15a8244ce485a4f471f3dc350d27336d"}}
+[47] PASS 管理端直传 sha256 与声明不符返回 40002 且不落盘 | {"code": 40002, "msg": "文件校验和不一致", "data": null}
+
+---- 7. 管理端 FILE-PREVIEW（GET /shlx/files/{id}/preview）----
+[48] PASS preview 不存在文件返回 40401 | {"code": 40401, "msg": "文件不存在", "data": null}
+[49] PASS preview 未上传完成的文件返回 40002 | {"code": 40002, "msg": "文件尚未上传完成，无法预览", "data": null}
+[50] PASS 公开文件 preview 无需 X-Sensitive-Token 返回 200：isPrivate=false、previewUrl 带 expires/sig/wm、expiresInSeconds=300 | {"fileId": "2137062508173758465", "fileName": "EVD009-lecture-cover.png", "mime": "image/png", "isPrivate": false, "previewUrl": "http://127.0.0.1:8086/shlx/files/2137062508173758465/content?expires=1798350681&sig=d46d3584710c2d8d428b90b72531e35f191fc0dd1812deccffd9fc7c7c65ebf2&wm=admin+2026-12-27+1…
+[51] PASS 公开文件 previewUrl 直读 200 图片带水印（字节与原始不同） | status=200 orig=977 wm=2256
+[52] PASS 公开文件预览不写敏感访问日志 | cnt=0
+[53] PASS 管理端私有文件直传成功 | {"code":200,"msg":"操作成功","data":{"fileId":"2137062508320559105","size":942,"sha256":"f28f484adccd5bd9b73dc8602b0
+[54] PASS 私有文件无 X-Sensitive-Token 返回 40103 | {"code": 40103, "msg": "敏感文件预览需要二次验证（X-Sensitive-Token）", "data": null}
+[55] PASS 私有文件错误 X-Sensitive-Token 返回 40103 | {"code": 40103, "msg": "敏感验证令牌无效或已过期", "data": null}
+[56] PASS 注入 redis 会话令牌后带 X-Sensitive-Token 返回 200：isPrivate=true、watermarkText=admin+时间、expiresInSeconds=300 | {"fileId": "2137062508320559105", "fileName": "EVD009-private-proof.png", "mime": "image/png", "isPrivate": true, "previewUrl": "http://127.0.0.1:8086/shlx/files/2137062508320559105/content?expires=1798350681&sig=baa8e783be405785fa8db53e44b38b8731c61c63df7576c973c6a1d49d4ecda0&wm=admin+2026-12-27+13…
+[57] PASS 私有文件预览写 slx_sensitive_access_log：scene=FILE_PREVIEW、biz_type=slx_file、operator_id=create_by=admin、ip 非空 | {'operator_id': 1, 'scene': 'FILE_PREVIEW', 'biz_type': 'slx_file', 'biz_id': 2137062508320559105, 'fields': 'previewUrl', 'reason': '管理端预览私有文件', 'ip': '127.0.0.1', 'create_by': 1}
+[58] PASS 私有文件 previewUrl 直读 200 图片带水印（字节与原始不同且非空） | status=200 orig=942 wm=1979
+[59] PASS 私有文件 previewUrl 篡改签名返回 40301 | {"code": 40301, "msg": "预览地址无效或已过期", "data": null}
+
+---- 8. 管理端上传封面 → App /app/home 回显（lecture.cover_file_id / global_case.cover_file_id）----
+[60] PASS /app/home lectures[].coverUrl 回显管理端上传封面的 App 公开直读 URL | coverUrl=http://127.0.0.1:8086/app/files/2137062508173758465/content
+[61] PASS /app/home recommended_cases[].coverUrl 回显管理端上传封面的 App 公开直读 URL | coverUrl=http://127.0.0.1:8086/app/files/2137062508173758465/content
+[62] PASS 管理端上传的公开封面经 App 直读 URL 200 且字节一致（无需令牌） | status=200 len=977
+[63] PASS 恢复 cover_file_id=null 后 /app/home coverUrl 回到 null | coverUrl=None
+
+== EVD-009 断言合计 63 条，FAIL=0 ==
+
+---- 清理后数据库基线复核 ----
+slx_file 剩余: 0
+slx_sensitive_access_log 剩余: 0
+slx_lecture cover_file_id: None
+slx_global_case cover_file_id: None
+offer 1201 proof_file_id: None
+teacher 陈立 avatar_file_id: None

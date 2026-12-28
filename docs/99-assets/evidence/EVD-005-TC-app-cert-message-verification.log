@@ -1,0 +1,90 @@
+== EVD-005 App 实名认证→管理端审核→预约→站内信 全链路验证 @ 2026-12-27T10:54:05.388261+08:00 base=http://127.0.0.1:8086 ==
+
+--- S6 新号登录 → 身份选择 → 资料/设置/我的聚合 ---
+新用户手机号(随机): 13800009441
+[01] PASS 新号登录成功 isNewUser=true，identity=null，cert=NONE | {"userId": "2137019156438974465", "nickname": "闪友9441", "avatarUrl": null, "identity": null, "studentCertStatus": "NONE", "teacherCertStatus": "NONE", "followerCount": 0, "followin…
+[02] PASS GET /app/me/summary：未选身份/未实名/未读 0/积分 0 | {"user": {"userId": "2137019156438974465", "nickname": "闪友9441", "avatarUrl": null, "identity": null, "studentCertStatus": "NONE", "teacherCertStatus": "NONE", "followerCount": 0, "followingCount": 0, "pointsBalance": 0, "bio": null, "phoneMasked": "138****944…
+[03] PASS summary.features 返回 4 个功能开关 | {"rate_test": true, "teacher_booking": true, "ai_qa": true, "community": true}
+[04] PASS PUT /app/me/identity confirm=false 被拒（400） | {"code": 400, "msg": "请确认切换身份", "data": null}
+[05] PASS PUT /app/me/identity 非法枚举被拒（400） | {"code": 400, "msg": "身份类型不合法", "data": null}
+[06] PASS 首次选择身份 UNDERGRADUATE 成功 | {"userId": "2137019156438974465", "nickname": "闪友9441", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStatus": "NONE", "teacherCertStatus": "NONE"…
+[07] PASS 切换身份 EDUCATOR 成功（切换不清数据） | {"userId": "2137019156438974465", "nickname": "闪友9441", "avatarUrl": null, "identity": "EDUCATOR", "studentCertStatus": "NONE", "teacherCertStatus": "NONE", "fo…
+[08] PASS 切回 UNDERGRADUATE 成功 | {"userId": "2137019156438974465", "nickname": "闪友9441", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStat…
+[09] PASS PATCH /app/me 改昵称/签名/邮箱成功且邮箱掩码 m***@example.com | {"userId": "2137019156438974465", "nickname": "猛爷测试号", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStatus": "NONE", "teacherCertStatus": "NONE", "followerCount": 0, "followingCount": 0, "pointsBalance": 0…
+[10] PASS PATCH /app/me 空昵称被拒（400） | {"code": 400, "msg": "昵称不能为空", "data": null}
+[11] PASS PATCH /app/me 昵称>32 被拒（400） | {"code": 400, "msg": "昵称不能超过 32 个字符", "data": null}
+[12] PASS PATCH /app/me 非法邮箱被拒（400） | {"code": 400, "msg": "邮箱格式不正确", "data": null}
+[13] PASS GET /app/me/settings 默认：个性化开/记住登录开/未设支付密码/手机掩码 | {"personalizationEnabled": true, "rememberLogin": true, "paymentPasswordSet": false, "phoneMasked": "138****9441", "email": "mengye@example.com"}
+[14] PASS PATCH /app/me/settings 关闭个性化推荐/记住登录生效 | {"personalizationEnabled": false, "rememberLogin": false, "paymentPasswordSet": false, "phoneMasked": "138****9441", "email": "mengye@example.com"}
+[15] PASS 重新 GET /app/me/settings 读回 false/false | {"personalizationEnabled": false, "rememberLogin": false, "paymentPasswordSet": false, "phoneMasked": "138****9441", "email": "mengye@example.com"}
+
+--- S7 学生实名认证：OCR 未接入 → 提交 → 幂等 → 待审核 ---
+[16] PASS GET /app/certifications/student 初始 NONE | {"status": "NONE", "rejectReason": null, "submittedAt": null, "reviewedAt": null, "nameMasked": null, "idNoMasked": null, "validUntil": null}
+[17] PASS POST /app/certifications/student/ocr 未接入返回明确错误（50301，不伪造识别结果） | {"code": 50301, "msg": "OCR 服务未接入，请手动填写证件信息", "data": null}
+[18] PASS OCR side 非法被拒（400） | {"code": 400, "msg": "身份证面别不合法", "data": null}
+[19] PASS 缺少 Idempotency-Key 请求头被拒（400） | {"code": 400, "msg": "缺少 Idempotency-Key 请求头", "data": null}
+[20] PASS ocrConfirmed=false 被拒（400） | {"code": 400, "msg": "请先确认 OCR 识别信息", "data": null}
+[21] PASS 证件号格式非法被拒（400） | {"code": 400, "msg": "证件号格式不正确", "data": null}
+[22] PASS 提交实名认证成功 status=PENDING 且有 submittedAt | {"status": "PENDING", "submittedAt": "2026-12-27T10:54:06.033+08:00"}
+[23] PASS 同一 Idempotency-Key 重放返回首次结果（submittedAt 一致） | {"status": "PENDING", "submittedAt": "2026-12-27T10:54:06.033+08:00"}
+[24] PASS 审核中重复提交（不同 key）被拒（400） | {"code": 400, "msg": "实名认证审核中，请耐心等待", "data": null}
+[25] PASS GET 认证状态 PENDING + 姓名掩码 王** + 证件号掩码 110***********751X | {"status": "PENDING", "rejectReason": null, "submittedAt": "2026-12-27T10:54:06.033+08:00", "reviewedAt": null, "nameMasked": "王**", "idNoMasked": "110***********751X", "validUntil": null}
+[26] PASS 站内信：提交实名后生成 1 条 SYSTEM 未读消息「实名认证已提交」 | [{"messageId": "2137019158901030913", "type": "SYSTEM", "title": "实名认证已提交", "subtitle": "平台将在 1 个工作日内完成审核", "body": "你的实名认证资料已提交，审核结果将通过消息通知你。", "read": false, "createdAt": "2026-12-27T10:54:06.036+08:00", "relatedType":…
+[27] PASS 未读汇总 total=1 / byType.SYSTEM=1 / hasUnread=true | {"total": 1, "byType": {"SYSTEM": 1}, "hasUnread": true}
+[28] PASS 审核中（未通过）预约仍被实名门禁拦截（40312） | {"code": 40312, "msg": "预约名师咨询需先完成实名认证", "data": null}
+
+--- S8 管理端：加密登录 → 学生实名列表/详情 → 驳回 → App 重提 → 通过 ---
+[29] PASS 管理端 admin 加密登录成功（验证码+加密体） | "操作成功"
+[30] PASS 管理端待审核列表（userId 过滤）返回 1 条：pending/attemptNo=1/掩码姓名/idNoMasked/无明文 | [{"certId": "2137019158888448002", "userId": "2137019156438974465", "userNickname": "猛爷测试号", "userAvatarUrl": null, "realNameMasked": "王**", "idNoMasked": "110***********751X", "status": "pending", "attemptNo": 1, "submittedAt": "2026-12-27T10:54:06.033+08:00"…
+[31] PASS 管理端详情：未带敏感令牌只回掩码（realName/idNo 为 null），含 ocrResultJson/idFrontFileId | {"certId": "2137019158888448002", "userId": "2137019156438974465", "userNickname": "猛爷测试号", "userAvatarUrl": null, "realNameMasked": "王**", "idNoMasked": "110***********751X", "status": "pending", "attemptNo": 1, "submittedAt": "2026-12-27T10:54:06.033+08:00", "reviewedAt": null,…
+[32] PASS 管理端驳回缺少 rejectCode/rejectReason 被拒（40001） | {"code": 40001, "msg": "驳回时必须填写驳回原因编码 rejectCode", "data": null}
+[33] PASS 管理端驳回成功：status=rejected，userCertStatus=rejected，返回 reviewerId/reviewedAt | {"certId": "2137019158888448002", "status": "rejected", "reviewedAt": "2026-12-27T10:54:06.787423+08:00", "reviewerId": "1", "rejectCode": "PHOTO_BLUR", "rejectReason": "身份证照片不清晰", "userCertStatus": "rejected"}
+[34] PASS App 状态变为 REJECTED 且展示驳回原因 | {"status": "REJECTED", "rejectReason": "身份证照片不清晰", "submittedAt": "2026-12-27T10:54:06.033+08:00", "reviewedAt": "2026-12-27T10:54:06.787+08:00", "nameMasked": "王**", "idNoMasked": "110***********751X…
+[35] PASS App 收到「实名认证已驳回」站内信（SYSTEM，未读 2 条） | ["实名认证已驳回", "实名认证已提交"]
+[36] PASS 未读汇总 total=2 | {"total": 2, "byType": {"SYSTEM": 2}, "hasUnread": true}
+[37] PASS 驳回后重新提交成功（attempt_no 递增） | {"status": "PENDING", "submittedAt": "2026-12-27T10:54:06.802+08:00"}
+[38] PASS 重提后生成新记录 attemptNo=2 且与首次 certId 不同 | [{"certId": "2137019162118062081", "userId": "2137019156438974465", "userNickname": "猛爷测试号", "userAvatarUrl": null, "realNameMasked": "王**", "idNoMasked": "110***********751X", "status": "pending", "a…
+[39] PASS 管理端审核通过：status=approved，userCertStatus=approved | {"certId": "2137019162118062081", "status": "approved", "reviewedAt": "2026-12-27T10:54:06.819468+08:00", "reviewerId": "1", "rejectCode": null, "rejectReason": null, "userCertStatus": "approved"}
+[40] PASS 同一认证已审后再次审核被拒（40901） | {"code": 40901, "msg": "该实名认证已审核，不能重复审核", "data": null}
+[41] PASS App 状态变为 APPROVED 且有 reviewedAt | {"status": "APPROVED", "rejectReason": null, "submittedAt": "2026-12-27T10:54:06.803+08:00", "reviewedAt": "2026-12-27T10:54:06.821+08:00", "nameMasked": "王**", "idNoMasked": "110***********751X", "va…
+[42] PASS 我的聚合：studentCertStatus=APPROVED，unreadCount=4（提交/驳回/重提/通过） | {"unreadCount": 4, "studentCertStatus": "APPROVED"}
+[43] PASS 消息中心含「实名认证已通过」共 4 条 | ["实名认证已通过", "实名认证已提交", "实名认证已驳回", "实名认证已提交"]
+
+--- S9 审核通过后预约 → 老师端接受/完成/拒绝 → 学生取消 → 站内信 ---
+[44] PASS 实名通过后提交预约成功（pending） | {"appointmentId": "29", "teacherId": "9000000000000000201", "teacherName": "陈立", "teacherAvatarUrl": null, "studentId": "2137019156438974465", "studentName": "猛…
+[45] PASS 再提交两条预约（取消/拒绝用例） | 29,30,31
+[46] PASS 老师收到 3 条「新的预约申请」站内信（APPOINTMENT 类，relatedId=预约 ID） | ["30", "29", "27", "26", "31", "28"]
+[47] PASS 老师接受预约 A | "操作成功"
+[48] PASS 老师完成预约 A | "操作成功"
+[49] PASS 学生取消预约 B（pending 可取消） | "操作成功"
+[50] PASS 老师拒绝预约 C | "操作成功"
+[51] PASS 老师收到「学生取消了预约」站内信（relatedId=预约 B） | [{"messageId": "2137019162650738690", "type": "APPOINTMENT", "title": "学生取消了预约", "subtitle": "预约 30 已被学生取消", "body": "该预约在老师响应前被学生取消，无需处理。", "read": false, "createdAt": "2026-12-27…
+[52] PASS 学生收到 3 条预约站内信：已接受/已完成（A）、未接受+拒绝原因（C） | ["老师未接受预约", "咨询已完成", "老师已接受预约"]
+
+--- S10 消息已读 / 全部已读 / 越权 ---
+[53] PASS 学生未读汇总：APPOINTMENT=3，SYSTEM=4，total=7，hasUnread=true | {"total": 7, "byType": {"SYSTEM": 4, "APPOINTMENT": 3}, "hasUnread": true}
+[54] PASS 单条标记已读成功（success=true） | {"success": true}
+[55] PASS 单条已读后未读 total=6，APPOINTMENT=2 | {"total": 6, "byType": {"SYSTEM": 4, "APPOINTMENT": 2}, "hasUnread": true}
+[56] PASS 学生读取老师消息被拒（404，越权隔离） | {"code": 404, "msg": "消息不存在", "data": null}
+[57] PASS 不存在的消息标记已读返回 404 | {"code": 404, "msg": "消息不存在", "data": null}
+[58] PASS 按类型全部已读（APPOINTMENT）成功 | {"success": true, "message": "已标记 2 条消息为已读"}
+[59] PASS 按类型已读后只剩 SYSTEM=4 | {"total": 4, "byType": {"SYSTEM": 4}, "hasUnread": true}
+[60] PASS 全部标为已读成功 | {"success": true, "message": "已标记 4 条消息为已读"}
+[61] PASS 全部已读后未读 total=0 hasUnread=false | {"total": 0, "byType": {}, "hasUnread": false}
+[62] PASS 我的聚合 unreadCount 同步为 0 | {"unreadCount": 0}
+[63] PASS 非法消息类型被拒（400） | {"code": 400, "msg": "消息类型不合法", "data": null}
+[64] PASS 分页：limit=1 返回 1 条 hasMore=true nextCursor=1 total=3 | {"hasMore": true, "nextCursor": "1", "total": 3}
+[65] PASS 未登录访问消息列表返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+
+== 汇总：断言 65 条，失败 0 条 ==
+ALL PASS
+
+== DB 复核（EVD-005）==
+最新测试用户: {'id': 2137019156438974465, 'nickname': '猛爷测试号', 'identity': 'undergraduate', 'cert_status': 'approved', 'recommend_switch': 1}
+  cert: {'id': 2137019158888448002, 'status': 'rejected', 'attempt_no': 1, 'real_name': '王小明', 'id_no_mask': '110***********751X', 'cipher_len': 46, 'hash_len': 64, 'reject_code': 'PHOTO_BLUR', 'reject_reason': '身份证照片不清晰', 'reviewed_by': 1, 'has_reviewed_at': 1, 'ocr_result_json': '{"source": "app", "validFrom": "2020-01-01", "validUntil": "2030-01-01", "ocrConfirmed": true}'}
+  cert: {'id': 2137019162118062081, 'status': 'approved', 'attempt_no': 2, 'real_name': '王小明', 'id_no_mask': '110***********751X', 'cipher_len': 46, 'hash_len': 64, 'reject_code': None, 'reject_reason': None, 'reviewed_by': 1, 'has_reviewed_at': 1, 'ocr_result_json': '{"source": "app", "validFrom": "2020-01-01", "validUntil": "2030-01-01", "ocrConfirmed": true}'}
+  cipher 含明文证件号? False
+学生消息分布: [{'category': 'SYSTEM', 'is_read': 1, 'n': 4}, {'category': 'APPOINTMENT', 'is_read': 1, 'n': 3}]
+老师(陈立)消息分布: [{'template_code': 'APPT_SUBMITTED', 'n': 6, 'unread': Decimal('6')}, {'template_code': 'APPT_CANCELLED', 'n': 2, 'unread': Decimal('2')}]
+学生预约: [{'id': 29, 'status': 'completed', 'reason': None}, {'id': 30, 'status': 'cancelled', 'reason': None}, {'id': 31, 'status': 'rejected', 'reason': '名额已满'}]
+DB 复核完成

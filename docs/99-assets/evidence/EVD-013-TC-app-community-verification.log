@@ -1,0 +1,109 @@
+== EVD-013 App 社区（S10 13 个 op）自验 BASE=http://127.0.0.1:8086 ==
+清理前基线: {'user': 18, 'post': 2, 'comment': 0, 'report': 0, 'appeal': 0, 'topic_browse': 120, 'topic_post': 1, 'hot_spot': 3}
+测试用户1 uid=2137576253106982914 nick=闪友2867；测试用户2 uid=2137576259167752194 nick=闪友2869
+
+---- 1. 城市 / 热点（COMM-008/011）----
+[01] PASS COMM-008 城市定位页（游客）：热门城市 7 个、字母索引 23 城含拼音、currentCity=null | {"currentCity": null, "hotCities": ["北京", "上海", "广州", "深圳", "香港", "墨尔本", "悉尼"], "cities": [{"name": "北京", "pinyin": "beijing"}, {"name": "上海", "pinyin": "shanghai"}, {"name": "广州", "pinyin": "guangzhou"}, {"name": "深圳", "pinyin": "shenzhen"}, {"name": "杭州", "p…
+[02] PASS COMM-011 热点与热搜（游客）：hotSearches 含热搜词（含墨尔本/悉尼/香港/哥伦比亚等）；hotSpots 3 条（title/heat/topicId） | {"hotSearches": ["墨尔本大学", "澳洲留学", "留学礼包", "悉尼大学", "申请经验", "香港大学", "哥伦比亚大学", "教育学硕士"], "hotSpots": [{"title": "澳洲留学申请季开启", "heat": "98.6万", "topicId": "9000000000000001701"}, {"title": "QS 2026 排名发布", "heat": "76.2万", "topicId": "9000000000000001702"}, {"title": "香港大学硕士申请经验", "heat": "52.4万", "topicId": "900000000000000…
+
+---- 2. 帖子流（COMM-001）----
+[03] PASS COMM-001 圈子发现（游客）：2 条种子帖按综合排序（1751 置顶，1752 次之），total=2 | [{"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCount": 3, "favoriteCount": 2, "contentStatus": "PUBLISHED", "publishedA…
+[04] PASS COMM-001 帖子摘要字段：title/authorName=林同学/likeCount=12/commentCount=3/favoriteCount=2/category=PREPARE/topicTags=[澳洲留学]/contentStatus=PUBLISHED/liked=false | {"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCount": 3, "favoriteCount": 2, "contentStatus": "PUBLISHED", "publishedAt": "2026-12-28T18:00:30.128+08:00", "region": null, "categor…
+[05] PASS COMM-001 limit=1 分页：items=1、hasMore=true、nextCursor=1、total=2
+[06] PASS COMM-001 第二页：1752、hasMore=false、nextCursor=null
+[07] PASS COMM-001 tab=university&universityId=101 仅返回墨尔本大学帖 1751
+[08] PASS COMM-001 院校不存在返回 404 | {"code": 404, "msg": "院校不存在或已下架", "data": null}
+[09] PASS COMM-001 非法 tab 返回 400 | {"code": 400, "msg": "tab 参数不合法", "data": null}
+
+---- 3. 帖子详情（COMM-002）----
+[10] PASS COMM-002 帖子详情（游客）：正文/空图集/空 @/locationName=null/universityId=101/removedReason=null/canAppeal=false/评论首屏=[] | {"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同学", "authorAvatarUrl": null, "likeCount": 12, "commentCount": 3, "favoriteCount": 2, "contentStatus": "PUBLISHED", "publishedAt": "2026-12-28T18:00:30.128+08:00", "region": null, "categor…
+[11] PASS COMM-002 帖子不存在返回 404 | {"code": 404, "msg": "帖子不存在或已下架", "data": null}
+[12] PASS COMM-002 非法帖子 id 返回 404 | {"code": 404, "msg": "帖子不存在或已下架", "data": null}
+
+---- 4. 发布帖子（COMM-003）----
+[13] PASS COMM-003 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[14] PASS COMM-003 缺少 Idempotency-Key 返回 400 | {"code": 400, "msg": "缺少幂等键 Idempotency-Key", "data": null}
+[15] PASS COMM-003 标题为空返回 400 | {"code": 400, "msg": "请填写标题（不超过 100 字）", "data": null}
+[16] PASS COMM-003 分类不合法返回 400 | {"code": 400, "msg": "分类不合法", "data": null}
+[17] PASS COMM-003 话题不存在返回 400 | {"code": 400, "msg": "话题不存在或已下架", "data": null}
+[18] PASS COMM-003 院校不存在返回 400 | {"code": 400, "msg": "院校不存在或已下架", "data": null}
+[19] PASS COMM-003 发布成功（先发后审）：返回 postId、contentStatus=UNDER_REVIEW、category=PREPARE、locationName=墨尔本、region=墨尔本、universityId=101、topicTags=[澳洲留学]、mentions 1 个 | {"postId": "2137576259788509185", "title": "EVD-013 社区发帖测试", "coverUrl": null, "authorId": "2137576253106982914", "authorName": "闪友2867", "authorAvatarUrl": null, "likeCount": 0, "commentCount": 0, "favoriteCount": 0, "contentStatus": "UNDER_REVIEW", "publishedAt": "2026-12-28T23:47:49.237+08:00", "region": "墨尔本", "cat…
+[20] PASS COMM-003 落库：status=published / review_status=pending / topic_ids / mention_user_ids / location_json / city_code / university_id | "{'id': 2137576259788509185, 'tenant_id': '000000', 'author_id': 2137576253106982914, 'title': 'EVD-013 社区发帖测试', 'content': '这是一条用于社区发布验证的帖子正文', 'images_json': None, 'category_code': 'PREPARE', 'topic_ids': '[\"9000000000000001701\"]', 'mention_user_ids': '[\"2137576259167752194\"]', 'location_json': '{\""
+[21] PASS COMM-003 同一 Idempotency-Key 重试幂等：返回相同 postId，DB 仍 1 条 | {"postId": "2137576259788509185", "title": "EVD-013 社区发帖测试", "coverUrl": null, "authorId": "2137576253106982914", "autho…
+[22] PASS COMM-003 话题 post_count 递增 +1
+[23] PASS COMM-001 tab=city&city=墨尔本 命中新帖 1 条 | {"items": [{"postId": "2137576259788509185", "title": "EVD-013 社区发帖测试", "coverUrl": null, "authorId": "2137576253106982914", "authorName": "闪友2867", "authorAvatarUrl": null, "likeCount": 0, "commentCo…
+[24] PASS COMM-001 tab=topic 命中 2 条（1751 + 新帖，按时间倒序） | {"items": [{"postId": "2137576259788509185", "title": "EVD-013 社区发帖测试", "coverUrl": null, "authorId": "2137576253106982914", "authorName": "闪友2867", "authorAvatarUrl": null, "likeCount": 0, "commentCo…
+[25] PASS COMM-001 tab=topic 缺 topicId 返回 400 | {"code": 400, "msg": "topicId 不能为空", "data": null}
+[26] PASS COMM-001 tab=follow（未关注）返回空 | {"items": [], "nextCursor": null, "hasMore": false, "total": 0}
+
+---- 5. 编辑帖子（COMM-004）----
+[27] PASS COMM-004 帖子不存在返回 404 | {"code": 404, "msg": "帖子不存在", "data": null}
+[28] PASS COMM-004 非作者编辑返回 403 | {"code": 403, "msg": "仅作者可编辑帖子", "data": null}
+[29] PASS COMM-004 分类不合法返回 400 | {"code": 400, "msg": "分类不合法", "data": null}
+[30] PASS COMM-004 作者编辑成功：标题/正文/分类 MAJOR/地点 悉尼 更新，未传 topicIds 保持原话题 | {"postId": "2137576259788509185", "title": "EVD-013 社区发帖测试（已编辑）", "coverUrl": null, "authorId": "2137576253106982914", "authorName": "闪友2867", "authorAvatarUrl": null, "likeCount": 0, "commentCount": 0, "favoriteCount": 0, "contentStatus": "UNDER_REVIEW", "pub…
+
+---- 6. 评论列表与发表评论（COMM-005/006）----
+[31] PASS COMM-005 新帖评论列表为空：items=[]、total=0、hasMore=false
+[32] PASS COMM-006 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[33] PASS COMM-006 空内容返回 400 | {"code": 400, "msg": "请填写评论内容（不超过 500 字）", "data": null}
+[34] PASS COMM-006 帖子不存在返回 404 | {"code": 404, "msg": "帖子不存在或已下架", "data": null}
+[35] PASS COMM-006 回复的评论不存在返回 400 | {"code": 400, "msg": "回复的评论不存在", "data": null}
+[36] PASS COMM-006 发表一级评论：返回 commentId/postId/authorName/内容/images=[]/likeCount=0/liked=false/contentStatus=UNDER_REVIEW/replies=[] | {"commentId": "2137576260090499073", "postId": "2137576259788509185", "parentCommentId": null, "authorId": "2137576259167752194", "authorName": "闪友2869", "authorAvatarUrl": null, "content": "这是一条一级评论", "images": [], "likeCount": 0, "liked": false, "region": null, "contentStatus":…
+[37] PASS COMM-006 作者回复一级评论：parentCommentId=c1、replyToUserId=uid2、replyToName=nick2 | {"commentId": "2137576260132442113", "postId": "2137576259788509185", "parentCommentId": "2137576260090499073", "authorId": "2137576253106982914", "authorName": "闪友2867", "authorAvatarUrl": null, "content": "作者回复一级评论", "…
+[38] PASS COMM-006 回复楼中楼：parentCommentId 归并到根评论 c1、replyToUserId=uid1（被回复者） | {"commentId": "2137576260178579457", "postId": "2137576259788509185", "parentCommentId": "2137576260090499073", "authorId": "2137576259167752194", "authorName": "闪友2869", "authorAvatarUrl": null, "content": "回复楼中楼", "ima…
+[39] PASS COMM-005 评论列表：1 条一级评论、total=1、replies 2 条按时间顺序（作者回复 → 回复楼中楼） | [{"commentId": "2137576260090499073", "postId": "2137576259788509185", "parentCommentId": null, "authorId": "2137576259167752194", "authorName": "闪友2869", "authorAvatarUrl": null, "content": "这是一条一级评论", "images": [], "likeCount": 0, "liked": false, "region": null, "contentStatus": "UNDER_REVIEW", "createdAt": "2026-12-28T23:47:49.309+08:00", "replies": [{"co…
+[40] PASS COMM-002 帖子详情评论首屏：comments 1 条含 2 条楼中楼；commentCount=3 与 DB 一致 | {"postId": "2137576259788509185", "title": "EVD-013 社区发帖测试（已编辑）", "coverUrl": null, "authorId": "2137576253106982914", "authorName": "闪友2867", "authorAvatarUrl": null, "likeCount": 0, "commentCount": 3, "favoriteCount": …
+
+---- 7. 点赞/收藏/关注作者（COMM-007）----
+[41] PASS COMM-007 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[42] PASS COMM-007 帖子不存在返回 404 | {"code": 404, "msg": "帖子不存在或已下架", "data": null}
+[43] PASS COMM-007 用户2点赞+收藏+关注作者：liked/favorited/followingAuthor=true、likeCount=1、favoriteCount=1 | {"liked": true, "favorited": true, "followingAuthor": true, "likeCount": 1, "favoriteCount": 1}
+[44] PASS COMM-007 重复点赞幂等：likeCount 仍 1、favorited 仍 true | {"liked": true, "favorited": true, "followingAuthor": true, "likeCount": 1, "favoriteCount": 1}
+[45] PASS COMM-002 登录态详情回显 liked=true、favorited=true
+[46] PASS COMM-007 作者点赞：likeCount=2 | {"liked": true, "favorited": false, "followingAuthor": false, "likeCount": 2, "favoriteCount": 1}
+[47] PASS COMM-007 用户2取消点赞/收藏/关注：liked/favorited/followingAuthor=false、likeCount=1、favoriteCount=0 | {"liked": false, "favorited": false, "followingAuthor": false, "likeCount": 1, "favoriteCount": 0}
+
+---- 8. 话题页与关注话题（COMM-009/010）----
+[48] PASS COMM-010 用户2关注话题：following=true、followerCount=1 | {"following": true, "followerCount": 1}
+[49] PASS COMM-010 重复关注幂等：followerCount 仍 1
+[50] PASS COMM-001 tab=follow（已关注话题 1701）：返回 2 条（新帖 + 1751） | {"items": [{"postId": "2137576259788509185", "title": "EVD-013 社区发帖测试（已编辑）", "coverUrl": null, "authorId": "2137576253106982914", "authorName": "闪友2867", "authorAvatarUrl": null, "likeCount": 1, "comm…
+[51] PASS COMM-009 话题页（游客）：name=澳洲留学、intro 非空、viewCount=原+1、postCount=2、followCount=1、following=false、posts 2 条（综合排序：1751 先） | {"topicId": "9000000000000001701", "name": "澳洲留学", "intro": "澳洲院校申请、专业与生活交流圈（示例话题）", "viewCount": 121, "postCount": 2, "followCount": 1, "following": false, "posts": [{"postId": "9000000000000001751", "title": "墨尔本大学教育学硕士申请经验分享", "coverUrl": null, "authorId": "9000000000000000301", "authorName": "林同…
+[52] PASS COMM-009 sort=最新：新帖在 1751 之前 | {"topicId": "9000000000000001701", "name": "澳洲留学", "intro": "澳洲院校申请、专业与生活交流圈（示例话题）", "viewCount": 122, "postCount": 2, "followCount": 1, "following": false, "po…
+[53] PASS COMM-009 sort=最热&limit=1：首条 1751（12 赞）、hasMore=true、nextCursor=1 | {"topicId": "9000000000000001701", "name": "澳洲留学", "intro": "澳洲院校申请、专业与生活交流圈（示例话题）", "viewCount": 123, "postCount": 2, "followCount": 1, "following": false, "posts": [{"postId": "9000000000000001751",…
+[54] PASS COMM-009 登录态：following=true
+[55] PASS COMM-009 话题不存在返回 404 | {"code": 404, "msg": "话题不存在或已下架", "data": null}
+[56] PASS COMM-010 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[57] PASS COMM-010 缺少 following 返回 400 | {"code": 400, "msg": "缺少 following 参数", "data": null}
+[58] PASS COMM-010 话题不存在返回 404 | {"code": 404, "msg": "话题不存在或已下架", "data": null}
+[59] PASS COMM-010 取关话题：following=false、followerCount=0
+
+---- 9. 举报（COMM-012）----
+[60] PASS COMM-012 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[61] PASS COMM-012 非法对象类型返回 400 | {"code": 400, "msg": "举报对象类型不合法", "data": null}
+[62] PASS COMM-012 非法原因返回 400 | {"code": 400, "msg": "举报原因不合法", "data": null}
+[63] PASS COMM-012 举报对象不存在返回 404 | {"code": 404, "msg": "举报对象不存在", "data": null}
+[64] PASS COMM-012 举报帖子成功：返回 reportId + success=true，落库 pending | {"reportId": "2137576260778364929", "success": true}
+[65] PASS COMM-012 同一对象重复举报幂等：返回相同 reportId
+[66] PASS COMM-012 举报评论成功
+[67] PASS COMM-012 举报用户成功
+[68] PASS COMM-012 举报话题成功
+
+---- 10. 下架申诉（COMM-013）----
+[69] PASS COMM-013 未登录返回 401 | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[70] PASS COMM-013 非法对象类型返回 400 | {"code": 400, "msg": "申诉对象类型不合法", "data": null}
+[71] PASS COMM-013 申诉理由为空返回 400 | {"code": 400, "msg": "请填写申诉理由（不超过 500 字）", "data": null}
+[72] PASS COMM-013 申诉内容不存在返回 404 | {"code": 404, "msg": "申诉内容不存在", "data": null}
+[73] PASS COMM-013 未下架帖子申诉返回 400（当前状态无需申诉） | {"code": 400, "msg": "当前状态无需申诉", "data": null}
+[74] PASS COMM-013 非作者申诉返回 403 | {"code": 403, "msg": "仅作者可申诉", "data": null}
+[75] PASS COMM-002 作者查看已下架帖：contentStatus=REMOVED、removedReason=包含违规广告、canAppeal=true、appealDeadlineAt 非空 | {"postId": "2137576259788509185", "title": "EVD-013 社区发帖测试（已编辑）", "coverUrl": null, "authorId": "2137576253106982914", "authorName": "闪友2867", "authorAvatarUrl": null, "likeCount": 1, "commentCount": 3, "favoriteCount": …
+[76] PASS COMM-002 他人查看已下架帖返回 404 | {"code": 404, "msg": "帖子不存在或已下架", "data": null}
+[77] PASS COMM-013 作者申诉成功：返回 appealId + success=true，slx_appeal 落库 pending，帖子状态 appeal_pending | {"appealId": "2137576260983885826", "success": true}
+[78] PASS COMM-013 申诉中再次申诉返回 400（已有申诉正在处理中） | {"code": 400, "msg": "已有申诉正在处理中", "data": null}
+[79] PASS COMM-002 申诉中详情：contentStatus=APPEAL_PENDING、canAppeal=false
+[80] PASS COMM-013 下架超过 7 天申诉返回 400（已超过 7 天申诉期限） | {"code": 400, "msg": "已超过 7 天申诉期限", "data": null}
+
+---- 清理测试数据并复核基线 ----
+清理后基线: {'user': 18, 'post': 2, 'comment': 0, 'report': 0, 'appeal': 0, 'topic_browse': 120, 'topic_post': 1, 'hot_spot': 3}
+[81] PASS 清理后 DB 基线恢复（user/post/comment/report/appeal/话题浏览与帖子计数/热点 与清理前一致） | {"before": {"user": 18, "post": 2, "comment": 0, "report": 0, "appeal": 0, "topic_browse": 120, "topic_post": 1, "hot_spot": 3}, "after": {"user": 18, "post": 2, "comment": 0, "report": 0, "appeal": 0, "topic_browse": 120, "topic_post": 1, "hot_spot": 3}}
+
+== 结果：81/81 通过，失败 0 项 ==

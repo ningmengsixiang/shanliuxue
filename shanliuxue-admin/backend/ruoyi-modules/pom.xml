@@ -16,6 +16,7 @@
         <module>ruoyi-system</module>
         <module>ruoyi-flowable</module>
         <module>ruoyi-business</module>
+        <module>ruoyi-shlx-app</module>
     </modules>
 
     <artifactId>ruoyi-modules</artifactId>

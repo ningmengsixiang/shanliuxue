@@ -1,0 +1,107 @@
+EVD-004 App 业务闭环（S1–S5）HTTP 端到端验证日志
+生成时间: 2026-12-25T23:49:57+0800
+环境: macOS 27.2.1 arm64; openjdk version "21.0.11" 2026-04-21
+数据库: MySQL 8 @127.0.0.1:3306/shanliuxue_admin (租户 000000); Redis @127.0.0.1:6379
+服务: java -jar shanliuxue-admin/backend/ruoyi-admin/target/ruoyi-admin.jar --server.port=8085
+命令: python3 docs/99-assets/evidence/EVD-004-app-loop-verify.py http://127.0.0.1:8085
+种子: shanliuxue-admin/backend/script/sql/shlx_app_seed.sql（执行于 2026-12-25 23:45）
+提交基线: 42b2b97fe8b04fa5527dafd9e9c3852ecfa51ecf + 本次工作区未提交改动
+================================================================================
+== EVD-004 App 业务闭环 HTTP 验证 @ 2026-12-25T23:49:25.851166+08:00 base=http://127.0.0.1:8085 ==
+
+--- S1 游客 bootstrap / 协议 / 登录 ---
+[01] PASS bootstrap 游客态 loggedIn=false
+[02] PASS bootstrap 返回 4 个功能开关
+[03] PASS bootstrap 返回 2 份已发布协议（USER_AGREEMENT + PRIVACY_POLICY） | [{"agreementCode": "9000000000000000001", "type": "USER_AGREEMENT", "version": "1.0", "title": null, "effectiveAt": "202…
+新用户手机号(随机): 13800000989
+[04] PASS 发送登录验证码（300s 有效 / 60s 重发间隔） | {"expiresInSeconds": 300, "resendAfterSeconds": 60}
+[05] PASS 未同意协议登录被拒（40023） | {"code": 40023, "msg": "请先阅读并同意用户协议与隐私政策", "data": null}
+[06] PASS 同意协议后同一验证码登录成功并自动建号 | "操作成功"
+[07] PASS 新手机号验证码登录自动建号 isNewUser=true
+[08] PASS 新用户 identity=null | {"userId": "2136489501608943618", "nickname": "闪友0989", "avatarUrl": null, "identity": null, "studentCertStatus": "NONE", "teacherCertStatus": "NONE", "follower…
+[09] PASS 已实名学生登录 isNewUser=false identity=UNDERGRADUATE cert=APPROVED | {"userId": "9000000000000000301", "nickname": "林同学", "avatarUrl": null, "identity": "UNDERGRADUATE", "studentCertStatus": "APPROVED", "teacherCertStatus": "NONE", "followerCount": 0, "followingCount": 0, "pointsBalance":…
+[10] PASS 带 token bootstrap loggedIn=true 且 user 非空
+
+--- 权限与实名门禁 ---
+[11] PASS 游客提交预约被拒（401） | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[12] PASS 未选身份/未实名新用户不能提交预约（40311） | {"code": 40311, "msg": "请先选择学生身份", "data": null}
+
+--- S2 院校库 ---
+[13] PASS 院校列表第 1 页 total=4 items=2 hasMore=true nextCursor=2 | {"items": [{"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "abbreviation": "UniMelb", "logoUrl": null, "country": "AU", "region": "OCEANIA", "worldR…
+[14] PASS 院校列表项含中英文名/地区/世界排名/区域排名 | {"universityId": "9000000000000000101", "nameZh": "墨尔本大学", "nameEn": "The University of Melbourne", "abbreviation": "UniMelb", "logoUrl": null, "country": "AU", "region": "OCEANIA", "worldRank": 13, "worldRankSource": "QS", "worldRankYear":…
+[15] PASS 院校列表第 2 页 items=2 hasMore=false | ["香港大学", "哥伦比亚大学"]
+[16] PASS 院校关键词搜索命中 1 条
+[17] PASS 院校国家筛选 US 命中 1 条（哥伦比亚大学）
+[18] PASS 院校详情含别名/浏览量(累加)/排名来源/招生面板/专业数 | {"aliases": ["墨大", "Melbourne"], "viewCount": 4, "admission": ["BACHELOR", "MASTER"], "programCount": 2}
+[19] PASS 不存在的院校返回失败（404） | {"code": 404, "msg": "院校不存在或已下架", "data": null}
+
+--- S3 名师 ---
+[20] PASS 名师列表 total=2（陈立/周岚）且含姓名/城市/标签/擅长国家/擅长业务 | {"teacherId": "9000000000000000202", "name": "周岚", "avatarUrl": null, "city": "北京", "verified": true, "tags": ["美国申请", "香港申请"], "expertiseCountries": ["US", "HK"], "expertiseBusiness": ["留学规划", "文书指导"], "followerCount": 0}
+[21] PASS 名师国家筛选 US 命中周岚
+[22] PASS 名师主页含认证/年限/擅长阶段/offer 墙(2 条)/关注计数 | {"years": 11, "offers": ["悉尼大学", "墨尔本大学"]}
+
+--- S4 录取率测试 ---
+[23] PASS 录取率测试表单固定 3 个申请阶段（BACHELOR/MASTER/PHD）+ 免责声明 | ["本科", "硕士", "博士"]
+[24] PASS 硕士阶段学术字段=本科均分/GPA，语言=TOEFL/IELTS/暂无
+[25] PASS 本科阶段学术字段=高考总分/高中均分
+[26] PASS 提交录取率测试：均分85 + IELTS6.5 → B4 / L6 / CORE | {"recordId": "2136489503840313345", "academicLevel": "B4", "languageLevel": "L6", "matchTier": "CORE", "ruleVersion": "v1.0.0"}
+[27] PASS 报告含评估意见/建议/名师推荐/固定免责声明 | {"evaluation": "综合你的学术档位（B4）与语言档位（L6），当前匹配档位为「核心」。本结果仅供初步评估，不构成录取承诺。", "disclaimer": "仅供初步评估，不构成录取承诺"}
+[28] PASS 暂无语言成绩按 L1 并给提示；高考75 → B3 → SPRINT | {"academicLevel": "B3", "languageLevel": "L1", "matchTier": "SPRINT", "suggestions": ["对照目标院校申请要求补齐背景材料", "可预约老师做进一步评估与规划", "尚未准备语言成绩，建议先完成语言考试规划"]}
+[29] PASS 报告详情可查（本人）
+
+--- S5 名师预约（学生侧） ---
+[30] PASS 预约表单字段 13 项完整（含 targetCountries max6 / targetUniversityIds max3） | ["teacherId", "identity", "currentSchool", "grade", "languageScore", "academicScore", "schoolScore", "targetCountries", "degree", "targetUniversityIds", "major", "budget", "expectedConsultAt"]
+[31] PASS 目标国家超过 6 个被拒（400） | {"code": 400, "msg": "目标国家最多选择 6 个", "data": null}
+[32] PASS 预约自己（非老师）被拒（400） | {"code": 400, "msg": "不能预约自己", "data": null}
+[33] PASS 预约不存在的老师被拒（404） | {"code": 404, "msg": "老师不存在或未通过认证", "data": null}
+[34] PASS 已实名学生提交预约成功 status=PENDING | {"appointmentId": "23", "status": "PENDING", "teacherName": "陈立", "submittedAt": "2026-12-25T23:49:26+08:00", "expectedConsultAt": "2026-12-27T23:49:26+08:00"}
+[35] PASS 预约表单字段完整回读 | {"identity": "STUDENT", "currentSchool": "山东大学", "grade": "大四", "languageScore": "IELTS 6.5", "academicScore": "均分 85", "schoolScore": "85.00", "targetCountries": ["AU", "HK"], "degree": "MASTER", "targetUniversityIds": ["9000000000000000101"], "major": "教育学",…
+[36] PASS 我的咨询记录列表包含新预约且 total>=1 | {"total": 7}
+[37] PASS 咨询记录详情可查（本人）
+[38] PASS 第二笔预约（周岚）创建成功
+[39] PASS 老师响应前学生可取消预约 → CANCELLED | {"appointmentId": "24", "status": "CANCELLED"}
+
+--- S5 老师端「我的学生」 ---
+[40] PASS 老师登录 identity=EDUCATOR teacherCertStatus=APPROVED | {"userId": "9000000000000000201", "nickname": "陈立", "avatarUrl": null, "identity": "EDUCATOR", "studentCertStatus": "NONE", "teacherCertStatus": "APPROVED", "followerCount": 0, "followingCount": 0, "p…
+[41] PASS 学生 token 访问老师端接口被拒（40313） | {"code": 40313, "msg": "仅认证老师可访问「我的学生」", "data": null}
+[42] PASS 老师「我的学生」待处理列表含该预约（studentName=林同学） | [{"appointmentId": "23", "studentName": "林同学", "studentAvatarUrl": null, "status": "PENDING", "submittedAt": "2026-12-25T23:49:26+08:00", "expectedConsultAt": "2026-12-27T23:49:26+08:00", "source": "app"}]
+[43] PASS 老师查看预约详情：展示表单内容，接单前 contactAvailable=false | {"contactAvailable": false, "studentProfile": {"nickname": "林同学", "identity": "UNDERGRADUATE", "certStatus": "APPROVED"}}
+[44] PASS 其他老师查看非本人预约被拒（404） | {"code": 404, "msg": "预约不存在", "data": null}
+[45] PASS 老师接受预约 → ACCEPTED 且 respondedAt 非空 | {"status": "ACCEPTED", "respondedAt": "2026-12-25T23:49:27+08:00"}
+[46] PASS 老师已响应后学生取消被拒（40901） | {"code": 40901, "msg": "老师已响应，无法取消预约；如需调整请与老师协商后重新提交", "data": null}
+[47] PASS 学生侧状态同步为 ACCEPTED
+[48] PASS 接受后 contactAvailable=true 且返回脱敏手机号 | {"nickname": "林同学", "identity": "UNDERGRADUATE", "certStatus": "APPROVED", "phoneMasked": "138****0002"}
+[49] PASS 老师标记完成 → COMPLETED 且 completedAt 非空 | {"status": "COMPLETED"}
+[50] PASS 「我的学生」已完成筛选含该预约 | {"total": 3}
+[51] PASS 学生咨询记录按 COMPLETED 筛选含该预约 | {"total": 3}
+[52] PASS 拒绝预约未填原因被拒（400） | {"code": 400, "msg": "请填写拒绝原因", "data": null}
+[53] PASS 老师拒绝预约 → REJECTED 且原因写入 | {"status": "REJECTED", "rejectReason": "该方向排期已满"}
+[54] PASS 学生侧同步可见 REJECTED 与拒绝原因
+[55] PASS REJECTED 状态不可再标记完成（40903） | {"code": 40903, "msg": "仅已接受的预约可标记完成", "data": null}
+
+--- 令牌刷新 / 退出登录 ---
+[56] PASS refresh 轮换成功并返回新 accessToken
+[57] PASS 旧 refreshToken 重用被拒（401） | {"code": 401, "msg": "refreshToken 无效或已过期", "data": null}
+[58] PASS 新 accessToken 可访问受保护接口
+[59] PASS 退出登录成功
+[60] PASS 退出后旧 accessToken 失效（401） | {"code": 401, "msg": "未登录或登录已失效", "data": null}
+[61] PASS 他人报告不可见（403） | {"code": 403, "msg": "无权查看该测试报告", "data": null}
+
+== 断言合计 61 条，失败 0 条 ==
+ALL APP LOOP ASSERTIONS PASSED
+
+--- DB 核查（shanliuxue_admin @127.0.0.1:3306）---
+slx_appointment status=cancelled: 3
+slx_appointment status=completed: 3
+slx_appointment status=rejected: 3
+slx_appointment_log by action: {'accept': 3, 'cancel': 3, 'complete': 3, 'reject': 3, 'submit': 9}
+slx_app_consent 行数: 12 | 状态分布: {'AGREED': 12}
+slx_rate_test_record 行数: 6 | 档位分布: {'core': 3, 'sprint': 3}
+最近 3 条 App 预约 SLA 快照：
+   {'id': 25, 'status': 'rejected', 'source': 'app', 'response_sla_hours': 24, 'due_minus_submit_min': 1440}
+   {'id': 24, 'status': 'cancelled', 'source': 'app', 'response_sla_hours': 24, 'due_minus_submit_min': 1440}
+   {'id': 23, 'status': 'completed', 'source': 'app', 'response_sla_hours': 24, 'due_minus_submit_min': 1440}
+最近 1 条预约日志链（appointment_id 最大者）：
+   {'action': 'submit', 'operator_type': 'student', 'operator_id': 9000000000000000301, 'remark': 'App 提交预约', 'create_time': datetime.datetime(2026, 12, 25, 23, 49, 26, 615000)}
+   {'action': 'reject', 'operator_type': 'teacher', 'operator_id': 9000000000000000202, 'remark': '该方向排期已满', 'create_time': datetime.datetime(2026, 12, 25, 23, 49, 26, 627000)}
+slx_app_user 行数: 6 | 其中已实名学生: 1
