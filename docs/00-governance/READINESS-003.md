@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: READINESS-003
 doc_type: READINESS
-spec_version: 0.20.0
+spec_version: 0.21.0
 status: 草稿
 owner: 文档治理
 updated_at: 2026-12-29
 changelog:
+  - 0.21.0 | 2026-12-29 | 后记 §25：三端原生工程（iOS Swift+UIKit / Android Kotlin+Compose / HarmonyOS ArkTS+ArkUI Stage）创建完成；iOS/Android 构建成功、HarmonyOS 静态校验通过（无 DevEco 未编译）；学生/老师 /app/** 角色穿测 29/29 PASS，管理端 30 Tab E2E FAILS=0；EVD-022；运行态 UI 穿测待环境，MATRIX 仍 3/191
   - 0.20.0 | 2026-12-29 | 后记 §24：上线阻塞项 1/2 完成——H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E + 106 项 Mock 回归 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（6/6 浏览器 E2E PASS，vue-tsc/build PASS，修复 zod4 登录表单崩溃）；MATRIX 仍 3/191，不宣称整体验收通过
   - 0.1.0 | 2026-12-20 | 用户要求开发前全量补齐：重评当前状态；取代 READINESS-002 旧快照作为入口；仍不可恢复开发
   - 0.1.1 | 2026-12-22 | 后记：I1-03/I1-04 切片落地；新增 TC-087/EVD-002、TC-046/EVD-003 通过（3/194）
@@ -294,3 +295,14 @@ changelog:
 - **管理端**：`/shlx/**` 请求封装 + 6 个业务页（看板 + 内容/用户/社区/交易/平台 30 Tab + UGC 审核）+ `mixed` 静态路由；修复 zod4 在 Vben Form 生产构建下的 `_zod` 代理崩溃；`vue-tsc` 0 error、`pnpm build` PASS、真实浏览器管理员登录 6/6 路由 PASS。
 - 证据：`docs/99-assets/evidence/EVD-020-H5与管理端前端真实API联调闭环.md` + logs/scripts。
 - **仍不就绪上线**：三端原生工程未建、第三方适配器（短信/一键登录/支付/推送/AI/翻译/OCR/内容安全）仍 Mock、MATRIX 仅 3/191、生产发布配置/HTTPS/对象存储/密钥托管未做。
+
+## 25. 后记（2026-12-29，三端原生工程与角色穿测）
+
+- 用户要求「把所有端全都开发出来，测试验证通过后，扮演用户角色整体穿测」，本轮：
+  - **iOS**：`shanliuxue-app/ios/ShanliuxueApp/` 10 个 Swift 文件 + 手写 `.xcodeproj`/scheme，覆盖登录、五 Tab、探索/院校详情/收藏选校、社区帖子详情评论点赞、消息、我的/身份切换/退出；`xcodebuild -sdk iphonesimulator build` → `** BUILD SUCCEEDED **`；无可用 simulator runtime，未跑 UI。
+  - **Android**：`shanliuxue-app/android/` 完整 Gradle 工程（Kotlin 1.9.20 + Compose BOM 2023.10.01 + AGP 8.5.2），功能与 iOS 对齐；离线 `assembleDebug` → `BUILD SUCCESSFUL`，`app-debug.apk` 6.8M；无真机，模拟器磁盘空间不足未启动，未跑 UI。
+  - **HarmonyOS**：`shanliuxue-app/harmonyos/` Stage 工程 + 14 个 `.ets`（2189 行，含 `MessagesView`/`MeView`/`pages/Index.ets` 五 Tab 与详情页路由）；静态校验通过（文件/JSON 资源/module 引用/视图接线），本机无 DevEco/hvigor/ohpm/SDK 未编译。
+  - **角色穿测**：`shanliuxue-app/tests/roleplay_e2e.py` 真实 8086 学生 23 + 老师 5 + H5 入口 1 = **29/29 PASS**（登录/首页/院校详情/收藏往返/选校清单/专业名师/帖子点赞翻转恢复/详情评论/消息/我的/老师工作台与我的学生/订单）；管理端 Chrome E2E 复跑 6 页面 30 Tab 全部有数据 FAILS=0（1 条登录前 401 控制台记录）。
+  - **证据**：`docs/99-assets/evidence/EVD-022-三端原生工程与角色穿测.md` 及 6 个附件（脚本/日志/构建日志）；`shanliuxue-app/README.md`；`SELF-VERIFY-001` 0.20.0；`QA-REPORT-001` 1.3.0；`DEV-BACKLOG-001` 1.11.0；`docs/README.md` 2.20.0；wiki 三端原生页。
+- **明确仍未做**：三端运行态 UI 穿测（缺 iOS simulator runtime / Android 模拟器空间 / DevEco）；第三方适配器仍 Mock；生产发布配置未做；`MATRIX.csv` 仍 通过 3 / 未执行 191，不宣称整体验收通过或可上线。
+- 本文件 §1–§24 为历史快照，保留不改写；最新推进以本后记与 MATRIX/EVD 为准。

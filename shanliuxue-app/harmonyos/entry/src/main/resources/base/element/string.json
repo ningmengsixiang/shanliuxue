@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "闪留学 App 鸿蒙原生主模块" },
+    { "name": "EntryAbility_desc", "value": "闪留学 · 从这里，去更大的世界" },
+    { "name": "EntryAbility_label", "value": "闪留学" }
+  ]
+}

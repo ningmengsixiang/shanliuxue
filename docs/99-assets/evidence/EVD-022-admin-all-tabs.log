@@ -1,0 +1,51 @@
+after-login hash= #/shlx/dashboard
+sidebar= ["闪留学工作台","内容运营","用户与预约","社区审核","交易与财务","平台配置","用户管理","角色管理","菜单管理","部门管理","岗位管理","字典管理","参数设置","通知公告","操作日志","登录日志","文件管理","客户端管理","租户管理","租户套餐管理","采购申请","在线用户","缓存列表","缓存监控","Admin监控","任务调度中心","代码生成","测试单表","测试树表","测试搜索","测试主从","测试复杂表单","测试交互","流程模型","流程定义","流程实例","2待办任务","已办任务","已发任务","抄送我的","我的消息"]
+shlxLinks= ["闪留学工作台::#/shlx/dashboard","内容运营::#/shlx/content","用户与预约::#/shlx/users","社区审核::#/shlx/community","交易与财务::#/shlx/trade","平台配置::#/shlx/platform"]
+ok   sidebar 工作台 count = 0
+ok   /shlx/dashboard [single] 
+page /shlx/content tabs= 7
+ok   /shlx/content / 院校库 rows=4
+ok   /shlx/content / 专业库 rows=8
+ok   /shlx/content / 录取案例 rows=6
+ok   /shlx/content / 招生项目 rows=8
+ok   /shlx/content / 学分项目 rows=15
+ok   /shlx/content / 排名榜单 rows=12
+ok   /shlx/content / 录取率测试 rows=70
+page /shlx/users tabs= 3
+ok   /shlx/users / 用户列表 rows=3
+ok   /shlx/users / 预约管理 rows=20
+ok   /shlx/users / 线索池 rows=12
+page /shlx/community tabs= 6
+ok   /shlx/community / 帖子 rows=4
+ok   /shlx/community / 评论 rows=16
+ok   /shlx/community / 院校讨论 rows=18
+ok   /shlx/community / 敏感词 rows=42
+ok   /shlx/community / 举报 rows=32
+ok   /shlx/community / 申诉 rows=27
+page /shlx/trade tabs= 7
+ok   /shlx/trade / 订单 rows=5
+ok   /shlx/trade / 商品 rows=8
+ok   /shlx/trade / 售后 rows=9
+ok   /shlx/trade / 汇款记录 rows=12
+ok   /shlx/trade / 收款账户 rows=5
+ok   /shlx/trade / 优惠券模板 rows=24
+ok   /shlx/trade / 积分规则 rows=2
+page /shlx/platform tabs= 10
+ok   /shlx/platform / 协议管理 rows=2
+ok   /shlx/platform / 消息模板 rows=10
+ok   /shlx/platform / 推送任务 rows=9
+ok   /shlx/platform / 录取率规则 rows=4
+ok   /shlx/platform / 其他测评 rows=10
+ok   /shlx/platform / AI 配置 rows=3
+ok   /shlx/platform / 翻译配置 rows=6
+ok   /shlx/platform / 功能开关 rows=3
+ok   /shlx/platform / 搜索配置 rows=12
+ok   /shlx/platform / 关于我们 rows=10
+consoleErrors= 1 [
+  'ERR Error: 未登录或令牌无效\n' +
+    '    at http://127.0.0.1:5180/js/store-CgVMn1dv.js:23:45088\n' +
+    '    at Generator.next (<anonymous>)\n' +
+    '    at e (http://127.0.0.1:5180/js/asyncToGenerator-BVcl5FgL.js:1:41)\n' +
+    '    at s (http://12'
+]
+FAILS= 0

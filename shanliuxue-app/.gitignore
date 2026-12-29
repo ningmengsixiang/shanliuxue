@@ -1,0 +1,15 @@
+# 构建产物与本地环境
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+ios/build/
+ios/DerivedData/
+ios/*.xcworkspace/xcuserdata/
+ios/*.xcodeproj/xcuserdata/
+harmonyos/build/
+harmonyos/entry/build/
+harmonyos/.hvigor/
+harmonyos/oh_modules/
+harmonyos/entry/oh_modules/
+.DS_Store

@@ -1,0 +1,704 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project shanliuxue-app/ios/ShanliuxueApp.xcodeproj -scheme ShanliuxueApp -sdk iphonesimulator -configuration Debug -derivedDataPath /tmp/slx-ios-derived CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    SDKROOT = iphonesimulator27.3
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
+{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00006020-000120993AC3C01E, name:My Mac }
+{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
+{ platform:iOS, arch:arm64, id:00008130-001460DA0160001C, name:丸子产品经理 }
+2026-12-29 17:06:19.276 xcodebuild[80670:3101451] [MT] IDESchemeActionsInvocationRecord: Device <DVTiOSDeviceSimulatorPlaceholder: 0x7b5cc3a300 (Any iOS Simulator Device | undefined_arch)> is missing operatingSystemVersion, operatingSystemVersionWithBuildNumber.
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target 'ShanliuxueApp' in project 'ShanliuxueApp' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: 1cd6cee819a1f295f4bccbc07c8f053a
+Build description path: /tmp/slx-ios-derived/Build/Intermediates.noindex/XCBuildData/1cd6cee819a1f295f4bccbc07c8f053a.xcbuilddata
+CreateBuildDirectory /tmp/slx-ios-derived/SDKExplicitPrecompiledModules
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/SDKExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/slx-ios-derived/ModuleCache.noindex
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/ModuleCache.noindex
+
+CreateBuildDirectory /tmp/slx-ios-derived/CompilationCache.noindex
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/CompilationCache.noindex
+
+CreateBuildDirectory /tmp/slx-ios-derived/Build/Products
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/Build/Products
+
+CreateBuildDirectory /tmp/slx-ios-derived/Build/Intermediates.noindex
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/Build/Intermediates.noindex
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /tmp/slx-ios-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /tmp/slx-ios-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+CreateBuildDirectory /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/slx-ios-derived/Build/Intermediates.noindex/PrecompiledHeaders
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/Build/Intermediates.noindex/PrecompiledHeaders
+
+CreateBuildDirectory /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /tmp/slx-ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /tmp/slx-ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    builtin-create-build-directory /tmp/slx-ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp-93bc4e06a4035d5f2ec704b297b957d1-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp.xcodeproj
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp-93bc4e06a4035d5f2ec704b297b957d1-VFS-iphonesimulator/all-product-headers.yaml
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-target-headers.hmap (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-generated-files.hmap (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-generated-files.hmap
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-project-headers.hmap (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-project-headers.hmap
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-own-target-headers.hmap (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-own-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.hmap (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.hmap
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-non-framework-target-headers.hmap (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.DependencyStaticMetadataFileList (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.DependencyMetadataFileList (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.DependencyMetadataFileList
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftFileList (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftFileList
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp_const_extract_protocols.json (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftConstValuesFileList (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.LinkFileList (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.LinkFileList
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-OutputFileMap.json (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-OutputFileMap.json
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftConstValuesFileList (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftFileList (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftFileList
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp_const_extract_protocols.json (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp_const_extract_protocols.json
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.LinkFileList (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.LinkFileList
+
+WriteAuxiliaryFile /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-OutputFileMap.json (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    write-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-OutputFileMap.json
+
+MkDir /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    /bin/mkdir -p /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app
+
+ProcessInfoPlistFile /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/Info.plist /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/Info.plist (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-infoPlistUtility /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/Info.plist -producttype com.apple.product-type.application -genpkginfo /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/Info.plist
+
+SwiftDriver ShanliuxueApp normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ShanliuxueApp -O @/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target x86_64-apple-ios15.0-simulator -g -module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -F /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/slx-ios-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/slx-ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/slx-ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-generated-files.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-own-target-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-project-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources-normal/x86_64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources/x86_64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources -emit-objc-header -emit-objc-header-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-Swift.h -working-directory /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver ShanliuxueApp normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ShanliuxueApp -O @/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -F /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/slx-ios-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/slx-ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/slx-ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-generated-files.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-own-target-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-project-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources-normal/arm64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources/arm64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources -emit-objc-header -emit-objc-header-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-Swift.h -working-directory /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdarg-3WUOHIJNEE69CCEZFNR5YQUXY.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/ptrcheck-ALNEDPDJXJF8L108GPG5JLSMM.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_float-2ZPM2IIRH8DULGZX2W4MDTZKU.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/DeveloperToolsSupport-643Y012CZGSBTFZPUWJIXRTRE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-7CPW7KXLZ39ZQ71NKEDDNYZC6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_float-87ZW61OUATXHPT3FQ8HLKWLM9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/DeveloperToolsSupport-BZN5CG6N8AMNV8X9QN547NUGF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_AvailabilityInternal-8GIYZZI2I7GB1FCTEOIOTQ0AQ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_AvailabilityInternal-BDTESUQWM5AQZKL4VPELJBW0V.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/ptrauth-2RAUTE81JBPMNB00UB1F7KX9E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/ptrcheck-8IJDUCLJ3AET4EQ0K71SZZSMT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stddef-7VFYJ0YFCKQU99G6U1JIH97U5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdarg-TR548ZX78KNKFW6YGAOUT3V3.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/SwiftShims-6NM00NB4088IEH5OLB48AWHAM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/ptrauth-46WSEHZI5KG4NIPDB7GF3JZMB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_SwiftConcurrencyShims-94DSY39O3MNZ0HK7DDJ4FHISA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdbool-8RIGHHDBCGZQEA0L6A8X3HTXJ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdbool-DJGVGOZUT57ZZ94GAG130KW6T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/SwiftShims-C33G6SN7IWUOI28INL2E3A9B9.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stddef-4X29AUUIHMRT6R2KE7SBCYG7T.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation1-ETYUCQ9WB9SVLOSG034USGKRV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation1-EN719Z9C57HQMYD1TSOKD6C4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_limits-E80O82LMQXCJTEUT1F5KQ26VL.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation2-7ANMNF2IXZ4H9GL9T2WGXWAFH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_limits-37O91A7Q95I0CAWMQ8LDZUS2O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation2-CY5MJ9A2AYACAWNWKQZO0IIGP.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/string_h-5HD81LA5786PTGFKT53BF9AP4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/sys_types-TM7AG55S0VEJNHENMHFD7FD.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdint-19ZLYH0I36I6PVI8YU3UTTI3R.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_tgmath-9UX7M1QBMXVSSZB8USOLC2EQU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/sys_types-5JN1DBYWY9E9Y0M2N620DFKRS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/string_h-BVW4W1VJZVC21HWG53J60KTRJ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_tgmath-4NEFRGB9E4P7898NQHJW6BTJE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdint-4HOQUBKSNF3IWLXN4H6PZWD31.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdatomic-537ECLUPR61HUT4D3ZVB90O8G.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation3-9UONMT0FH5Z2UMLY85C1K9E3W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_intrinsics-1Z933VJBNZ2WNBHF2771IZWT4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_stdatomic-51VBPW2DNA5P308HQU6H82EZM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_DarwinFoundation3-6DLJSXC7F5KUSABZKDR7VY5CV.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_inttypes-3XADAGVRIXYT32QQ0IC3EVCAS.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_intrinsics-52GV3IQRLFYPL7W6QQJ315A8N.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_Builtin_inttypes-1WP4VO54YT2CKL7K6KMFG9M10.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Darwin-8YK2846NPAAH5MPJ1BK4SAVXX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Darwin-4EJMT0K4Q2WT7XFVV2C9O445L.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/simd-CWXAROYOIYBY112L2IBJ8KBPW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/MachO-9ID2C7EJTHUUM5D0M8HSR2HEP.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/ObjectiveC-8V0BI1NPF2B46EVMJ3M4X95N8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/ObjectiveC-7PM2ISGBJ7ZSHBTP787BYOWQO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/MachO-5ZHXNF55MTX4SLXA4PTTPN4MI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/simd-E9LKZDZKXHF1936ODY7Q4I67S.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/os_object-6RZWG3VTEGH2MCBVNIJFTTYSR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/os_object-8CPTCR52F7GKRPGNZ62YTB5OI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/os_workgroup-4ZC3SK7N4LAK2GJ1MMRCW2XYN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/os_workgroup-6POYD0BVXCJG5H8D0IN2K70HF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Spatial-8XHG0AK000UWDOA1E7YO3Z8IS.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Dispatch-2XG3IX7N9L85AJQA5VWYJSQ1K.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Dispatch-4OBIT7KLC17NVK2ROMQWY0O0N.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreFoundation-49HLMOZY5INGWU3DPL0LVETCQ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/XPC-4R862WXGC812AXLT2GVXO68IA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/XPC-DF33HVE1NT6ISZ1DIOONR82L8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreFoundation-EIGGBBZEVK0GXDPS8YQ9XHU32.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/os-D7EZ6189KON7VWXKWQTE5EGCN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/os-DI0LK8D0RBLVDIGQ73OF2ED51.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Spatial-DAV5ESMCTLQW03CGKY7OLS71E.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreGraphics-7D18AHVIGW2ZUX9A1I62SQ8H8.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Security-3EW5J9MHF3XN9IWS96DZ1VH7N.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CFNetwork-8LO13P7HT9XXSZ4AIB7O6T48M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CFNetwork-6WBAK687WXBXY403HZ2WV59HL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Security-2F81CMZWIG5AWHYW0C3Y25WQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreGraphics-2FIH85VV023DX9ZJXA6H388ND.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Foundation-E5RR403DMZMJE9Y5YRZ326IDS.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Foundation-CHS0TVECNS1XZSD8O580JO9TR.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreText-BCG4GWRBHYBHIZTJ7GFH3PUQ1.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/ImageIO-53WK82SR52ZH852HXJTTOO8Q3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/ImageIO-894MN2X3EZEAAWKHRN0CP7MCZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreText-8PZSDAKDJ7HZY51CJN30V8YRB.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/DataDetection-BLOAVTIV49Q7V9BS92QFHPLLV.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/UserNotifications-1ZMJR12C27PP8ASA0VYYW99H8.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/FileProvider-X01OWF7QI7EBAVV6QEC4XRB9.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/IOSurface-78V4G4NBNSWVHJCVMH798IY09.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/OpenGLES-1Q8OHSI6KZPL5QLF29PKM7FYI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/OSLog-23M6HZYQ5EIVTSCHID8LVS23T.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Symbols-61Y1BNJBGQCP62WKBZZNNYKJ2.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-DSKLRC4FF440L2N8UJI5LDOFJ.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Accessibility-BU3NYB09CGDSQY1T2NKZR0HV2.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreTransferable-34CKXI4NEAZ3WBJ49U39UYRQW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_LocationEssentials-DXAK7FXGGKS2H26YUUDDUP33G.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/UIUtilities-5BZ3U0XCEYM281DOCZ8U1OB94.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/_LocationEssentials-3O3B9MHMGGL4J2B13VSOUSP2W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/FileProvider-ATS6ZJH82N3XPFVNMWOQT6FGK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/OpenGLES-B02LR1MHGONPHPCGXQ5PKHRHZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Accessibility-BZA6ULAE32OCYS1ABUBHSYX2G.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/UniformTypeIdentifiers-AQO28M6WTC0BWJFAB4415ANE5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Symbols-2BEUJOBJH988GEAP2WIVYUWKW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/UserNotifications-CC2P54OCS6NIBE47RJ9Z6449O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/DataDetection-AVBU7BXDFY7LVBPQPPNVSN5ZE.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreLocation-DHJE35J8YIL20WFBHGOD2VYX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/IOSurface-DPXV9S3VMO8W1CEU2WPYA6KW5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/OSLog-EL0CYZYC0VGOKLH52BK9OEZHW.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Metal-AHQOCIGWATAA3YA59W9STM7Q4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/UIUtilities-1JRPW0NJQJ8USVCWDTKXJ05B5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreLocation-8MUYRMLC2URBMRED9MZBIHQXM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreTransferable-7Y3PKHNDHWBWDXUO6OCZNEB5V.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreMotion-32L4GK8XENCN300KVFTEWHBDL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/Metal-4SQD6UHBU88CJ059L218UP9T1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreMotion-DI662FAISL6FADO0HMEWGVD9B.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreVideo-1XXEDGQ9ZU3LS158WSY3TAIKH.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreImage-8S16MTI7TIPIXTVLG4U951FQI.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/QuartzCore-9R1JW5RTWE3XZW4JEGVJ1SVJY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreVideo-BIV4LALBDEXCQQREM1Z3UCZVM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/QuartzCore-35N50D8ETJC75PRYAH95YGUU1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/CoreImage-E0JBSSV97UQ19M2APBR3EDH27.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/SwiftUICore-1GG49FHU6SMZ261D4XMZYP7O4.pcm
+
+SwiftExplicitDependencyGeneratePcm x86_64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/UIKit-DBOHJMSWJOA6UMMPZPQCOX3Z3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/SwiftUICore-9H2MP87VDWEXTAOROQ5K5AOMN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /tmp/slx-ios-derived/SDKExplicitPrecompiledModules/UIKit-LOJUISRUXMM7M9QQ078NJ74U.pcm
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ ShanliuxueApp (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    
+
+SwiftCompile normal x86_64 Compiling\ MeViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile MeViewController.swift
+
+SwiftCompile normal x86_64 Compiling\ UniversityDetailViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/UniversityDetailViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/UniversityDetailViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile UniversityDetailViewController.swift
+
+SwiftCompile normal x86_64 Compiling\ CommunityViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/CommunityViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/CommunityViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile CommunityViewController.swift
+
+SwiftCompile normal x86_64 Compiling\ MessagesViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MessagesViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MessagesViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile MessagesViewController.swift
+
+SwiftCompile normal x86_64 Compiling\ MainTabBarController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MainTabBarController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MainTabBarController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile MainTabBarController.swift
+
+SwiftCompile normal x86_64 Compiling\ LoginViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/LoginViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/LoginViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile LoginViewController.swift
+
+SwiftCompile normal x86_64 Compiling\ Core.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/Core.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/Core.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile Core.swift
+
+/Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/Core.swift:56:7: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 54 |     b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+ 55 |     b.layer.cornerRadius = 14
+ 56 |     b.contentEdgeInsets = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
+    |       `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 57 |     if style == "primary" {
+ 58 |         b.backgroundColor = SLXColor.brandBlack
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+SwiftCompile normal x86_64 Compiling\ HomeViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/HomeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/HomeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile HomeViewController.swift
+
+SwiftCompile normal x86_64 Compiling\ ExploreViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/ExploreViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/ExploreViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile ExploreViewController.swift
+
+SwiftCompile normal x86_64 Compiling\ AppDelegate.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/AppDelegate.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal x86_64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/AppDelegate.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile AppDelegate.swift
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ShanliuxueApp (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    
+
+SwiftCompile normal arm64 Compiling\ UniversityDetailViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/UniversityDetailViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/UniversityDetailViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile UniversityDetailViewController.swift
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for ShanliuxueApp (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriver\ Compilation\ Requirements ShanliuxueApp normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ShanliuxueApp -O @/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target x86_64-apple-ios15.0-simulator -g -module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -F /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/slx-ios-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/slx-ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/slx-ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-generated-files.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-own-target-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-project-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources-normal/x86_64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources/x86_64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources -emit-objc-header -emit-objc-header-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-Swift.h -working-directory /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal x86_64 Compiling AppDelegate.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 Compiling\ AppDelegate.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/AppDelegate.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/AppDelegate.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile AppDelegate.swift
+
+SwiftDriverJobDiscovery normal x86_64 Compiling MainTabBarController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+Copy /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/x86_64-apple-ios-simulator.swiftmodule /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftmodule (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftmodule /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/x86_64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/x86_64-apple-ios-simulator.swiftdoc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftdoc (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftdoc /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/x86_64-apple-ios-simulator.swiftdoc
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ShanliuxueApp (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+Copy /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/x86_64-apple-ios-simulator.abi.json /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.abi.json (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.abi.json /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/x86_64-apple-ios-simulator.abi.json
+
+SwiftDriver\ Compilation\ Requirements ShanliuxueApp normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ShanliuxueApp -O @/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -F /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/slx-ios-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/slx-ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/slx-ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-generated-files.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-own-target-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-project-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources-normal/arm64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources/arm64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources -emit-objc-header -emit-objc-header-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-Swift.h -working-directory /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios -experimental-emit-module-separately -disable-cmo
+
+Copy /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftsourceinfo (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftsourceinfo /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/Project/x86_64-apple-ios-simulator.swiftsourceinfo
+
+SwiftMergeGeneratedHeaders /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources/ShanliuxueApp-Swift.h /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-Swift.h /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-Swift.h (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-swiftHeaderTool -arch arm64 /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-Swift.h -arch x86_64 /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-Swift.h -o /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources/ShanliuxueApp-Swift.h
+
+Copy /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/arm64-apple-ios-simulator.swiftmodule /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftmodule (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftmodule /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/arm64-apple-ios-simulator.swiftdoc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftdoc (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftdoc /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/arm64-apple-ios-simulator.abi.json /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.abi.json (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.abi.json /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftsourceinfo (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -strip-unsigned-binaries -strip-deterministic -strip-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/strip -resolve-src-symlinks -rename /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftsourceinfo /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftCompile normal arm64 Compiling\ MeViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile MeViewController.swift
+
+SwiftCompile normal arm64 Compiling\ Core.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/Core.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/Core.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile Core.swift
+
+/Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/Core.swift:56:7: warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 54 |     b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+ 55 |     b.layer.cornerRadius = 14
+ 56 |     b.contentEdgeInsets = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
+    |       `- warning: 'contentEdgeInsets' was deprecated in iOS 15.0: This property is ignored when using UIButtonConfiguration [#DeprecatedDeclaration]
+ 57 |     if style == "primary" {
+ 58 |         b.backgroundColor = SLXColor.brandBlack
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+SwiftCompile normal arm64 Compiling\ ExploreViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/ExploreViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/ExploreViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile ExploreViewController.swift
+
+SwiftDriverJobDiscovery normal x86_64 Compiling MessagesViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling LoginViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 Compiling\ MainTabBarController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MainTabBarController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MainTabBarController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile MainTabBarController.swift
+
+SwiftCompile normal arm64 Compiling\ LoginViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/LoginViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/LoginViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile LoginViewController.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppDelegate.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 Compiling\ HomeViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/HomeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/HomeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile HomeViewController.swift
+
+SwiftDriverJobDiscovery normal x86_64 Compiling HomeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 Compiling\ MessagesViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MessagesViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/MessagesViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile MessagesViewController.swift
+
+SwiftDriverJobDiscovery normal x86_64 Compiling ExploreViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 Compiling\ CommunityViewController.swift /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/CommunityViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftCompile normal arm64 /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios/ShanliuxueApp/CommunityViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-SwiftPerFileCompile CommunityViewController.swift
+
+SwiftDriverJobDiscovery normal x86_64 Compiling CommunityViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling MeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling UniversityDetailViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MainTabBarController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal x86_64 Compiling Core.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriver\ Compilation ShanliuxueApp normal x86_64 com.apple.xcode.tools.swift.compiler (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ShanliuxueApp -O @/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target x86_64-apple-ios15.0-simulator -g -module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -F /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/slx-ios-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/slx-ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/slx-ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-generated-files.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-own-target-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-project-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources-normal/x86_64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources/x86_64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources -emit-objc-header -emit-objc-header-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp-Swift.h -working-directory /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/Binary/ShanliuxueApp normal x86_64 (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios15.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/slx-ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -F/tmp/slx-ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -filelist /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.swiftmodule -o /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/Binary/ShanliuxueApp
+
+SwiftDriverJobDiscovery normal arm64 Compiling UniversityDetailViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling LoginViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MessagesViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ExploreViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling Core.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling HomeViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling CommunityViewController.swift (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+
+SwiftDriver\ Compilation ShanliuxueApp normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ShanliuxueApp -O @/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -F /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -c -j12 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /tmp/slx-ios-derived/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache -output-file-map /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /tmp/slx-ios-derived/ModuleCache.noindex -sdk-module-cache-path /tmp/slx-ios-derived/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /tmp/slx-ios-derived/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp_const_extract_protocols.json -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-generated-files.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-own-target-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-all-target-headers.hmap -Xcc -iquote -Xcc /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp-project-headers.hmap -Xcc -I/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/include -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources-normal/arm64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources/arm64 -Xcc -I/tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/DerivedSources -emit-objc-header -emit-objc-header-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp-Swift.h -working-directory /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios -experimental-emit-module-separately -disable-cmo
+
+Ld /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/Binary/ShanliuxueApp normal arm64 (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios15.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/tmp/slx-ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -F/tmp/slx-ios-derived/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator -filelist /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.swiftmodule -o /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/Binary/ShanliuxueApp
+
+CreateUniversalBinary /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/ShanliuxueApp normal arm64\ x86_64 (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/Binary/ShanliuxueApp /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/Binary/ShanliuxueApp -output /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/ShanliuxueApp
+
+CopySwiftLibs /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/ShanliuxueApp --scan-folder /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/Frameworks --scan-folder /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/PlugIns --scan-folder /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/SystemExtensions --scan-folder /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
+
+ExtractAppIntentsMetadata (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name ShanliuxueApp --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 15.0 --bundle-identifier com.shanliuxue.app --output /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app --target-triple arm64-apple-ios15.0-simulator --target-triple x86_64-apple-ios15.0-simulator --binary-file /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/ShanliuxueApp --dependency-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp_dependency_info.dat --dependency-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp_dependency_info.dat --stringsdata-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --stringsdata-file /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftFileList --source-file-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftFileList --metadata-file-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.DependencyMetadataFileList --static-metadata-file-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.DependencyStaticMetadataFileList --swift-const-vals-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/arm64/ShanliuxueApp.SwiftConstValuesFileList --swift-const-vals-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/Objects-normal/x86_64/ShanliuxueApp.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-29 17:06:25.631 appintentsmetadataprocessor[80825:3102148] Starting App Intents metadata extraction
+2026-12-29 17:06:25.637 appintentsmetadataprocessor[80825:3102148] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+AppIntentsSSUTraining (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/Info.plist --temp-dir-path /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ssu --bundle-id com.shanliuxue.app --product-path /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app --extracted-metadata-path /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/Metadata.appintents --metadata-file-list /tmp/slx-ios-derived/Build/Intermediates.noindex/ShanliuxueApp.build/Debug-iphonesimulator/ShanliuxueApp.build/ShanliuxueApp.DependencyMetadataFileList --source-file /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app/Info.plist --archive-ssu-assets
+2026-12-29 17:06:25.661 appintentsnltrainingprocessor[80826:3102149] Parsing options for appintentsnltrainingprocessor
+2026-12-29 17:06:25.661 appintentsnltrainingprocessor[80826:3102149] Starting AppIntents SSU YAML Generation
+2026-12-29 17:06:25.663 appintentsnltrainingprocessor[80826:3102149] No AppShortcuts found - Skipping.
+
+RegisterExecutionPolicyException /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-RegisterExecutionPolicyException /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app
+
+Validate /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    builtin-validationUtility /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app (in target 'ShanliuxueApp' from project 'ShanliuxueApp')
+    cd /Users/wanzichanpinjingli/Desktop/shanliuxue_v2.0/shanliuxue-app/ios
+    /usr/bin/touch -c /tmp/slx-ios-derived/Build/Products/Debug-iphonesimulator/ShanliuxueApp.app
+
+PruneExplicitPrecompiledModules /tmp/slx-ios-derived/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/slx-ios-derived/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /tmp/slx-ios-derived/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **
+

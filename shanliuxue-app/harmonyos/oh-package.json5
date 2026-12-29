@@ -1,0 +1,8 @@
+{
+  "modelVersion": "5.0.0",
+  "description": "闪留学 App 鸿蒙原生端（Stage 模型）",
+  "dependencies": {},
+  "devDependencies": {},
+  "name": "shanliuxue_harmonyos",
+  "version": "2.0.0"
+}

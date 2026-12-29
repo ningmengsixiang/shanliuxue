@@ -1,0 +1,37 @@
+
+=== 角色一：学生 13800000002（林同学） ===
+PASS | 学生登录返回 token/用户 | 林同学
+PASS | bootstrap 返回登录态/用户/未读 | {'total': 12, 'byType': {'APPOINTMENT': 12}, 'hasUnread': True}
+PASS | 首页 /app/home 返回 blocks | 9
+PASS | 院校列表返回种子院校 | count=4
+PASS | 院校详情含简介与招生要求 | 墨尔本大学
+PASS | 收藏院校成功 | 操作成功
+PASS | 收藏列表可查到刚收藏院校
+PASS | 取消收藏成功 | 操作成功
+PASS | 取消收藏后列表不再包含
+PASS | 加入选校清单成功 | 操作成功
+PASS | 选校清单可查到目标院校
+PASS | 清理测试选校项成功 | 操作成功
+PASS | 专业列表返回数据 | count=4
+PASS | 名师列表返回数据 | count=2
+PASS | 圈子帖子列表返回数据 | count=2
+PASS | 帖子点赞/取消点赞接口成功 | 操作成功
+PASS | 点赞状态已持久化 | liked=True count=13
+PASS | 恢复点赞初始状态 | liked=False count=12
+PASS | 帖子详情可读取 | 墨尔本大学教育学硕士申请经验分享
+PASS | 帖子评论列表可读取 | count=0
+PASS | 消息中心返回消息 | count=12
+PASS | 我的页 summary 返回积分/未读/功能开关 | points=120 unread=12
+PASS | 我的订单接口可访问 | count=4
+
+=== 角色二：老师 13900000001（陈立） ===
+PASS | 老师登录返回 token/教育从业者身份 | ('陈立', 'EDUCATOR')
+PASS | 老师 bootstrap 身份为 EDUCATOR
+PASS | 老师工作台 overview 返回认证与统计 | cert=APPROVED pending=0 offers=2
+PASS | 老师「我的学生」列表可访问 | count=6
+PASS | 老师首页可访问
+
+=== 附：H5 静态入口快照（若 5199 已启动） ===
+PASS | H5 静态入口 index.html 可访问 | bytes=1336
+
+=== 角色穿测汇总：29/29 PASS ===

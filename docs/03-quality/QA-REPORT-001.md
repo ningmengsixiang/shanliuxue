@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: QA-REPORT-001
 doc_type: QA
-spec_version: 1.2.0
+spec_version: 1.3.0
 status: 记录中
 owner: 质量保障
 updated_at: 2026-12-29
 changelog:
+  - 1.3.0 | 2026-12-29 | 三端原生工程与角色穿测复验（EVD-022）：iOS/Android 构建成功、HarmonyOS 源码与静态校验完成（未编译）；学生/老师 /app/** 穿测 29/29 PASS，管理端 30 Tab E2E FAILS=0（登录前 1 条 401 记录）；阻塞项 3 部分关闭（工程已建，运行态 UI 穿测待环境），其余阻塞项不变
   - 1.2.0 | 2026-12-29 | 管理端质检修复：去除重复工作台菜单（统一 /shlx/dashboard，旧 /home 重定向）；为全部可见模块补齐测试数据（17 张空表，EVD-021），30 个 Tab 浏览器 E2E 全部有数据、0 console error；修复列字段映射空白与对象型配置 JSON 展示
   - 1.1.0 | 2026-12-29 | 阻塞项 1/2 闭环复验：H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E + 106 项 Mock 回归 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（vue-tsc/build PASS，浏览器 6/6 路由 PASS，修复 zod4 登录表单崩溃）；阻塞项 1/2 标记已解决，3–6 仍阻塞上线
   - 1.0.0 | 2026-12-29 | 首次全量角色穿测与回归质检：16 个 EVD 脚本全量重跑，登记 7 项缺陷/问题（2 项产品缺陷已修复，5 项测试/数据治理问题已修复），明确上线阻塞项
@@ -79,3 +80,11 @@ done
 - 工作台重复：删除模板默认「工作台」菜单（sys_menu 7 + 角色授权 + 种子 SQL），登录默认进入 `/shlx/dashboard`，旧 `/home` 重定向；侧边栏不再出现重复入口。
 - 模块无测试数据：新增 `slx_*` 17 张表演示数据（线索、评论、讨论、敏感词、举报、申诉、订单/明细/支付/发货/评价、售后、汇款、消息模板、推送任务、积分台账/调整），所有页面 Tab 均可看到真实数据并可用于审核/筛选穿测。
 - 回归：`EVD-021-admin-all-tabs.log` 记录 30 Tab 全部有数据行、0 console error；`EVD-021-h5-real-e2e.log` 确认 H5 真实数据链路回归 PASS。
+
+## 8. 三端原生工程与角色穿测复验（2026-12-29，EVD-022）
+
+- **工程交付**：`shanliuxue-app/ios`（10 Swift + 手写 xcodeproj，`xcodebuild` BUILD SUCCEEDED）、`shanliuxue-app/android`（Kotlin+Compose 完整 Gradle 工程，离线 `assembleDebug` BUILD SUCCESSFUL，APK 6.8M）、`shanliuxue-app/harmonyos`（ArkTS+ArkUI Stage，14 个 `.ets`/2189 行，静态校验通过，本机无 DevEco/hvigor/SDK 未编译）。三端功能对齐：登录（协议勾选）→ 学生首页/老师工作台 → 探索（院校/专业/名师/搜索/详情/收藏/选校清单）→ 圈子（帖子/点赞/详情/评论）→ 消息（单条/全部已读）→ 我的（资料/积分/功能/收藏/选校/订单/切换身份/退出）。
+- **角色穿测**：`shanliuxue-app/tests/roleplay_e2e.py` 真实 `/app/**` 29/29 PASS（学生 23 + 老师 5 + H5 静态入口 1）；数据往返验证（收藏/取消收藏、选校加入/清理、点赞翻转/恢复、评论/详情/消息/订单）均通过，脚本结束不残留测试互动。
+- **管理员穿测**：Chrome Headless 复跑 6 页面 30 个 Tab 全部有数据、FAILS=0；侧边栏无重复「工作台」；控制台 1 条为登录前 `未登录或令牌无效` 401，登录后无功能错误。
+- **阻塞项 3 状态更新**：三端原生工程已从「未建」变为「工程与源码完成；iOS/Android 构建通过、HarmonyOS 静态校验通过」，但运行态 UI 穿测受本机环境限制未执行（无 iOS simulator runtime、Android 模拟器磁盘不足且无真机、无 DevEco）。**仍不可宣称三端验收通过。**
+- **其他阻塞项不变**：第三方适配器仍 Mock（短信/一键/支付/推送/AI/翻译/OCR/内容安全）；MATRIX 仍 通过 3 / 未执行 191；生产发布配置/HTTPS/对象存储/密钥托管未做。**上线发布仍未达到。**

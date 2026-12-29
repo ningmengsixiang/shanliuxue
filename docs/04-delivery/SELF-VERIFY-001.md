@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: SELF-VERIFY-001
 doc_type: SELFCHECK
-spec_version: 0.19.0
+spec_version: 0.20.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 0.20.0 | 2026-12-29 | 三端原生工程落地：iOS Swift+UIKit（10 源文件 + xcodeproj，xcodebuild BUILD SUCCEEDED）、Android Kotlin+Compose（完整 Gradle 工程，离线 assembleDebug BUILD SUCCESSFUL，APK 6.8M）、HarmonyOS ArkTS+ArkUI Stage（Stage 工程 + 14 个 .ets/2189 行 + 静态校验通过，无 DevEco 未编译）；学生/老师角色真实 /app/** 穿测 29/29 PASS；管理端 30 Tab 浏览器 E2E FAILS=0；EVD-022；MATRIX 仍 3/191，运行态 UI 穿测待环境
   - 0.19.0 | 2026-12-29 | 管理端工作台去重（删除 sys_menu 7 / /home 模板菜单，统一 /shlx/dashboard 与旧 /home 重定向）+ 全模块演示数据（shlx_admin_demo_seed.sql 覆盖 17 张空表）+ 表格字段映射与对象型配置展示修复；30 Tab 浏览器 E2E 全部有数据、0 console error；H5 真实 E2E 回归 PASS（EVD-021）
   - 0.18.0 | 2026-12-29 | 上线阻塞项 1/2 完成：H5 接入真实 `/app/**`（登录/水合/收藏/选校/点赞/49 路由，EVD-020 9/9 真实 E2E PASS，Mock 回归 106 项 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（vue-tsc/build/浏览器 6/6 PASS，修复 zod4 登录表单崩溃）；本地素材 118 项去远程依赖并打包到 dist/assets
   - 0.1.0 | 2026-12-25 | 首次建立 AI 自研自验记录：文档补齐盘点（新增 BRD-001）、ruoyi-shlx-app 首个业务闭环（S1–S5）实现与接口层自验（EVD-004）
@@ -535,3 +536,12 @@ python3 ../../docs/99-assets/evidence/EVD-005-app-cert-message-verify.py http://
 - **全模块数据**：新增可重复执行 `backend/script/sql/shlx_admin_demo_seed.sql`（并同步进 full 全量 SQL），为线索、评论、讨论、敏感词、举报、申诉、订单全链路（明细/支付/状态/发货/评价）、售后、汇款、消息模板、推送任务、积分台账/调整等 17 张空表灌入测试数据；管理端表格字段映射修正（`sortWeight`/`createTime`/`phoneMask`/`wordId`/`reportId`/`appealId` 等），对象型配置 Tab 改为可读表格式展示。
 - **验证**：管理端浏览器 E2E 覆盖 6 页面 **30 个 Tab 全部有数据行、0 console error、FAILS=0**；`vue-tsc` 0 error、`pnpm build` PASS；H5 真实 API E2E 回归 `REAL E2E PASS`（9/9，49 路由无异常）。
 - 证据：`docs/99-assets/evidence/EVD-021-管理端工作台去重与全模块测试数据.md`。
+
+## 24. 三端原生工程与角色穿测（2026-12-29，EVD-022）
+
+- **iOS（Swift + UIKit）**：`shanliuxue-app/ios/ShanliuxueApp/` 写入 10 个 Swift 文件（Core/AppDelegate/Login/MainTabBar/Home/Explore/UniversityDetail/Community/Messages/Me）+ 手写 `Info.plist` 与 `ShanliuxueApp.xcodeproj`（含 scheme）；覆盖协议勾选短信登录、学生首页/老师工作台、院校/专业/名师探索与搜索、院校详情 + 收藏 + 选校清单、帖子流点赞/详情评论、消息单条/全部已读、我的资料/积分/功能开关/收藏/选校/订单/切换身份/退出。`xcodebuild ... -sdk iphonesimulator build` → `** BUILD SUCCEEDED **`；本机 `xcrun simctl list runtimes` 无可用 runtime，未运行 UI。
+- **Android（Kotlin + Jetpack Compose）**：`shanliuxue-app/android/` 完整 Gradle 工程（AGP 8.5.2 / Kotlin 1.9.20 / Compose BOM 2023.10.01 / compileSdk 34 / minSdk 26），`MainActivity.kt` + `data/Api.kt` + `ui/{Theme,LoginScreen,HomeScreen,ExploreScreens,CommunityScreens,MessagesScreen,MeScreen}.kt`，功能与 iOS 对齐，默认 API `http://10.0.2.2:8086`；离线 `gradle --offline assembleDebug` → `BUILD SUCCESSFUL`，产出 `app-debug.apk`（6.8M）。无真机，模拟器创建 userdata 需 7372MB 而本机剩余约 5.7GB 启动失败，未运行 UI。
+- **HarmonyOS（ArkTS + ArkUI Stage）**：`shanliuxue-app/harmonyos/` 完成 Stage 工程配置/资源/图标、`core/{Models,Format,Session,Api}`、`view/{Theme,LoginView,HomeView,ExploreView,UniversityDetailView,CommunityView,PostDetailView,MessagesView,MeView}`、`pages/Index.ets`（登录态、五 Tab、院校详情/帖子详情切换与返回），共 14 个 `.ets`（2189 行）。静态校验通过：必需文件 0 缺失、严格 JSON 资源可解析、`module.json5` 入口/资源引用存在、`Index.ets` 接线 8 个视图。本机无 DevEco Studio/hvigor/ohpm/HarmonyOS SDK，**未编译、未运行 UI**。
+- **角色穿测**：新增 `shanliuxue-app/tests/roleplay_e2e.py`（真实 8086 + MySQL/Redis）：学生 `13800000002` 23 项（登录/bootstrap/首页/院校详情/收藏往返/选校清单加入查询清理/专业/名师/帖子点赞翻转与恢复/帖子详情评论/消息/我的 summary/订单）+ 老师 `13900000001` 5 项（登录/educator 身份/overview 认证与统计/我的学生 6 条/首页）+ H5 静态入口 1 项 → **29/29 PASS**。管理员侧 Chrome Headless E2E 复跑 6 页面 30 个 Tab 全部有数据、**FAILS=0**，控制台仅 1 条登录前 401 记录（登录后无功能错误）。
+- **证据**：`docs/99-assets/evidence/EVD-022-三端原生工程与角色穿测.md` + `EVD-022-roleplay-e2e.{py,log}` + `EVD-022-admin-all-tabs.{log}` / `EVD-022-admin-all-tabs-e2e.js` + `EVD-022-{ios,android}-build.log`；工程说明 `shanliuxue-app/README.md`。
+- **明确未完成**：三端运行态 UI 穿测（无 iOS 模拟器 runtime / Android 无真机且磁盘不足 / 无 DevEco）；第三方适配器仍 Mock（短信固定码 123456、一键/支付/推送/AI/翻译/OCR/内容安全）；生产发布配置（HTTPS/对象存储/密钥托管/关闭 Mock）未做；`MATRIX.csv` 未改判（通过 3 / 未执行 191），不宣称整体验收通过或可上线。

@@ -1,0 +1,178 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		C61F9658A49C33501AE55F0B /* Core.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34786012C2863F1D087C7DE8 /* Core.swift */; };
+		10A7C4A205974B0805FE4117 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D13E9FA25B721EA56F42F341 /* AppDelegate.swift */; };
+		C1B5514F0AAAA80C18DEC7C8 /* LoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17291AF2C6CB640F1188B59 /* LoginViewController.swift */; };
+		4B103DD7F8B21210A4522952 /* MainTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B46D7A5958FD232E03DC3E1B /* MainTabBarController.swift */; };
+		898FD919703CD0CEEF08F75F /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C534E5B400132C3DDE429BEA /* HomeViewController.swift */; };
+		049C3713C11137D32876325F /* ExploreViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A6F52A0A0B9BDC3637EEEB /* ExploreViewController.swift */; };
+		5247DDE63E424FB145E38A45 /* UniversityDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0749FEDDDEB866991FFAB6AA /* UniversityDetailViewController.swift */; };
+		5487B92ACE537883B61BA2EF /* CommunityViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 739CA37FD0879DE658D649B4 /* CommunityViewController.swift */; };
+		B76226C01F497D1D926D3AFF /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21BC398F599FFA2978867A23 /* MessagesViewController.swift */; };
+		79D6EBD9A30D87DB05E94A8A /* MeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13766ADC2E3A88B1C3A88CB0 /* MeViewController.swift */; };
+/* End PBXBuildFile section */
+/* Begin PBXFileReference section */
+		34786012C2863F1D087C7DE8 /* Core.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Core.swift"; sourceTree = "<group>"; };
+		D13E9FA25B721EA56F42F341 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate.swift"; sourceTree = "<group>"; };
+		B17291AF2C6CB640F1188B59 /* LoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LoginViewController.swift"; sourceTree = "<group>"; };
+		B46D7A5958FD232E03DC3E1B /* MainTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MainTabBarController.swift"; sourceTree = "<group>"; };
+		C534E5B400132C3DDE429BEA /* HomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeViewController.swift"; sourceTree = "<group>"; };
+		83A6F52A0A0B9BDC3637EEEB /* ExploreViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ExploreViewController.swift"; sourceTree = "<group>"; };
+		0749FEDDDEB866991FFAB6AA /* UniversityDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UniversityDetailViewController.swift"; sourceTree = "<group>"; };
+		739CA37FD0879DE658D649B4 /* CommunityViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CommunityViewController.swift"; sourceTree = "<group>"; };
+		21BC398F599FFA2978867A23 /* MessagesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MessagesViewController.swift"; sourceTree = "<group>"; };
+		13766ADC2E3A88B1C3A88CB0 /* MeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MeViewController.swift"; sourceTree = "<group>"; };
+		BB5944C6515D6D2B678426AB /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F5BF48AA40CAD7891EB709FC /* ShanliuxueApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShanliuxueApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+/* Begin PBXFrameworksBuildPhase section */
+		059DB2086B49B680F85B3555 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+/* Begin PBXGroup section */
+		2B731CEFC6751AAE0EC69B98 = {isa = PBXGroup; children = (D8DBA3F9900DD17689CA0C4D /* ShanliuxueApp */, A8CBE22D73EBCC4E5F27B59C /* Products */, ); sourceTree = "<group>"; };
+		A8CBE22D73EBCC4E5F27B59C /* Products */ = {isa = PBXGroup; children = (F5BF48AA40CAD7891EB709FC /* ShanliuxueApp.app */, ); name = Products; sourceTree = "<group>"; };
+		D8DBA3F9900DD17689CA0C4D /* ShanliuxueApp */ = {isa = PBXGroup; children = (34786012C2863F1D087C7DE8 /* MeViewController.swift */, D13E9FA25B721EA56F42F341 /* MeViewController.swift */, B17291AF2C6CB640F1188B59 /* MeViewController.swift */, B46D7A5958FD232E03DC3E1B /* MeViewController.swift */, C534E5B400132C3DDE429BEA /* MeViewController.swift */, 83A6F52A0A0B9BDC3637EEEB /* MeViewController.swift */, 0749FEDDDEB866991FFAB6AA /* MeViewController.swift */, 739CA37FD0879DE658D649B4 /* MeViewController.swift */, 21BC398F599FFA2978867A23 /* MeViewController.swift */, 13766ADC2E3A88B1C3A88CB0 /* MeViewController.swift */, BB5944C6515D6D2B678426AB /* Info.plist */, ); path = ShanliuxueApp; sourceTree = "<group>"; };
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* ShanliuxueApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5A153A96C3699897E682490A /* Build configuration list for PBXNativeTarget "ShanliuxueApp" */;
+			buildPhases = (
+				FCA229C23F166EBB0BA5029E /* Sources */,
+				059DB2086B49B680F85B3555 /* Frameworks */,
+				B9C6EB6F79FC54535ACB3053 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ShanliuxueApp;
+			productName = ShanliuxueApp;
+			productReference = F5BF48AA40CAD7891EB709FC /* ShanliuxueApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 01076EBF22530E406F54B419 /* Build configuration list for PBXProject "ShanliuxueApp" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_CN;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				zh_CN,
+				Base,
+			);
+			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			productRefGroup = A8CBE22D73EBCC4E5F27B59C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* ShanliuxueApp */,
+			);
+		};
+/* End PBXProject section */
+/* Begin PBXResourcesBuildPhase section */
+		B9C6EB6F79FC54535ACB3053 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+/* Begin PBXSourcesBuildPhase section */
+		FCA229C23F166EBB0BA5029E /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C61F9658A49C33501AE55F0B /* Core.swift in Sources */, 10A7C4A205974B0805FE4117 /* AppDelegate.swift in Sources */, C1B5514F0AAAA80C18DEC7C8 /* LoginViewController.swift in Sources */, 4B103DD7F8B21210A4522952 /* MainTabBarController.swift in Sources */, 898FD919703CD0CEEF08F75F /* HomeViewController.swift in Sources */, 049C3713C11137D32876325F /* ExploreViewController.swift in Sources */, 5247DDE63E424FB145E38A45 /* UniversityDetailViewController.swift in Sources */, 5487B92ACE537883B61BA2EF /* CommunityViewController.swift in Sources */, B76226C01F497D1D926D3AFF /* MessagesViewController.swift in Sources */, 79D6EBD9A30D87DB05E94A8A /* MeViewController.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+/* Begin XCBuildConfiguration section */
+		6F0B85FC643AF9C218F627EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		1B05A9D10F61E514E88AF240 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		E67DED621DA82404399DCDC1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShanliuxueApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shanliuxue.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8951287761002419191396D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ShanliuxueApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 2.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shanliuxue.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+/* Begin XCConfigurationList section */
+		01076EBF22530E406F54B419 /* Build configuration list for PBXProject "ShanliuxueApp" */ = {isa = XCConfigurationList; buildConfigurations = (6F0B85FC643AF9C218F627EA /* Debug */, 1B05A9D10F61E514E88AF240 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5A153A96C3699897E682490A /* Build configuration list for PBXNativeTarget "ShanliuxueApp" */ = {isa = XCConfigurationList; buildConfigurations = (E67DED621DA82404399DCDC1 /* Debug */, 8951287761002419191396D2 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}

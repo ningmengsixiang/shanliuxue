@@ -1,0 +1,14 @@
+export const SLX_YELLOW: string = '#FFF202';
+export const SLX_YELLOW_SOFT: string = '#FFFDD6';
+export const SLX_BLACK: string = '#000000';
+export const SLX_DARK: string = '#1A1A1A';
+export const SLX_WHITE: string = '#FFFFFF';
+export const SLX_PAGE: string = '#F7F7F7';
+export const SLX_SUBTLE: string = '#F5F5F5';
+export const SLX_BORDER: string = '#E8E8E8';
+export const SLX_TEXT: string = '#1A1A1A';
+export const SLX_TEXT_SECONDARY: string = '#666666';
+export const SLX_TEXT_TERTIARY: string = '#999999';
+export const SLX_ORANGE: string = '#FF682C';
+export const SLX_GREEN: string = '#1FC742';
+export const SLX_RED: string = '#FF3B30';
