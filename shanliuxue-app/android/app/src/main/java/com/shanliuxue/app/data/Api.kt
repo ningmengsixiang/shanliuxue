@@ -15,7 +15,14 @@ object SlxSession {
     private const val PREFS = "slx_native_session"
     @Volatile var token: String = ""
     @Volatile var phone: String = ""
-    @Volatile var apiBase: String = "http://10.0.2.2:8086"
+    @Volatile var apiBase: String = "http://172.16.30.94:8086"
+
+    fun setApiBase(context: Context, base: String) {
+        val normalized = base.trim().trimEnd('/')
+        if (normalized.isEmpty()) return
+        apiBase = normalized
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("apiBase", normalized).apply()
+    }
 
     fun init(context: Context) {
         val sp = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

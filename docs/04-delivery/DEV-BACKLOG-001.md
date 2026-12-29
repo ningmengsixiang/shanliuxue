@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: DEV-BACKLOG-001
 doc_type: SELFCHECK
-spec_version: 1.11.0
+spec_version: 1.12.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 1.12.0 | 2026-12-29 | Android 真机 Pixel 4 安装启动成功；登录页新增可编辑服务地址（默认局域网 172.16.30.94:8086），Web 无网络下用 adb reverse 完成学生核心页面真机穿测；EVD-023；iOS/HarmonyOS 运行态未测，MATRIX 仍 3/191
   - 1.11.0 | 2026-12-29 | 三端原生工程创建（iOS 10 Swift+xcodeproj 构建成功；Android Kotlin+Compose 离线构建成功 APK 6.8M；HarmonyOS Stage 工程 14 ets/2189 行静态校验通过，未编译）；角色穿测脚本 29/29 PASS，管理端 30 Tab E2E FAILS=0；EVD-022；剩余：三端运行态 UI 穿测环境、第三方真实适配器、生产发布配置、MATRIX 3/191
   - 1.10.0 | 2026-12-29 | 上线阻塞项 1/2 完成：H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E PASS + 106 项 Mock 回归）；管理端 Vben 新增 6 个 `/shlx/**` 业务页（看板 + 5 域 30 Tab + UGC 审核）真实联调（6/6 浏览器 E2E PASS）；剩余：三端原生、第三方适配器、生产发布配置、MATRIX 3/191
   - 1.0.0 | 2026-12-28 | 首次全量盘点：App 未实现 84 op（7 切片 S8–S14）、管理端未实现 236 op（按域分组）、三端原生工程与验收缺口；已实现 71 App op + 47 管理端 op
@@ -695,3 +696,10 @@ changelog:
 - **三端共同功能**：协议勾选短信登录、学生首页/老师工作台、探索（院校/专业/名师/搜索/院校详情/收藏/选校清单）、圈子（帖子/点赞/详情/评论）、消息（单条/全部已读）、我的（资料/积分/功能/收藏/选校/订单/切换身份/退出）。
 - **穿测**：`shanliuxue-app/tests/roleplay_e2e.py` → 29/29 PASS；管理端 30 Tab E2E FAILS=0。
 - **仍待补齐**：运行态 UI 穿测（iOS simulator runtime / Android 真机或 ≥8GB 空间 / DevEco）、第三方适配器真实接入、生产发布配置、`MATRIX.csv` 仍 通过 3 / 未执行 191。
+
+## 7. Android 真机进展（2026-12-29，EVD-023）
+
+- **安装**：Pixel 4（USB 已授权）`adb install -r` Success；`com.shanliuxue.app` versionName 2.0.0；启动进入登录页。
+- **代码改进**：`Api.kt` 默认地址改为局域网 `http://172.16.30.94:8086` + `setApiBase()` 持久化；`LoginScreen.kt` 新增可编辑服务地址输入框。
+- **真机穿测**：手机无网络，通过 `adb reverse tcp:8086 tcp:8086` 联调；学生 13800000002 登录 → 首页 → 探索 → 墨尔本大学详情 → 圈子 → 消息 → 我的全部正常渲染（截图 4 张见 EVD-023）。
+- **仍待补齐**：真机写交互逐项点击（接口层 EVD-022 已覆盖）；iOS 运行态（无 simulator runtime）；HarmonyOS 编译与运行态（无 DevEco）；生产发布配置/真实第三方适配器；MATRIX 3/191。

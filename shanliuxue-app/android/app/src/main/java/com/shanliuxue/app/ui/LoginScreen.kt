@@ -52,6 +52,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
     var sending by remember { mutableStateOf(false) }
     var loggingIn by remember { mutableStateOf(false) }
     var agreementIds by remember { mutableStateOf(listOf("9000000000000000001", "9000000000000000002")) }
+    var serverAddr by remember { mutableStateOf(SlxSession.apiBase) }
 
     LaunchedEffect(Unit) {
         val resp = SlxApi.get("/app/agreements", auth = false)
@@ -78,6 +79,18 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
         Text("从这里，去更大的世界", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = SlxColors.BrandBlack)
         MutedText("留学选校、名师咨询、申请经验与 AI 助手，一站完成。", 14)
 
+        Column {
+            Text("服务地址（真机填电脑局域网 IP，模拟器用 10.0.2.2:8086）", fontSize = 11.sp, color = SlxColors.TextSecondary)
+            Spacer(Modifier.height(4.dp))
+            OutlinedTextField(
+                value = serverAddr,
+                onValueChange = { serverAddr = it; SlxSession.setApiBase(ctx, it) },
+                placeholder = { Text("http://172.16.30.94:8086") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
         SlxCard(modifier = Modifier.fillMaxWidth(), padding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
             Text("手机号", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = SlxColors.TextSecondary)
             Spacer(Modifier.height(6.dp))
@@ -102,6 +115,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                             status = "请输入正确的 11 位手机号"; statusIsError = true
                         } else {
                             sending = true; statusIsError = false; status = "正在发送验证码…"
+                            SlxSession.setApiBase(ctx, serverAddr)
                             scope.launch {
                                 val r = SlxApi.post("/app/auth/sms-codes", JSONObject().put("phone", phone).put("scene", "LOGIN"), auth = false)
                                 sending = false
@@ -133,6 +147,7 @@ fun LoginScreen(onLoggedIn: () -> Unit) {
                         code.isEmpty() -> { status = "请输入验证码"; statusIsError = true }
                         else -> {
                             loggingIn = true; statusIsError = false; status = "正在登录…"
+                            SlxSession.setApiBase(ctx, serverAddr)
                             scope.launch {
                                 val body = JSONObject()
                                     .put("phone", phone).put("code", code)

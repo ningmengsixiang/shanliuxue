@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: READINESS-003
 doc_type: READINESS
-spec_version: 0.21.0
+spec_version: 0.22.0
 status: 草稿
 owner: 文档治理
 updated_at: 2026-12-29
 changelog:
+  - 0.22.0 | 2026-12-29 | 后记 §26：Android 真机（Pixel 4）安装启动成功并完成学生核心页面 UI 穿测（登录/首页/探索/院校详情/圈子/消息/我的，EVD-023）；登录页服务地址可编辑（默认局域网 172.16.30.94:8086）；无网络手机经 adb reverse 联调；iOS/HarmonyOS 运行态仍未测，MATRIX 仍 3/191
   - 0.21.0 | 2026-12-29 | 后记 §25：三端原生工程（iOS Swift+UIKit / Android Kotlin+Compose / HarmonyOS ArkTS+ArkUI Stage）创建完成；iOS/Android 构建成功、HarmonyOS 静态校验通过（无 DevEco 未编译）；学生/老师 /app/** 角色穿测 29/29 PASS，管理端 30 Tab E2E FAILS=0；EVD-022；运行态 UI 穿测待环境，MATRIX 仍 3/191
   - 0.20.0 | 2026-12-29 | 后记 §24：上线阻塞项 1/2 完成——H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E + 106 项 Mock 回归 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（6/6 浏览器 E2E PASS，vue-tsc/build PASS，修复 zod4 登录表单崩溃）；MATRIX 仍 3/191，不宣称整体验收通过
   - 0.1.0 | 2026-12-20 | 用户要求开发前全量补齐：重评当前状态；取代 READINESS-002 旧快照作为入口；仍不可恢复开发
@@ -306,3 +307,11 @@ changelog:
   - **证据**：`docs/99-assets/evidence/EVD-022-三端原生工程与角色穿测.md` 及 6 个附件（脚本/日志/构建日志）；`shanliuxue-app/README.md`；`SELF-VERIFY-001` 0.20.0；`QA-REPORT-001` 1.3.0；`DEV-BACKLOG-001` 1.11.0；`docs/README.md` 2.20.0；wiki 三端原生页。
 - **明确仍未做**：三端运行态 UI 穿测（缺 iOS simulator runtime / Android 模拟器空间 / DevEco）；第三方适配器仍 Mock；生产发布配置未做；`MATRIX.csv` 仍 通过 3 / 未执行 191，不宣称整体验收通过或可上线。
 - 本文件 §1–§24 为历史快照，保留不改写；最新推进以本后记与 MATRIX/EVD 为准。
+
+## 26. 后记（2026-12-29，Android 真机安装与穿测）
+
+- **Android 真机**：Pixel 4 已授权 USB 调试；`adb install -r app-debug.apk` → `Success`，`am start -n com.shanliuxue.app/.MainActivity` 冷启动进入登录页；包 `com.shanliuxue.app` versionName 2.0.0。
+- **代码更新**：`data/Api.kt` 默认 API 改为局域网 `http://172.16.30.94:8086`，新增 `SlxSession.setApiBase(ctx, base)` 持久化；`ui/LoginScreen.kt` 增加可编辑「服务地址」输入框；离线 `assembleDebug` → `BUILD SUCCESSFUL`（APK 6.8M）。
+- **真机穿测**：手机无 Wi-Fi/移动网络，经 `adb reverse tcp:8086 tcp:8086` 将设备地址设为 `http://127.0.0.1:8086`；学生 `13800000002`（验证码 `123456`）登录成功，依次验证首页、探索、墨尔本大学详情、圈子、消息、我的页全部正常渲染；截图与细节见 `docs/99-assets/evidence/EVD-023-Android真机安装与核心页面穿测.md`（4 张截图）。
+- **状态变化**：Android 由「仅构建通过、未跑 UI」推进为「真机核心页面 UI 已跑通」；真机写交互（收藏/选校/点赞/评论/切换身份）未逐项点击（EVD-022 接口层 29/29 覆盖）；iOS 无 simulator runtime、HarmonyOS 无 DevEco/hvigor/SDK 未编译；`MATRIX.csv` 仍 通过 3 / 未执行 191，仍不宣称整体验收通过或可上线。
+- 本文件 §1–§25 保留为历史快照，最新以本后记、EVD-022/023 与 MATRIX 为准。
