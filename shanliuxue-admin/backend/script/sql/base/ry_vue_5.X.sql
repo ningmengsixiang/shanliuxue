@@ -1667,8 +1667,10 @@ CREATE TABLE `sj_job_executor`
 -- 已并入 base/ 与 full/ 主脚本末尾, 无需单独导入
 -- ----------------------------
 
--- 1. 工作台首页（路径 /home，组件 dashboard/workspace/index，排在最前）
-insert into sys_menu values('7', '工作台', '0', '-1', 'home', 'dashboard/workspace/index', '', 1, 0, 'C', '0', '0', '', 'dashboard', 103, 1, sysdate(), null, null, '工作台首页');
+-- 1. 工作台统一为闪留学运营工作台 /shlx/dashboard（staticRoutes），移除模板默认 /home 工作台，避免菜单重复
+--    2026-12-29 去重：原 menu_id=7 工作台（/home）已废弃
+DELETE FROM sys_role_menu WHERE menu_id = 7;
+DELETE FROM sys_menu WHERE menu_id = 7;
 
 -- 2. 移除已废弃的隐藏路由菜单：
 --    130 分配用户（改为角色管理页内弹窗，见 views/system/role/index.vue）

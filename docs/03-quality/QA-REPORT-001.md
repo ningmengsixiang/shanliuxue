@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: QA-REPORT-001
 doc_type: QA
-spec_version: 1.1.0
+spec_version: 1.2.0
 status: 记录中
 owner: 质量保障
 updated_at: 2026-12-29
 changelog:
+  - 1.2.0 | 2026-12-29 | 管理端质检修复：去除重复工作台菜单（统一 /shlx/dashboard，旧 /home 重定向）；为全部可见模块补齐测试数据（17 张空表，EVD-021），30 个 Tab 浏览器 E2E 全部有数据、0 console error；修复列字段映射空白与对象型配置 JSON 展示
   - 1.1.0 | 2026-12-29 | 阻塞项 1/2 闭环复验：H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E + 106 项 Mock 回归 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（vue-tsc/build PASS，浏览器 6/6 路由 PASS，修复 zod4 登录表单崩溃）；阻塞项 1/2 标记已解决，3–6 仍阻塞上线
   - 1.0.0 | 2026-12-29 | 首次全量角色穿测与回归质检：16 个 EVD 脚本全量重跑，登记 7 项缺陷/问题（2 项产品缺陷已修复，5 项测试/数据治理问题已修复），明确上线阻塞项
 ---
@@ -71,3 +72,10 @@ done
 - H5：`tools/e2e-real.js` 真实后端 9/9 PASS，`tools/smoke.js`（`?mock=1`）106 项 PASS；`build.py` 产物含本地 `dist/assets/`。
 - 管理端：`vue-tsc --noEmit --skipLibCheck` 0 error，`pnpm build` exit 0；Chrome Headless 真实登录逐页验证 6/6 路由，JS 异常 0。
 - 结论更新：上线阻塞项 1/2 关闭；3（三端原生）、4（第三方适配器）、5（MATRIX 3/191）、6（发布工程）仍未关闭，**仍不可宣称可发布**。
+
+
+## 7. 管理端体验整改（2026-12-29，EVD-021）
+
+- 工作台重复：删除模板默认「工作台」菜单（sys_menu 7 + 角色授权 + 种子 SQL），登录默认进入 `/shlx/dashboard`，旧 `/home` 重定向；侧边栏不再出现重复入口。
+- 模块无测试数据：新增 `slx_*` 17 张表演示数据（线索、评论、讨论、敏感词、举报、申诉、订单/明细/支付/发货/评价、售后、汇款、消息模板、推送任务、积分台账/调整），所有页面 Tab 均可看到真实数据并可用于审核/筛选穿测。
+- 回归：`EVD-021-admin-all-tabs.log` 记录 30 Tab 全部有数据行、0 console error；`EVD-021-h5-real-e2e.log` 确认 H5 真实数据链路回归 PASS。

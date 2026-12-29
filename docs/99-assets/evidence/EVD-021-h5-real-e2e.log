@@ -1,0 +1,10 @@
+ok   真实短信登录 → 进入身份选择并持有 accessToken  {"hash":"#/identity","logged":true,"token":true,"apiConnected":true,"uni":["墨尔本大学","悉尼大学","香港大学","哥伦比亚大学"],"majors":["教育学","计算机科学","商学","数据科学"],"teachers":["周岚"
+ok   水合真实院校（4 所，含墨尔本大学/哥伦比亚大学）  墨尔本大学,悉尼大学,香港大学,哥伦比亚大学
+ok   水合真实专业（4 个，含数据科学）/名师/案例/项目/帖子/讲座  majors=4 teachers=2 cases=2 projects=2 posts=2 lectures=1
+ok   水合个人资料昵称=林同学  林同学
+ok   收藏院校落库 /app/me/collections 并可取消  {"id":"9000000000000000101","ok":true,"after":false}
+ok   选校清单落库 /app/me/school-list 并可移除  {"id":"9000000000000000102","before":true,"itemId":"2137731650774159362","after":0}
+ok   帖子点赞/取消点赞调 /app/community/posts/{id}/reaction 成功  {"id":"9000000000000001751","before":false,"after":true,"restored":false}
+ok   全部 49 条路由真实数据渲染（无空页/undefined/NaN/破图）  bad=0
+ok   运行期 JS 异常 = 0
+REAL E2E PASS

@@ -41,6 +41,29 @@ const columns = computed(() =>
     ellipsis: c.ellipsis,
   })),
 );
+const objectList = computed(() => {
+  if (!objectData.value) return [];
+  try {
+    return normalizeList(objectData.value).rows;
+  } catch {
+    return Array.isArray(objectData.value) ? objectData.value : [];
+  }
+});
+const objectListColumns = computed(() => {
+  const first = objectList.value[0];
+  if (!first) return [];
+  return Object.keys(first)
+    .slice(0, 12)
+    .map((k) => ({ dataIndex: k, ellipsis: true, key: k, title: k, width: 150 }));
+});
+const objectEntries = computed(() => {
+  if (objectList.value.length || !objectData.value || typeof objectData.value !== 'object') return [];
+  return Object.entries(objectData.value).map(([k, v]) => ({
+    field: k,
+    key: k,
+    value: typeof v === 'string' ? v : JSON.stringify(v),
+  }));
+});
 
 async function load() {
   loading.value = true;
@@ -138,7 +161,25 @@ onMounted(load);
       <Tabs v-model:active-key="activeKey" type="card">
         <Tabs.TabPane v-for="tab in domain.tabs" :key="tab.key" :tab="tab.label">
           <template v-if="tab.kind === 'object'">
-            <pre class="ops-json">{{ JSON.stringify(objectData, null, 2) }}</pre>
+            <Table
+              v-if="objectList.length"
+              :columns="objectListColumns"
+              :data-source="objectList"
+              :loading="loading"
+              :pagination="false"
+              :row-key="(r: any) => r.id || r.ruleKey || r.switchKey || JSON.stringify(r).slice(0, 60)"
+              :scroll="{ x: 'max-content' }"
+              size="small"
+            />
+            <Table
+              v-else
+              :columns="[{ title: '配置项', dataIndex: 'field', width: 240 }, { title: '当前值', dataIndex: 'value' }]"
+              :data-source="objectEntries"
+              :loading="loading"
+              :pagination="false"
+              :row-key="(r: any) => r.key"
+              size="small"
+            />
           </template>
           <template v-else>
             <Space v-if="tab.filters?.length" style="margin-bottom: 12px" wrap>

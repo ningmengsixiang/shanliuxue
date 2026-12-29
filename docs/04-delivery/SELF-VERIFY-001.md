@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: SELF-VERIFY-001
 doc_type: SELFCHECK
-spec_version: 0.18.0
+spec_version: 0.19.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 0.19.0 | 2026-12-29 | 管理端工作台去重（删除 sys_menu 7 / /home 模板菜单，统一 /shlx/dashboard 与旧 /home 重定向）+ 全模块演示数据（shlx_admin_demo_seed.sql 覆盖 17 张空表）+ 表格字段映射与对象型配置展示修复；30 Tab 浏览器 E2E 全部有数据、0 console error；H5 真实 E2E 回归 PASS（EVD-021）
   - 0.18.0 | 2026-12-29 | 上线阻塞项 1/2 完成：H5 接入真实 `/app/**`（登录/水合/收藏/选校/点赞/49 路由，EVD-020 9/9 真实 E2E PASS，Mock 回归 106 项 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（vue-tsc/build/浏览器 6/6 PASS，修复 zod4 登录表单崩溃）；本地素材 118 项去远程依赖并打包到 dist/assets
   - 0.1.0 | 2026-12-25 | 首次建立 AI 自研自验记录：文档补齐盘点（新增 BRD-001）、ruoyi-shlx-app 首个业务闭环（S1–S5）实现与接口层自验（EVD-004）
   - 0.2.0 | 2026-12-27 | 第二切片 S6–S10：App 我的/身份/实名认证/消息 12 个端点 + 管理端学生实名审核 3 个端点；EVD-005 全链路 65 条断言 PASS + DB 复核
@@ -526,3 +527,11 @@ python3 ../../docs/99-assets/evidence/EVD-005-app-cert-message-verify.py http://
 - **管理端（上线阻塞项 2）**：`src/api/shlx-admin.ts` + `src/views/shlx/`（DashboardPage + OpsPage 配置驱动 5 域 30 Tab + UGC 审核通过/下架 + JSON 详情）+ 6 条静态路由；`preferences.ts` 切 `mixed` 挂载静态业务路由；修复 Vben 5.7 + zod 4 生产构建下登录表单 inputs 不渲染（form-ui 对 schema 做 `toRaw`）；`vue-tsc --noEmit` 0 error，`pnpm build` PASS；本地 `/api` 反代 + Chrome Headless 真实管理员登录逐页验证 **6/6 路由 PASS、JS 异常 0**（看板指标、4 所真实院校、林同学用户、真实帖子、协议记录均可见）。
 - 证据：`docs/99-assets/evidence/EVD-020-H5与管理端前端真实API联调闭环.md` 及 3 份日志、2 份 JS 脚本、反代脚本、构建日志。
 - 边界：`MATRIX.csv` 未改（通过 3 / 未执行 191），不宣称整体验收通过；三端原生工程、第三方适配器真实接入、生产发布配置仍为后续上线项。
+
+
+## 23. 管理端工作台去重与全模块测试数据（2026-12-29，EVD-021）
+
+- **重复工作台**：删除 `sys_menu.menu_id=7` 与角色授权（同步 base/full 种子 SQL），前端 `defaultHomePath` 改为 `/shlx/dashboard`，`/home` 改为隐藏重定向；侧边栏仅保留 1 个闪留学工作台，登录后直达 `#/shlx/dashboard`。
+- **全模块数据**：新增可重复执行 `backend/script/sql/shlx_admin_demo_seed.sql`（并同步进 full 全量 SQL），为线索、评论、讨论、敏感词、举报、申诉、订单全链路（明细/支付/状态/发货/评价）、售后、汇款、消息模板、推送任务、积分台账/调整等 17 张空表灌入测试数据；管理端表格字段映射修正（`sortWeight`/`createTime`/`phoneMask`/`wordId`/`reportId`/`appealId` 等），对象型配置 Tab 改为可读表格式展示。
+- **验证**：管理端浏览器 E2E 覆盖 6 页面 **30 个 Tab 全部有数据行、0 console error、FAILS=0**；`vue-tsc` 0 error、`pnpm build` PASS；H5 真实 API E2E 回归 `REAL E2E PASS`（9/9，49 路由无异常）。
+- 证据：`docs/99-assets/evidence/EVD-021-管理端工作台去重与全模块测试数据.md`。

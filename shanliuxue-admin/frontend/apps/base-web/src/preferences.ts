@@ -22,7 +22,7 @@ export const overridesPreferences = defineOverridesPreferences({
   app: {
     accessMode: 'mixed',
     defaultAvatar: '/home/logo.png',
-    defaultHomePath: '/home',
+    defaultHomePath: '/shlx/dashboard',
     enablePreferences: false,
     enableRefreshToken: false,
     layout: 'header-sidebar-nav',

@@ -1,19 +1,12 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-import { preferences } from '@vben/preferences';
-
-/** 工作台：需登录但不做角色过滤（staticRoutes，登录后由权限守卫挂载到 Root 下） */
+/** 兼容旧 /home 链接：统一跳转到闪留学运营工作台，避免出现两套工作台菜单 */
 const routes: RouteRecordRaw[] = [
   {
-    component: () => import('#/views/dashboard/workspace/index.vue'),
-    meta: {
-      affixTab: true,
-      icon: 'lucide:layout-dashboard',
-      order: -1,
-      title: '工作台',
-    },
-    name: 'Home',
-    path: preferences.app.defaultHomePath,
+    path: '/home',
+    redirect: '/shlx/dashboard',
+    meta: { hideInMenu: true, title: '工作台' },
+    name: 'HomeRedirect',
   },
 ];
 

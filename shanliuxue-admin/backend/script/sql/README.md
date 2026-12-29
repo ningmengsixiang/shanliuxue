@@ -24,3 +24,13 @@ mysql -u<用户> -p --default-character-set=utf8mb4 <库名> < full/ry_vue_5.X.s
 - 全量库为本地库完整副本，零排除项：包含 Flowable 引擎表（`ACT_*`/`FLW_*`）与运行期日志（`sys_oper_log`/`sys_logininfor`）的结构与数据；基础库不手写引擎表 SQL，由引擎启动时自动创建。
 - 全量库与本地/测试数据库等价：本地数据改动（含演示数据）必须复刻进 `full/` 主脚本。
 - 不新增其他 SQL 文件。
+
+
+## 闪留学 companion seed（本地联调）
+
+```bash
+# App 端基础种子
+mysql -h127.0.0.1 -uroot -p --default-character-set=utf8mb4 shanliuxue_admin < shlx_app_seed.sql
+# 管理端全模块演示/测试数据（可重复执行；已同步进 full/ry_vue_5.X.sql）
+mysql -h127.0.0.1 -uroot -p --default-character-set=utf8mb4 shanliuxue_admin < shlx_admin_demo_seed.sql
+```
