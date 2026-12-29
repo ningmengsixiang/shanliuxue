@@ -473,10 +473,11 @@ body.au-modal-open .au-mask { display: none; }
    旧版渐变与「2026」年份角标样式已废弃（配色统一由 .rk-qs/.rk-the/.rk-usn 提供） */
 .h2-rank .h2-rank-logo.rk-plate {
   width: 48px; height: 48px; border-radius: 12px; font-size: 14px;
-  flex-direction: row; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-direction: row; color: #fff; line-height: 1;
 }
-/* 覆盖 app.css `.h2-rank span{color:#9A9A9A}`，保证文本牌文字为白色 */
-.h2-rank .h2-rank-logo.rk-plate b { color: #fff; }
+/* 覆盖 app.css `.h2-rank span{display:block;color:#9A9A9A;line-height:1.3}`，保证文本牌居中且文字不被裁切 */
+.h2-rank .h2-rank-logo.rk-plate b { display: block; font-size: 14px; line-height: 1; color: #fff; }
 
 /* 首页热门院校：校徽由 <img> 改为 SLX.uniLogo 容器，沿用原绝对定位/62×62 圆形白底阴影 */
 .h2-school .h2-sc .uni-logo.h2-sc-logo {

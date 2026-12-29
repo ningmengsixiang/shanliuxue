@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: SELF-VERIFY-001
 doc_type: SELFCHECK
-spec_version: 0.25.0
+spec_version: 0.26.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 0.26.0 | 2026-12-30 | 首页小兔比例与按钮显示整改（EVD-026）：设计稿实测换算后修正 H5/Android hero 几何与小兔完整露出洞口、双卡对齐、热门排名文本牌裁切、案例首字徽标；Pixel 4 真机 24 帧 22 状态复核 + H5 390×844 截图复核；不宣称整体验收通过（MATRIX 3/191）
   - 0.25.0 | 2026-12-29 | 修复 Android 首页小兔 GIF 静帧：SlxGifImage 改用 ImageDecoder+AnimatedImageDrawable 显式 start() 无限循环；Pixel 4 真机连续 10 帧小兔区哈希 10 个不同状态（修前 14 帧全同），EVD-025-10/11；城市弹窗文案去开发口吻；不宣称整体验收通过（MATRIX 3/191）
   - 0.24.0 | 2026-12-29 | Pixel 4 真机逐页验收首页/AI/圈子四流/发布/详情（EVD-025 9 张截图）；修复 Tab 滚动错位、封面一致性（8 张封面文件绑定种子帖 + 远程 coverUrl 加载）、发布页全屏路由、用户文案、发现新帖置顶；UI 发布闭环实测后清理测试帖；不宣称整体验收通过（MATRIX 3/191）
   - 0.23.0 | 2026-12-29 | 首页小闪动态/双卡图标整改 + 四端小兔形象 + Android 圈子真实联动（发现/关注/济宁/商城/发布图文/草稿箱/关注/加购）；后端 city_code 推导与种子补齐；EVD-025 构建+接口层验证通过；Pixel 4 未连 ADB、AVD 磁盘不足未做真机截图复验，不宣称验收通过；MATRIX 仍 3/191

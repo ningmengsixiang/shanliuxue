@@ -17,6 +17,8 @@
 
 > **2026-12-29 补修**：Android 首页小兔 GIF 原用 `ImageView.setImageResource` 只呈静帧；已改为 `ImageDecoder` + `AnimatedImageDrawable`（`REPEAT_INFINITE` + `start()`）真机循环播放，复验见 EVD-025 §4.3 / `EVD-025-10/11` 截图。
 
+> **2026-12-30 首页比例整改（EVD-026）**：Android 首页 hero 174dp/白卡 -20dp、小兔 GIF 182×104dp（left -17 / top 50）完整露出洞口，气泡 124/8/56/80，双卡底图 y=2dp，5 宫格按钮 weight 自适应（38dp 图标/11sp 居中），排名牌 48dp/USN；H5 同步并修深卡按钮对齐、排名牌裁字、案例徽标“—”。
+
 ## 已实现功能（三端对齐；Android 已按 H5/设计稿重做）
 
 1. 登录：登录入口页（H5 对齐插画+服务设置）、一键登录底部弹层、手机号验证码 `POST /app/auth/sms-codes` + `POST /app/auth/sms-login`（协议版本勾选）、身份 6 卡选择（`PUT /app/me/identity`），令牌持久化。

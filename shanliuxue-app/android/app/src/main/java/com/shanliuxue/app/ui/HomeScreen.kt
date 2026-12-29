@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -164,7 +165,7 @@ fun HomeScreen(user: JSONObject, onAction: (String, JSONObject?) -> Unit) {
         HomeHero(user = user, onAi = { onAction("aiTab", null) })
 
         Column(
-            modifier = Modifier.fillMaxWidth().offset(y = (-16).dp)
+            modifier = Modifier.fillMaxWidth().offset(y = (-20).dp)
                 .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
                 .background(SlxColors.BgPage)
         ) {
@@ -221,11 +222,11 @@ fun HomeScreen(user: JSONObject, onAction: (String, JSONObject?) -> Unit) {
                     .slxCard(corner = 18.dp, elevation = 3.dp).padding(top = 14.dp, bottom = 10.dp)
             ) {
                 Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    HomeGridItem(R.drawable.ico_quiz, "录取率测试") { onAction("rate", null) }
-                    HomeGridItem(R.drawable.ico_rank, "排名大全") { onAction("rankings", null) }
-                    HomeGridItem(R.drawable.ico_major, "专业库") { onAction("majors", null) }
-                    HomeGridItem(R.drawable.ico_case, "全球案例") { onAction("cases", null) }
-                    HomeGridItem(R.drawable.ico_project, "招生项目") { onAction("projects", null) }
+                    HomeGridItem(R.drawable.ico_quiz, "录取率测试", Modifier.weight(1f)) { onAction("rate", null) }
+                    HomeGridItem(R.drawable.ico_rank, "排名大全", Modifier.weight(1f)) { onAction("rankings", null) }
+                    HomeGridItem(R.drawable.ico_major, "专业库", Modifier.weight(1f)) { onAction("majors", null) }
+                    HomeGridItem(R.drawable.ico_case, "全球案例", Modifier.weight(1f)) { onAction("cases", null) }
+                    HomeGridItem(R.drawable.ico_project, "招生项目", Modifier.weight(1f)) { onAction("projects", null) }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -349,14 +350,14 @@ private fun HomeHero(user: JSONObject, onAi: () -> Unit) {
         label = "homeHeroT"
     )
     val caretOn = t >= 0.42f && t < 1.68f && (((t - 0.42f) / 0.2625f).toInt() % 2 == 0)
-    Box(modifier = Modifier.fillMaxWidth().height(182.dp).background(SlxColors.YellowHero)) {
+    Box(modifier = Modifier.fillMaxWidth().height(174.dp).background(SlxColors.YellowHero)) {
         SlxGifImage(
             R.drawable.xiaoshan_peek,
             "小闪",
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 6.dp)
-                .size(width = 168.dp, height = 95.dp)
+                .align(Alignment.TopStart)
+                .offset(x = (-17).dp, y = 50.dp)
+                .size(width = 182.dp, height = 104.dp)
                 .clickable { onAi() }
         )
         // 白色气泡左侧三角尾巴（H5: left -8 / bottom 14 / 14px 旋转 45°）
@@ -373,13 +374,13 @@ private fun HomeHero(user: JSONObject, onAi: () -> Unit) {
         Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 126.dp, end = 15.dp, top = 54.dp)
+                .padding(start = 124.dp, end = 8.dp, top = 56.dp)
                 .fillMaxWidth()
-                .height(82.dp)
+                .height(80.dp)
                 .clip(RoundedCornerShape(18.dp))
                 .background(Color.White)
                 .border(2.dp, SlxColors.BrandBlack, RoundedCornerShape(18.dp))
-                .padding(start = 12.dp, end = 10.dp, top = 8.dp)
+                .padding(start = 12.dp, end = 10.dp, top = 7.dp)
         ) {
             Column {
                 Text(
@@ -388,9 +389,10 @@ private fun HomeHero(user: JSONObject, onAi: () -> Unit) {
                     fontWeight = FontWeight.Bold,
                     color = SlxColors.BrandBlack,
                     maxLines = 1,
-                    softWrap = false
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(3.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("闪留学", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = SlxColors.BrandBlack)
                     Spacer(Modifier.width(8.dp))
@@ -459,11 +461,10 @@ private fun HomeDualCard(
         Image(
             painterResource(bgIcon), contentDescription = null,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = if (dark) 2.dp else 0.dp, y = if (dark) 2.dp else 8.dp)
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = if (dark) 2.dp else 0.dp, y = 2.dp)
                 .size(width = imgW, height = imgH).clip(RoundedCornerShape(bottomEnd = 15.dp))
         )
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 13.dp, vertical = 11.dp)) {
-            Spacer(Modifier.height(if (dark) 14.dp else 0.dp))
             Text(title, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = fg)
             Spacer(Modifier.height(4.dp))
             Text(subtitle, fontSize = 12.sp, color = sub, lineHeight = 15.sp)
@@ -474,14 +475,14 @@ private fun HomeDualCard(
 }
 
 @Composable
-private fun HomeGridItem(icon: Int, label: String, onClick: () -> Unit) {
+private fun HomeGridItem(icon: Int, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(
-        modifier = Modifier.width(60.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 2.dp),
+        modifier = modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Image(painterResource(icon), contentDescription = label, modifier = Modifier.size(34.dp), contentScale = ContentScale.Fit)
+        Image(painterResource(icon), contentDescription = label, modifier = Modifier.size(38.dp), contentScale = ContentScale.Fit)
         Spacer(Modifier.height(6.dp))
-        Text(label, fontSize = 10.5.sp, color = SlxColors.TextPrimary, maxLines = 1)
+        Text(label, fontSize = 11.sp, color = SlxColors.TextPrimary, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
     }
 }
 
@@ -507,7 +508,7 @@ private fun HomeRankingCard(board: JSONObject, onClick: () -> Unit) {
     val (abbr, color) = when {
         upper.contains("QS") -> "QS" to SlxColors.Orange
         upper.contains("THE") || inst.contains("泰晤士") -> "THE" to SlxColors.Blue
-        upper.contains("US") || inst.contains("美国") -> "US" to SlxColors.Purple
+        upper.contains("US") || inst.contains("美国") -> "USN" to Color(0xFF137A4A)
         else -> inst.take(3) to SlxColors.Teal
     }
     val rawName = board.str("name").replace("（示例）", "").replace("(示例)", "")
@@ -518,8 +519,8 @@ private fun HomeRankingCard(board: JSONObject, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth().slxCard(corner = 16.dp, elevation = 2.dp).clickable(onClick = onClick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(46.dp).clip(RoundedCornerShape(13.dp)).background(color), contentAlignment = Alignment.Center) {
-            Text(abbr, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+        Box(modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(color), contentAlignment = Alignment.Center) {
+            Text(abbr, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {

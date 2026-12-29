@@ -39,10 +39,14 @@
     });
   }
   function mapCase(c, i) {
+    // 录取院校为空时从标题推导（“获录墨尔本大学…”“申请香港大学…”），避免首页案例卡首字徽标显示“—”
+    const guess = String(c.title || '').match(/(?:获录|拿下|转学|申请|录取)([\u4e00-\u9fa5]{2,8}?(?:大学|学院))/);
+    const offerResolved = (c.admissionUniversityName && c.admissionUniversityName !== '—') ? c.admissionUniversityName
+      : ((c.offer && c.offer !== '—') ? c.offer : (guess ? guess[1] : '名校录取'));
     return Object.assign({}, c, {
       id: String(c.caseId || c.id), name: pick(c, c.title, c.name), title: pick(c, c.title, c.name),
-      school: pick(c, c.admissionUniversityName, c.school, '—'), gpa: pick(c, c.gpa, '—'), lang: pick(c, c.ielts, c.lang, '—'),
-      offer: pick(c, c.admissionUniversityName, c.offer, '—'), year: pick(c, c.admissionYear, c.year, '2026'),
+      school: pick(c, c.admissionUniversityName, c.school, offerResolved), gpa: pick(c, c.gpa, '—'), lang: pick(c, c.ielts, c.lang, '—'),
+      offer: offerResolved, year: pick(c, c.admissionYear, c.year, '2026'),
       desc: pick(c, c.desc, c.summary, ''), uid: c.uid || '', country: pick(c, c.country, '—'), stage: pick(c, c.admissionStage, c.stage, '硕士'),
       dir: pick(c, c.dir, '—'), likes: Number(c.likeCount || c.likes) || 0,
       timeline: Array.isArray(c.timeline) ? c.timeline : [], advice: pick(c, c.advice, ''),

@@ -341,7 +341,11 @@
       { n: '卡尔加里大学', en: 'University of Calgary', uid: 'u102' }
     ];
     const case0 = D.cases[0] || {};
-    const caseMajor = (case0.school || '').split('·')[1] || '计算机';
+    const caseMajor = (case0.school || '').split('·')[1] || '留学申请';
+    const caseOffer = (case0.offer && case0.offer !== '—') ? case0.offer : '名校录取';
+    const caseStage = /硕|博|Master|PhD/i.test((caseOffer + ' ' + (case0.name || ''))) ? '硕博' : '本科';
+    const caseScoreHtml = (case0.gpa && case0.gpa !== '—') || (case0.lang && case0.lang !== '—')
+      ? `<div class="h2-case-score">${case0.gpa && case0.gpa !== '—' ? `<em>GPA:</em> ${esc(case0.gpa)} ` : ''}${case0.lang && case0.lang !== '—' ? `<em style="margin-left:8px">语言:</em> ${esc(case0.lang)}` : ''}</div>` : '';
     const lecs = D.lectures.slice(0, 4);
     // 顶部胶囊文案（小闪弹出后从左到右逐字打出，见 css/app.css .h2-typed）
     const pillText = '10w+留学生都在用';
@@ -421,15 +425,15 @@
           <a class="h2-case" href="#/student/case/c1">
             <div class="h2-case-top"><b>${esc(case0.name || '双非逆袭名校案例')}</b><span>${case0.likes || '328'}人点赞</span></div>
             <div class="h2-case-tags">
-              <i class="k">${/硕|博/.test(case0.offer || '') ? '硕博' : '本科'}</i>
+              <i class="k">${caseStage}</i>
               <i>${esc(caseMajor)}</i>
               <i>名校录取</i>
             </div>
-            <div class="h2-case-score"><em>GPA:</em> ${esc(case0.gpa || '3.7/4.0')} <em style="margin-left:8px">语言:</em> ${esc(case0.lang || 'TOEFL 108')}</div>
+            ${caseScoreHtml}
             <div class="h2-case-cards">
               <div class="h2-case-card" onclick="event.preventDefault();event.stopPropagation();SLX.go('student/university/${case0.uid || 'u1'}')">
-                <div class="h2-case-logo">${esc((case0.offer || 'H').slice(0, 1))}</div>
-                <b>${esc((case0.offer || '名校').split(' ')[0])}</b><span>录取案例</span>
+                <div class="h2-case-logo">${esc(caseOffer.slice(0, 1))}</div>
+                <b>${esc(caseOffer.split(' ')[0])}</b><span>录取案例</span>
               </div>
               <a class="h2-case-card h2-case-more" href="#/student/cases">
                 <div class="h2-case-logo plus">${icon('right', 22)}</div>

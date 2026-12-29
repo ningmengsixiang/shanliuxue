@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: QA-REPORT-001
 doc_type: QA
-spec_version: 1.7.1
+spec_version: 1.7.2
 status: 记录中
 owner: 质量保障
 updated_at: 2026-12-29
 changelog:
+  - 1.7.2 | 2026-12-30 | 首页反馈整改（EVD-026）：按设计稿 750×3456 实测修正小兔/hero 比例（H5 与 Android 白卡上沿 154、GIF 182×104 左 -17 顶 50，洞口完整露出）；H5 双卡深色按钮标题左对齐、热门排名 QS/THE/USN 文本牌居中防裁切、案例卡首字徽标去“—”；Android 建筑底图少裁 6dp、5 宫格 weight 自适应+38dp 图标、排名牌 48dp/USN；Pixel 4 真机与 H5 390×844 复核通过
   - 1.7.1 | 2026-12-29 | 真机复验补修：Android 首页小兔 GIF 静止（ImageView.setImageResource 只出静帧，14 帧哈希全同）→ ImageDecoder+AnimatedImageDrawable.start() 循环播放；Pixel 4 复测 10 帧 10 个不同兔头/黑洞状态（EVD-025-10/11）；城市切换弹窗文案改为用户口吻
   - 1.7.0 | 2026-12-29 | Pixel 4 真机复验 EVD-025（9 张截图）：首页打字机/光标/尾巴与双卡图标、四端小兔、圈子四 Tab 真实数据、全屏发布页、详情；修复 5 项真机缺陷（Tab 滚动错位、封面跨 Tab 不一致→真实 fileId 封面+SlxCoverImage、发布页露出底部 Tab、开发口吻文案、发现新帖排序）；UI 发布闭环实测（含 #济宁同城+龙贵购物广场）后清理测试帖；Android/iOS 构建通过；MATRIX 仍 3/191
   - 1.6.0 | 2026-12-29 | 首页小闪 10.5s 打字机/光标与尾巴对齐 H5、双卡透明高清图标去 tint；四端小闪改小兔；Android 圈子上线真实发现/关注/济宁/商城四流、全屏发布（图文上传+话题+地点+草稿箱）、关注与加购闭环；后端 city_code 由「济宁·地点」推导城市；种子 6 帖+2 作者+关注关系；Android/iOS 构建成功、H5 dist 重建，接口层 EVD-025；Pixel 4 当前 ADB 断开，真机 UI 复验待补；MATRIX 仍 3/191
