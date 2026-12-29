@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: READINESS-003
 doc_type: READINESS
-spec_version: 0.19.0
+spec_version: 0.20.0
 status: 草稿
 owner: 文档治理
 updated_at: 2026-12-29
 changelog:
+  - 0.20.0 | 2026-12-29 | 后记 §24：上线阻塞项 1/2 完成——H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E + 106 项 Mock 回归 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（6/6 浏览器 E2E PASS，vue-tsc/build PASS，修复 zod4 登录表单崩溃）；MATRIX 仍 3/191，不宣称整体验收通过
   - 0.1.0 | 2026-12-20 | 用户要求开发前全量补齐：重评当前状态；取代 READINESS-002 旧快照作为入口；仍不可恢复开发
   - 0.1.1 | 2026-12-22 | 后记：I1-03/I1-04 切片落地；新增 TC-087/EVD-002、TC-046/EVD-003 通过（3/194）
   - 0.1.2 | 2026-12-23 | 后记：I1-04 前端后台账号页（PR #40）与 I1-05 操作日志（PR #41）提交待评审；HTTP 验收 57 项通过；TC-044 前置属 I2 仍保持未执行（未新增 EVD/MATRIX 未改）
@@ -285,3 +286,11 @@ changelog:
 
 - 16 套 EVD 回归脚本真实 MySQL/Redis/8086 重跑：修复 2 个产品缺陷（重复登录踢下线异常、实名提交时间戳毫秒不一致）与 5 个测试/数据治理问题后全部通过（接口层）。
 - **仍不就绪上线**：H5 49 路由 Mock、管理端 Vben 业务页未接、三端原生未建、第三方适配器 Mock、MATRIX 仍 3/191。下一步按 QA-REPORT-001 §4 阻塞项推进 H5 接真实 API、管理端前端业务页、三端原生与生产配置。
+
+
+## 24. 后记（2026-12-29，上线阻塞项 1/2：H5 与管理端前端真实 API）
+
+- **H5**：真 API 桥接（`js/api.js` + `js/api-bridge.js`）完成真实登录/协议/15 个读接口水合/收藏/选校/点赞，`tools/e2e-real.js` 9/9 PASS（49 路由真实数据渲染无 JS 异常）；本地素材 118 项替代远程链接并随 `build.py` 进 `dist/assets/`；Mock 模式保留 `?mock=1`，`tools/smoke.js` 106 项 PASS。
+- **管理端**：`/shlx/**` 请求封装 + 6 个业务页（看板 + 内容/用户/社区/交易/平台 30 Tab + UGC 审核）+ `mixed` 静态路由；修复 zod4 在 Vben Form 生产构建下的 `_zod` 代理崩溃；`vue-tsc` 0 error、`pnpm build` PASS、真实浏览器管理员登录 6/6 路由 PASS。
+- 证据：`docs/99-assets/evidence/EVD-020-H5与管理端前端真实API联调闭环.md` + logs/scripts。
+- **仍不就绪上线**：三端原生工程未建、第三方适配器（短信/一键登录/支付/推送/AI/翻译/OCR/内容安全）仍 Mock、MATRIX 仅 3/191、生产发布配置/HTTPS/对象存储/密钥托管未做。

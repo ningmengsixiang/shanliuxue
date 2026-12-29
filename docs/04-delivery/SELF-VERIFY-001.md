@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: SELF-VERIFY-001
 doc_type: SELFCHECK
-spec_version: 0.17.0
+spec_version: 0.18.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 0.18.0 | 2026-12-29 | 上线阻塞项 1/2 完成：H5 接入真实 `/app/**`（登录/水合/收藏/选校/点赞/49 路由，EVD-020 9/9 真实 E2E PASS，Mock 回归 106 项 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（vue-tsc/build/浏览器 6/6 PASS，修复 zod4 登录表单崩溃）；本地素材 118 项去远程依赖并打包到 dist/assets
   - 0.1.0 | 2026-12-25 | 首次建立 AI 自研自验记录：文档补齐盘点（新增 BRD-001）、ruoyi-shlx-app 首个业务闭环（S1–S5）实现与接口层自验（EVD-004）
   - 0.2.0 | 2026-12-27 | 第二切片 S6–S10：App 我的/身份/实名认证/消息 12 个端点 + 管理端学生实名审核 3 个端点；EVD-005 全链路 65 条断言 PASS + DB 复核
   - 0.3.0 | 2026-12-27 | 第三切片：App 老师端 TCH-001..010（10 个 `/app/teacher/**` 端点）+ 管理端教师入驻/资料变更/offer 墙审核 7 个端点；EVD-006 全链路 99 条断言 PASS + DB 复核
@@ -517,3 +518,11 @@ python3 ../../docs/99-assets/evidence/EVD-005-app-cert-message-verify.py http://
   2. `AppMeService` 实名提交返回的 `submittedAt` 用 Java 当前时间而查询读 DB `now(3)`，毫秒不一致 → 统一绑定毫秒截断时间写入和返回。
 - 修复测试/数据问题：EVD-019 快照恢复协议与录取率规则状态、清理孤立内容版本；重放 `shlx_app_seed.sql` 恢复 4 个专业/默认收款账户；清理 28 个非种子测试用户（含测试认证老师）；更新 4 处漂移断言；EVD-009 客户端重试偶发 reset。
 - 结果：16 套 EVD 脚本全部通过（接口层）；QA 结论见 `docs/03-quality/QA-REPORT-001.md`。**上线阻塞项**：H5 仍 Mock、管理端 Vben 业务页未接 `/shlx/**`、三端原生未建、第三方适配器 Mock、MATRIX 3/191，不宣称可发布。
+
+
+## 22. H5 与管理端前端真实 API 联调（2026-12-29，EVD-020）
+
+- **H5（上线阻塞项 1）**：新增 `js/api.js`（真实 `/app/**` 客户端）与 `js/api-bridge.js`（真实短信/密码登录 + 15 个读接口并行水合 `SLX_DATA` + 收藏/选校/点赞真实写接口 + `?mock=1` 兼容）；`assets.js` 118 个素材改本地路径、`build.py` 复制 `assets/` 到 `dist/assets/`；`tools/e2e-real.js` **9/9 断言 PASS**（真实登录→水合 4 院校/4 专业/2 名师/2 案例/2 项目/2 帖子/1 讲座→收藏/选校/点赞落库往返→49 路由真实数据无空页/undefined/NaN/破图，JS 异常 0）；`tools/smoke.js`（`?mock=1`）**106 项通过 / 0 失败**。
+- **管理端（上线阻塞项 2）**：`src/api/shlx-admin.ts` + `src/views/shlx/`（DashboardPage + OpsPage 配置驱动 5 域 30 Tab + UGC 审核通过/下架 + JSON 详情）+ 6 条静态路由；`preferences.ts` 切 `mixed` 挂载静态业务路由；修复 Vben 5.7 + zod 4 生产构建下登录表单 inputs 不渲染（form-ui 对 schema 做 `toRaw`）；`vue-tsc --noEmit` 0 error，`pnpm build` PASS；本地 `/api` 反代 + Chrome Headless 真实管理员登录逐页验证 **6/6 路由 PASS、JS 异常 0**（看板指标、4 所真实院校、林同学用户、真实帖子、协议记录均可见）。
+- 证据：`docs/99-assets/evidence/EVD-020-H5与管理端前端真实API联调闭环.md` 及 3 份日志、2 份 JS 脚本、反代脚本、构建日志。
+- 边界：`MATRIX.csv` 未改（通过 3 / 未执行 191），不宣称整体验收通过；三端原生工程、第三方适配器真实接入、生产发布配置仍为后续上线项。

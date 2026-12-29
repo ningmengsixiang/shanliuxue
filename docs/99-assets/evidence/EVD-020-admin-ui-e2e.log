@@ -1,0 +1,11 @@
+captcha undefined 
+after login {"hash":"#/home","title":"工作台 - 闪留学运营管理端","txt":"闪留学工作台\n工作台\n内容运营\n用户与预约\n社区审核\n交易与财务\n平台配置\n工作台\n系统管理\n租户管理\n采购管理\n系统监控\n系统工具\n测试菜单\n流程管理\n我的流程\n闪留学运营\n工作台\n搜索\n⌘ K\n侧栏\n顶栏\n运营\n工作台\n上午好，运营\n欢迎使用闪留学运营管理端，请从左侧菜单或下方快捷入口开始。\n快捷操作\n用户管理\n角"}
+links ["#/shlx/dashboard::闪留学工作台","#/shlx/content::内容运营","#/shlx/users::用户与预约","#/shlx/community::社区审核","#/shlx/trade::交易与财务","#/shlx/platform::平台配置","javascript:void 0::闪留学运营"]
+ok   /shlx/dashboard hash= #/shlx/dashboard title= true tableSample= 事项	类型	数量	状态 |  |  | 暂无数据
+ok   /shlx/content hash= #/shlx/content title= true tableSample= 中文名	英文名	国家	城市	状态	排序 |  |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   |  | 哥伦比亚大学	Columbia University	US	New York	published	 | 香港大学	The University of Hong Kong	HK	
+ok   /shlx/users hash= #/shlx/users title= true tableSample= 昵称	手机号	身份	实名状态	积分	状态	注册时间 |  |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   |  | 林同学	138****0002	undergraduate	approved	120	normal	2026-12-29T00:56:07.559+
+ok   /shlx/community hash= #/shlx/community title= true tableSample= ID	标题	分类	审核状态	状态	精选	作者	赞	评	发布时间 |  |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   |  | 9000000000000001752	悉尼大学和墨尔本大学怎么选	MAJOR	appr
+ok   /shlx/trade hash= #/shlx/trade title= true tableSample= 订单ID	订单号	用户ID	类型	实付	状态	下单时间 |  |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   |  |  |  | 暂无数据
+ok   /shlx/platform hash= #/shlx/platform title= true tableSample= ID	类型	版本	生效时间	状态	发布时间 |  |   | 	 |   | 	 |   | 	 |   | 	 |   | 	 |   |  | 9000000000000000002	privacy_policy	1.0	2026-12-29T00:56:07+08:00	published	2026-12-29T
+H5 console errors: 0 []
+errors 0

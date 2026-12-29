@@ -2,7 +2,7 @@ import type { ComputedRef } from 'vue';
 
 import type { ExtendedFormApi, FormActions, VbenFormProps } from './types';
 
-import { computed, unref, useSlots } from 'vue';
+import { computed, toRaw, unref, useSlots } from 'vue';
 
 import { createContext } from '@vben-core/shadcn-ui';
 import { isString, mergeWithArrayOverride, set } from '@vben-core/shared/utils';
@@ -46,13 +46,15 @@ export function useFormInitial(
     const initialValues: Record<string, any> = {};
 
     const zodObject: Record<string, any> = {};
-    (unref(props).schema || []).forEach((item) => {
+    (unref(props).schema || []).forEach((itemRaw) => {
+      const item = toRaw(itemRaw);
       if (Reflect.has(item, 'defaultValue')) {
         set(initialValues, item.fieldName, item.defaultValue);
       } else if (item.rules && !isString(item.rules)) {
-        // 检查规则是否适合提取默认值
-        const customDefaultValue = getCustomDefaultValue(item.rules);
-        zodObject[item.fieldName] = item.rules;
+        // 检查规则是否适合提取默认值（Zod schema 不能进入 Vue 响应式代理）
+        const rawRules = toRaw(item.rules);
+        const customDefaultValue = getCustomDefaultValue(rawRules);
+        zodObject[item.fieldName] = rawRules;
         if (customDefaultValue !== undefined) {
           initialValues[item.fieldName] = customDefaultValue;
         }

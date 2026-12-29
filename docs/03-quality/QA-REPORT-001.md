@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: QA-REPORT-001
 doc_type: QA
-spec_version: 1.0.0
+spec_version: 1.1.0
 status: 记录中
 owner: 质量保障
 updated_at: 2026-12-29
 changelog:
+  - 1.1.0 | 2026-12-29 | 阻塞项 1/2 闭环复验：H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E + 106 项 Mock 回归 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（vue-tsc/build PASS，浏览器 6/6 路由 PASS，修复 zod4 登录表单崩溃）；阻塞项 1/2 标记已解决，3–6 仍阻塞上线
   - 1.0.0 | 2026-12-29 | 首次全量角色穿测与回归质检：16 个 EVD 脚本全量重跑，登记 7 项缺陷/问题（2 项产品缺陷已修复，5 项测试/数据治理问题已修复），明确上线阻塞项
 ---
 
@@ -44,8 +45,8 @@ changelog:
 
 ## 4. 上线阻塞项（未解决，禁止宣称可发布）
 
-1. **H5 端**：`shanliuxue-h5/` 49 路由仍使用 `window.SLX_DATA` Mock，未接真实 `/app/**`（API-002-app 155 op 已就绪）。
-2. **管理端前端**：Vben `apps/base-web` 业务页面尚未接 `/shlx/**`（API-001 283 op 已就绪）。
+1. ~~**H5 端**：`shanliuxue-h5/` 49 路由仍使用 `window.SLX_DATA` Mock，未接真实 `/app/**`。~~ **已解决（2026-12-29，EVD-020）**：`js/api.js` + `js/api-bridge.js` 接入真实 `/app/**`，真实 E2E 9/9 PASS、49 路由真实数据渲染、Mock 回归 106 项 PASS；素材本地化 118 项。
+2. ~~**管理端前端**：Vben `apps/base-web` 业务页面尚未接 `/shlx/**`。~~ **已解决（2026-12-29，EVD-020）**：`/shlx/**` 请求封装 + 6 个业务页（看板 + 5 域 30 Tab + UGC 审核）+ `mixed` 静态路由；`vue-tsc` 0 error、`pnpm build` PASS、真实浏览器管理员登录 6/6 路由 PASS；同步修复 zod4 在 Vben Form 生产构建下 `_zod` 代理崩溃。
 3. **三端原生**：iOS/Android/HarmonyOS 工程未建，无法完成真机/应用商店验收。
 4. **第三方适配器**：短信/一键登录/支付/推送/AI/翻译/OCR/内容安全仍 Mock（当前用固定验证码 123456 便于联调）。
 5. **验收口径**：MATRIX.csv 仍 通过 3 / 未执行 191；接口层 EVD 不等于 UI/三端验收。
@@ -62,3 +63,11 @@ for f in docs/99-assets/evidence/EVD-0*-*verify.py; do
   PYTHONPATH=/tmp/pylib:/tmp python3 "$f" || echo "FAILED $f"
 done
 ```
+
+
+## 6. 阻塞项复验记录（2026-12-29）
+
+- EVD-020 证据：`docs/99-assets/evidence/EVD-020-H5与管理端前端真实API联调闭环.md` + `EVD-020-*.log` + `EVD-020-*.js`。
+- H5：`tools/e2e-real.js` 真实后端 9/9 PASS，`tools/smoke.js`（`?mock=1`）106 项 PASS；`build.py` 产物含本地 `dist/assets/`。
+- 管理端：`vue-tsc --noEmit --skipLibCheck` 0 error，`pnpm build` exit 0；Chrome Headless 真实登录逐页验证 6/6 路由，JS 异常 0。
+- 结论更新：上线阻塞项 1/2 关闭；3（三端原生）、4（第三方适配器）、5（MATRIX 3/191）、6（发布工程）仍未关闭，**仍不可宣称可发布**。

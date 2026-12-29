@@ -1,0 +1,112 @@
+routes: 49
+gate(未登录访问受保护路由) -> #/login
+ok   login                          text=26 tab=false brokenImg=0
+ok   identity                       text=79 tab=false brokenImg=0
+ok   student/home                   text=587 tab=true brokenImg=0
+ok   student/quiz                   text=119 tab=false brokenImg=0
+ok   student/quiz-result            text=56 tab=false brokenImg=0
+ok   student/ai                     text=276 tab=true brokenImg=0
+ok   student/translate              text=253 tab=true brokenImg=0
+ok   student/majors                 text=211 tab=false brokenImg=0
+ok   student/college                text=1277 tab=false brokenImg=0
+ok   student/university/u1          text=496 tab=false brokenImg=0
+ok   student/rankings               text=93 tab=false brokenImg=0
+ok   student/ranking/1              text=687 tab=false brokenImg=0
+ok   student/rank-intro             text=325 tab=false brokenImg=0
+ok   student/major/m1               text=621 tab=false brokenImg=0
+ok   student/cases                  text=622 tab=false brokenImg=0
+ok   student/case/c1                text=416 tab=false brokenImg=0
+ok   student/projects               text=591 tab=false brokenImg=0
+ok   student/project/p1             text=419 tab=false brokenImg=0
+ok   student/teachers               text=670 tab=false brokenImg=0
+ok   student/teacher/t1             text=443 tab=false brokenImg=0
+ok   student/teacher-info/t1        text=203 tab=false brokenImg=0
+ok   student/booking/t1             text=198 tab=false brokenImg=0
+ok   student/booking-picker/t1      text=31 tab=false brokenImg=0
+ok   student/lectures               text=274 tab=false brokenImg=0
+ok   student/lecture/l1             text=338 tab=false brokenImg=0
+ok   student/community              text=602 tab=true brokenImg=0
+ok   student/search                 text=372 tab=false brokenImg=0
+ok   student/city                   text=259 tab=false brokenImg=0
+ok   student/topic                  text=733 tab=false brokenImg=0
+ok   student/topic/t1               text=733 tab=false brokenImg=0
+ok   student/post/po1               text=255 tab=false brokenImg=0
+ok   student/post-new               text=142 tab=false brokenImg=0
+ok   student/messages               text=165 tab=false brokenImg=0
+ok   student/notices                text=257 tab=false brokenImg=0
+ok   student/chat/ch1               text=221 tab=false brokenImg=0
+ok   student/me                     text=212 tab=true brokenImg=0
+ok   student/profile                text=117 tab=false brokenImg=0
+ok   student/consult                text=134 tab=false brokenImg=0
+ok   student/favorites              text=56 tab=false brokenImg=0
+ok   student/choices                text=75 tab=false brokenImg=0
+ok   student/orders                 text=207 tab=false brokenImg=0
+ok   teacher/home                   text=58 tab=true brokenImg=0
+ok   teacher/ai                     text=23 tab=true brokenImg=0
+ok   teacher/student/s1             text=42 tab=false brokenImg=0
+ok   teacher/messages               text=42 tab=false brokenImg=0
+ok   teacher/chat/ch1               text=42 tab=false brokenImg=0
+ok   teacher/me                     text=233 tab=true brokenImg=0
+ok   teacher/students               text=58 tab=true brokenImg=0
+ok   teacher/appt/a1                text=42 tab=false brokenImg=0
+--- teacher (v3) ---
+ok   身份分流：高中生/大学生/留学生/在职人员/其他 → student/home  #/student/home,#/student/home,#/student/home,#/student/home,#/student/home
+ok   身份分流：教育从业者 → teacher/home  #/teacher/home
+ok   老师端底部 4 Tab = 圈子/AI小闪/我的学生/我的  圈子/AI小闪/我的学生/我的
+ok   未认证·圈子(teacher/home) = 7-1-1 引导页（文案 + 去认证）  active=圈子
+ok   未认证·圈子无破图  broken=0
+ok   未认证·AI小闪 = 「敬请期待」引导（7-1-1 未提交资料-2）
+ok   未认证·我的学生 = 引导页（不泄露预约数据）
+ok   认证流程：基本资料 → 实名认证 → 活体认证  基本资料 → 实名认证 → 活体认证
+ok   活体检测通过 → 提交成功页 + teacherVerified=true 已落盘  {"done":"提交成功","verified":true,"stored":true}
+ok   认证后自动进入已认证圈子 feed（7-2-1）  关注 发现 济宁 美本 CS 申请，科研背景到底
+ok   已认证·AI小闪（7-3-1）渲染正常且无破图  broken=0
+ok   我的页含「预览身份」演示开关，当前=已认证  未认证引导/已认证*
+ok   演示开关切到「未认证引导」立即生效
+ok   我的学生·默认待处理：种子 7 条 + 3 张卡片 + 4 个筛选 chips  cards=3 chips=待处理 3|已接受 2|已完成 1|已拒绝 1
+ok   待处理卡片含剩余响应小时（21/20/10 小时）
+ok   筛选·已接受：2 张（顾晨 / 陈一诺）  cards=2
+ok   筛选·已完成：1 张（王梓涵）
+ok   筛选·已拒绝：1 张（赵思远）+ 拒绝原因
+ok   预约详情(a1)：12 项预约表单 + 24h 提示 + 拒绝/接受预约  len=293
+ok   接受预约：a1 → accepted + respondedAt + localStorage 落盘 + 详情切已接受态  2026-12-29 09:35
+ok   联系入口：弹出联系学生 sheet（发私信 / 拨打电话）
+ok   标记完成：a4 → completed + completedAt + 详情显示已完成  2026-12-29 09:35
+ok   拒绝原因弹层：4 个常见原因 chips + 补充说明  chips=4
+ok   拒绝校验：未选原因且未填写时不提交
+ok   拒绝（含原因）：a2 → rejected + rejectReason + 详情显示已拒绝与原因  学生背景与咨询方向不匹配
+ok   重新处理：a7 已拒绝 → pending 且清空原因
+ok   localStorage 持久化：reload 后状态保持（a1 accepted / a2 rejected / a4 completed）  a1:accepted,a2:rejected,a3:pending,a4:completed,a5:accepted,a6:completed,a7:pending
+ok   重置演示数据：恢复 3 待处理 / 2 已接受 / 1 已完成 / 1 已拒绝  pending,pending,pending,accepted,accepted,completed,rejected
+--- demo ready flows ---
+ok   登录：未勾协议点登录被拦截（留在登录页且未登录）  #/login
+ok   登录：验证码 123456 + 勾协议 → 进入身份选择（落盘手机号）  {"hash":"#/identity","logged":true,"phone":"13800000002"}
+ok   首页：小闪 GIF + 胶囊逐字打字（10 字）+ 完整文案  spans=10
+ok   首页：学分转化评估弹层可打开（选目标院校/勾课程/评估可转学分）  len=152
+ok   院校库：搜索「哈佛」过滤生效  15 → 1
+ok   院校库：国家筛选「英国」生效  英国 4 所
+ok   院校库：无结果空态 + 一键清空  n=0
+ok   院校对比：加入 2 所自动弹出对比表  list=u1,u2
+ok   院校详情：录取率测算 → 概率环 + 档位 + 建议  len=702
+ok   排名大全：QS/THE/US News 三大榜单入口  cards=3
+ok   榜单详情：THE 榜渲染（含排名行）  rows=12
+ok   榜单详情：范围切换「美国」过滤生效  12 → 5
+ok   专业库：全局搜索「金融」跨门类命中  n=2
+ok   项目报名：二次确认 → 生成待支付订单并同步到我的订单  {"ext":1,"inOrders":null,"no":"SLX20261229181156"}
+ok   我的订单：项目订单立即可见（含订单号）  no=SLX20261229181156
+ok   预约表单：未填必填项提交被拦截（不落库）  list=0
+ok   预约提交：成功页 + bookingList 落盘 + 名师标记已预约  len=141
+ok   录取率测试：选校成绩 → 5 题 → 测试中 → 结果报告  {"s1":"quiz","s2":"testing","hash":"#/student/quiz-result"}
+ok   结果报告：一键加入选校清单  choices=3
+ok   圈子搜索：输入关键词实时出结果  len=556
+ok   帖子详情：发表评论 → 落盘并在评论区显示  n=1
+ok   发布动态：校验通过 → 落盘 postsExtra → 回到社区  {"hash":"#/student/community","extra":1}
+ok   我的页：已登录昵称 + 签到/订单/收藏入口  len=214
+ok   订单支付：二次确认 → 订单变「已完成」  {"status":"已完成","paidAt":"2026-12-29"}
+ok   聊天：发送消息 → 上屏并收到自动回复  reply=收到～我已经记下你的问题。你可以补充一下
+ok   AI 小闪问答：提问 → 关键词答复 + CTA  n=3
+ok   翻译工具：输入 → 输出译文 → 写历史  Hello, I would like to l
+ok   localStorage 持久化：reload 后预约/订单/发帖/评论/翻译历史仍在  {"logged":true,"hash":"#/student/translate","booking":1,"ext":1,"posts":1,"comments":1,"tr":3}
+ok   重置演示数据：SLX.resetDemoData() 清空数据并回到登录页  {"hash":"#/login","logged":false,"rawBooking":0,"rawExt":0,"rawPosts":0,"rawLogged":false,"booking":0,"ext":0}
+JS errors: 0
+SMOKE PASS

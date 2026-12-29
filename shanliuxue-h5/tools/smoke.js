@@ -3,7 +3,7 @@ const { spawn } = require('child_process');
 const http = require('http');
 
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const BASE = process.argv[2] || 'http://127.0.0.1:5199/index.html';
+const BASE = process.argv[2] || 'http://127.0.0.1:5199/index.html?mock=1';
 const PORT = 9333;
 
 const chrome = spawn(CHROME, [
@@ -188,10 +188,10 @@ const getJSON = url => new Promise((res, rej) => http.get(url, r => { let d=''; 
   await wst(800);
   const lg1 = JSON.parse(await evalJS(`JSON.stringify({ hash: location.hash, logged: SLX.state.loggedIn })`));
   dchk('登录：未勾协议点登录被拦截（留在登录页且未登录）', lg1.logged === false && lg1.hash === '#/login', lg1.hash);
-  await evalJS(`(() => { SLX.auth.agreed = true; SLX.state.agreed = true; const p=document.getElementById('au-phone'), c=document.getElementById('au-code'); if(p) p.value='13800001234'; if(c) c.value='123456'; SLX.doLogin(); return 1; })()`);
+  await evalJS(`(() => { SLX.auth.agreed = true; SLX.state.agreed = true; const p=document.getElementById('au-phone'), c=document.getElementById('au-code'); if(p) p.value='13800000002'; if(c) c.value='123456'; SLX.doLogin(); return 1; })()`);
   await wst(1200);
   const lg2 = JSON.parse(await evalJS(`JSON.stringify({ hash: location.hash, logged: SLX.state.loggedIn, phone: SLX.state.loginPhone })`));
-  dchk('登录：验证码 123456 + 勾协议 → 进入身份选择（落盘手机号）', lg2.logged === true && lg2.hash === '#/identity' && lg2.phone === '13800001234', JSON.stringify(lg2));
+  dchk('登录：验证码 123456 + 勾协议 → 进入身份选择（落盘手机号）', lg2.logged === true && lg2.hash === '#/identity' && lg2.phone === '13800000002', JSON.stringify(lg2));
 
   // 进入学生端
   await evalJS(`(() => { SLX.state.loggedIn=true; SLX.state.agreed=true; SLX.state.role='student'; SLX.state.teacherVerified=false; SLX.save(); SLX.go('student/home'); return 1; })()`);

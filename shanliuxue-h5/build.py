@@ -4,6 +4,7 @@
 用 HTMLParser 收集 index.html 中的 <link rel=stylesheet> 与 <script src>，按出现顺序替换为内联 <style>/<script>。
 """
 import pathlib
+import shutil
 from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -42,6 +43,9 @@ def main():
             tag = '<script src="' + href + '"></script>'
             html = html.replace(tag, "<script>\n" + body + "\n</script>", 1)
     OUT.parent.mkdir(exist_ok=True)
+    src_assets = ROOT / "assets"
+    if src_assets.is_dir():
+        shutil.copytree(src_assets, OUT.parent / "assets", dirs_exist_ok=True)
     OUT.write_text(html, encoding="utf-8")
     print(f"built {OUT} ({OUT.stat().st_size} bytes), inlined {len(col.items)} files")
 

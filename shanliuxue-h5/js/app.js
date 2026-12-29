@@ -318,6 +318,8 @@
   window.addEventListener('hashchange', render);
   window.addEventListener('DOMContentLoaded', function () {
     if (!location.hash) location.hash = SLX.state.loggedIn ? '#/' + SLX.state.role + '/home' : '#/login';
-    render();
+    const boot = window.SLX_API_READY && typeof window.SLX_API_READY.then === 'function' ? window.SLX_API_READY : null;
+    if (boot) boot.then(function () { render(); }, function () { render(); });
+    else render();
   });
 })();

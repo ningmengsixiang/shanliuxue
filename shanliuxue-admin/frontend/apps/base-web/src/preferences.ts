@@ -20,7 +20,7 @@ interface WebAntdPreferencesExtension {
 export const overridesPreferences = defineOverridesPreferences({
   // overrides
   app: {
-    accessMode: 'backend',
+    accessMode: 'mixed',
     defaultAvatar: '/home/logo.png',
     defaultHomePath: '/home',
     enablePreferences: false,

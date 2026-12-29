@@ -148,3 +148,15 @@ cd dist && lark-cli apps +deploy --file-path ./index.html --app-id app_17mjhq2jg
 | 0.4.0 | 2026-12-24 | DEMO READY 全站打磨：49 路由（新增 `student/topic/:id`、`teacher/chat/:id`）；全站占位 toast 入口归零，全部接真实可演示交互（探索/圈子/我的·AI·翻译/登录首页测验/老师端五模块）；`views-social.js` 拆分出 `views-social-me.js` + `views-social-me.css`；`app.js`/`app.css` 公共层（toast/confirm/sheet/modal/empty/loading、滚动记忆、resetDemoData）；新增 `tools/audit.js`、`DEMO-GUIDE.md`、`reports/h5-polish/BRIEF.md`；smoke 扩展至 49 路由 + 老师端 28 条 + 全站交互 29 条 |
 | 0.5.0 | 2026-12-24 | **图片/图标规范专项**（分支 `fix/h5-image-icon-audit`）：① 校徽显式唯一映射 `SLX.uniLogo`（5 枚重裁真校徽 `uni-*` 96×96 透明圆徽 + 13 校字母徽章 `SLX.UNI_MARKS`），删除 `LOGO_SEQ` 循环套用与全部 `school-*`/`ex-logo-*` 旧素材引用；② 排名徽章统一为 CSS 文本牌 `SLX.rankPlate`（QS 橙/THE 蓝/USN 绿，无年份），修排名筛选栏换行；③ 名师头像 `SLX.teacherAvatar`（t1 真人、t2–t6 主题色姓氏徽章）；④ 新增 30 张实体封面 `cover-lecture-1..6 / cover-feed-1..6 / cover-post-1..15 / cover-topic-2..4`（1200×750 JPEG 约 125KB/张，替换 82MB 源图），讲座/圈子/老师端 feed 封面全部唯一，`SLX.lectureCover` 映射；⑤ `quiz-planet` 透明化；⑥ 5 处 `media.doubao.com` 硬编码清零；⑦ 订单/收藏/选校/咨询记录/消息/聊天头像与院校对齐实体；⑧ 身份 6 图标统一 48×48；⑨ 案例 promo 图文不再重叠、讲座讲师名不再竖排；⑩ `tools/audit.js` 扩展 A–F 图片断言 + 裂图忽略视口外 lazy 图、等待放宽至 8s；⑪ 文档新增「图片/图标规范」章节 |
 | 0.3.1 | 2026-12-24 | 学生首页胶囊 `.h2-pill` 文案「10w+留学生都在用」加打字机动效：小闪 GIF 弹出后延迟 0.42s 从左到右逐字显现（72ms/字），各字占位固定不改胶囊/气泡尺寸；动画周期 10.5s 与小闪 GIF 无缝循环同步重放；每次进入首页重新播放；光标仅打字窗口闪烁后隐藏；`prefers-reduced-motion` 直接完整显示（`js/views-core.js` `.h2-typed`、`css/app.css` `h2CharIn`/`h2Caret`） |
+
+## 真实 API 联调与自动化（2026-12-29 增补）
+
+> 上述历史章节保留原型阶段说明；本轮已完成 49 路由接入真实 `/app/**` 后端，默认走真实 API，`?mock=1` 退回纯 Mock 演示。
+
+- **入口加载顺序**：`data.js` → `api.js` → 各 view 脚本 → `api-bridge.js`；`app.js` 首次渲染等待 `window.SLX_API_READY` 完成。
+- **`js/api.js`**：`/app/**` 客户端（`clientid: e5cd7e4891bf95d1d19206ce24a7b32e`，token 存 `localStorage.slx_api_auth_v1`，默认 `http://127.0.0.1:8086`，可用 `?api=` 或 `window.SLX_API_BASE` 覆盖）。
+- **`js/api-bridge.js`**：真实短信/密码登录；登录后并行水合 `/app/me/summary`、院校/专业/案例/招生项目/名师/讲座/帖子/排行/消息/订单/收藏/选校/老师端数据到 `window.SLX_DATA`；收藏（`/app/me/collections`）、选校（`/app/me/school-list`）、社区点赞（`/app/community/posts/{id}/reaction`）走真实写接口；`?mock=1` 跳过桥接。
+- **素材本地化**：`js/assets.js` 118 项素材改映射本地 `assets/*`（替代失效远程链接）；`build.py` 构建时复制 `assets/` 到 `dist/assets/`，离线可用。
+- **运行**：后端在 127.0.0.1:8086 运行时 `python3 -m http.server 5199`，打开 `http://127.0.0.1:5199/index.html`（真实）或 `?mock=1`（Mock）；种子账号手机 `13800000002`、验证码 `123456`。
+- **测试**：`node tools/e2e-real.js` → 真实后端 9/9 断言 PASS（登录/水合/收藏/选校/点赞/49 路由渲染/0 JS 异常）；`node tools/smoke.js` → 默认 `?mock=1` 106 项 PASS。
+- **证据**：`../docs/99-assets/evidence/EVD-020-H5与管理端前端真实API联调闭环.md`。

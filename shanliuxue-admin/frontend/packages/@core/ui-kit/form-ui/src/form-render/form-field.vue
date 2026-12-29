@@ -12,6 +12,7 @@ import {
   nextTick,
   onUnmounted,
   ref,
+  toRaw,
   useTemplateRef,
   watch,
 } from 'vue';
@@ -141,10 +142,11 @@ const shouldRequired = computed(() => {
     return ['required', 'selectRequired'].includes(currentRules.value);
   }
 
-  let isOptional = currentRules?.value?.isOptional?.();
+  const rawCurrent = currentRules?.value ? toRaw(currentRules.value) : null;
+  let isOptional = rawCurrent?.isOptional?.();
 
   // 如果有设置默认值，则不是必填，需要特殊处理
-  const def = (currentRules?.value as any)?._zod?.def;
+  const def = (rawCurrent as any)?._zod?.def;
   if (def?.type === 'default') {
     const innerType = def.innerType;
     if (innerType) {
@@ -169,11 +171,13 @@ const fieldRules = computed(() => {
     return rules;
   }
 
+  // Vue reactive props 会代理 Zod schema，触发 zod4 _zod 只读属性不变量错误；转为原始对象再交给 vee-validate
+  rules = toRaw(rules);
   const isOptional = !shouldRequired.value;
   if (!isOptional) {
     const unwrappedRules = (rules as any)?.unwrap?.();
     if (unwrappedRules) {
-      rules = unwrappedRules;
+      rules = toRaw(unwrappedRules);
     }
   }
   return toTypedSchema(rules as ZodType);
