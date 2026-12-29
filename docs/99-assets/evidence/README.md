@@ -1,6 +1,6 @@
 # 验收证据目录（evidence）
 
-> 2026-12-29 补充：`EVD-025`（首页小闪 10.5s 动态/尾巴、双卡透明图标、四端小兔、Android 圈子四流/全屏发布/草稿箱/图片上传/关注/加购真实联动；后端 city_code 推导 + 种子补数；Android/iOS 构建与接口层 curl 自验通过；Pixel 4 当前 ADB 断开，真机 UI 截图待补）。
+> 2026-12-29 补充：`EVD-025`（首页小闪 10.5s 动态/尾巴、双卡透明图标、四端小兔、Android 圈子四流/全屏发布/草稿箱/图片上传/关注/加购真实联动；后端 city_code 推导 + 种子补数；Android/iOS 构建与接口层 curl 自验通过；Pixel 4 真机已复验 9 张截图 `EVD-025-01..09`，并修复 5 项真机缺陷：Tab 滚动错位、封面跨 Tab 不一致（上传 8 张封面绑定种子帖 `images_json` + `SlxCoverImage` 远程加载）、发布页独立全屏路由、开发口吻文案、发现流新帖置顶）。
 >
 > 2026-12-29 补充：`EVD-020`（H5 49 路由与管理端 6 个 `/shlx/**` 业务页接真实 API，9/9 + 6/6 浏览器 E2E）、`EVD-021`（管理端工作台去重 + 17 张空业务表测试数据 + 30 个 Tab 浏览器 E2E 全部有数据、0 error）、`EVD-022`（三端原生工程：iOS Swift+UIKit 构建成功 / Android Kotlin+Compose 离线构建成功 APK 6.8M / HarmonyOS ArkTS+ArkUI Stage 14 个 .ets 静态校验通过未编译；学生/老师 `/app/**` 角色穿测 29/29 PASS，管理端 30 Tab E2E FAILS=0；运行态 UI 穿测待环境）、`EVD-023`（Android 真机 Pixel 4 安装启动成功 + 学生核心页面真机 UI 穿测：登录/首页/探索/院校详情/圈子/消息/我的；登录页服务地址可编辑，无网络手机经 adb reverse 联调；截图 4 张）。
 >

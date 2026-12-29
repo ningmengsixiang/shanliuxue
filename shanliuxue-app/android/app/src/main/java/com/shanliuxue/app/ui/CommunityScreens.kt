@@ -42,6 +42,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +79,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.net.URL
 import java.net.URLEncoder
 import java.util.UUID
 
@@ -93,11 +95,48 @@ private val JINING_PLACES = listOf("任城区人民政府", "任城湿地公园"
 
 private fun tag(ctx: Context, msg: String) = Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
 
+private fun stableSlot(seed: String, mod: Int): Int {
+    val h = seed.hashCode()
+    return ((h % mod) + mod) % mod
+}
+
 private fun decoratePost(src: JSONObject, idx: Int): JSONObject {
     val copy = JSONObject(src.toString())
-    copy.put("_cover", POST_COVERS[idx % POST_COVERS.size])
-    copy.put("_avatar", idx % 6)
+    // 同一帖子在任何 Tab 都使用同一张本地占位封面与头像色；真实上传图片优先走 coverUrl
+    val pid = src.str("postId").ifEmpty { idx.toString() }
+    copy.put("_cover", POST_COVERS[stableSlot(pid, POST_COVERS.size)])
+    copy.put("_avatar", stableSlot(src.str("authorId").ifEmpty { src.str("authorName") }, 6))
     return copy
+}
+
+private fun mediaUrl(raw: String): String {
+    if (raw.isBlank()) return ""
+    return try {
+        val u = URL(raw)
+        if (u.path != null && u.path.startsWith("/app/files/")) {
+            SlxSession.apiBase.trimEnd('/') + u.path + (u.query?.let { "?$it" } ?: "")
+        } else raw
+    } catch (e: Exception) {
+        if (raw.startsWith("/")) SlxSession.apiBase.trimEnd('/') + raw else raw
+    }
+}
+
+@Composable
+private fun SlxCoverImage(rawUrl: String, fallbackRes: Int, modifier: Modifier, contentScale: ContentScale = ContentScale.Crop) {
+    var bmp by remember(rawUrl) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(rawUrl) {
+        bmp = if (rawUrl.isBlank()) null else withContext(Dispatchers.IO) {
+            try {
+                val conn = URL(mediaUrl(rawUrl)).openConnection()
+                conn.connectTimeout = 5000
+                conn.readTimeout = 8000
+                conn.getInputStream().use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
+            } catch (e: Exception) { null }
+        }
+    }
+    val image = bmp
+    if (image != null) Image(image, contentDescription = null, modifier = modifier, contentScale = contentScale)
+    else Image(painterResource(fallbackRes), contentDescription = null, modifier = modifier, contentScale = contentScale)
 }
 
 private fun filterPosts(items: List<JSONObject>, kw: String): List<JSONObject> {
@@ -111,7 +150,7 @@ private fun filterPosts(items: List<JSONObject>, kw: String): List<JSONObject> {
 
 // ============================================================ 圈子主页面（商城 / 关注 / 发现 / 济宁）
 @Composable
-fun CommunityScreen(onAction: (String, JSONObject?) -> Unit) {
+fun CommunityScreen(onAction: (String, JSONObject?) -> Unit, onPublish: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var tab by remember { mutableStateOf(2) } // 0 商城 1 关注 2 发现 3 济宁
@@ -128,11 +167,12 @@ fun CommunityScreen(onAction: (String, JSONObject?) -> Unit) {
     var cityOptions by remember { mutableStateOf(listOf("济宁", "北京", "上海", "青岛", "济南", "广州")) }
     var searchOpen by remember { mutableStateOf(false) }
     var keyword by remember { mutableStateOf("") }
-    var showPublish by remember { mutableStateOf(false) }
 
     suspend fun loadPosts(t: Int, c: String) {
         loading = true
         loadError = ""
+        posts = emptyList()
+        postsTotal = 0
         val url = when (t) {
             1 -> "/app/community/posts?tab=follow&limit=20"
             3 -> "/app/community/posts?tab=city&city=${URLEncoder.encode(c, "UTF-8")}&limit=20"
@@ -185,22 +225,6 @@ fun CommunityScreen(onAction: (String, JSONObject?) -> Unit) {
         if (tab == 0) loadMall() else loadPosts(tab, city)
     }
     LaunchedEffect(Unit) { loadCities() }
-
-    if (showPublish) {
-        PublishScreen(
-            onBack = { showPublish = false },
-            onPublished = { newPost ->
-                showPublish = false
-                tab = 2
-                refreshKey++
-                if (newPost != null) {
-                    posts = listOf(decoratePost(newPost, 0)) + posts
-                }
-                tag(ctx, "发布成功，已在「发现」展示")
-            }
-        )
-        return
-    }
 
     val filteredPosts = filterPosts(posts, keyword)
     val filteredGoods = goods.filter { keyword.isBlank() || it.str("name").contains(keyword.trim(), true) }
@@ -259,7 +283,7 @@ fun CommunityScreen(onAction: (String, JSONObject?) -> Unit) {
                     Spacer(Modifier.weight(1f))
                     Box(
                         modifier = Modifier.size(32.dp).clip(CircleShape).background(SlxColors.BrandYellow)
-                            .border(1.5.dp, SlxColors.BrandBlack, CircleShape).clickable { showPublish = true },
+                            .border(1.5.dp, SlxColors.BrandBlack, CircleShape).clickable { onPublish() },
                         contentAlignment = Alignment.Center
                     ) { SlxIcon("plus", 16.dp, SlxColors.BrandBlack) }
                 }
@@ -309,7 +333,7 @@ fun CommunityScreen(onAction: (String, JSONObject?) -> Unit) {
                                         Column(Modifier.weight(1f)) {
                                             Text("闪留学商城", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = SlxColors.BrandYellow)
                                             Spacer(Modifier.height(4.dp))
-                                            Text("积分 + 现金兑换留学好物，真实商品直接来自后端", fontSize = 11.sp, color = Color.White.copy(alpha = 0.78f))
+                                            Text("积分 + 现金兑换留学好物，精选学习与留学周边", fontSize = 11.sp, color = Color.White.copy(alpha = 0.78f))
                                         }
                                         Image(painterResource(R.drawable.xiaoshan_avatar), contentDescription = null, modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
                                     }
@@ -354,9 +378,10 @@ fun CommunityScreen(onAction: (String, JSONObject?) -> Unit) {
                                 image = R.drawable.so_empty_msg
                             )
                             if (tab == 1) SlxHardButton("去发现看看", onClick = { tab = 2 }, modifier = Modifier.width(150.dp))
-                            if (tab == 3) SlxHardButton("发布本地动态", onClick = { showPublish = true }, modifier = Modifier.width(160.dp))
+                            if (tab == 3) SlxHardButton("发布本地动态", onClick = onPublish, modifier = Modifier.width(160.dp))
                         }
                     } else {
+                      key(tab) {
                         LazyVerticalGrid(
                             columns = GridCells.Fixed(2),
                             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 24.dp),
@@ -364,11 +389,6 @@ fun CommunityScreen(onAction: (String, JSONObject?) -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             modifier = Modifier.fillMaxSize()
                         ) {
-                            if (tab == 3) {
-                                item(span = { GridItemSpan(maxLineSpan) }) {
-                                    Text("$city 同城 · ${filteredPosts.size} 条动态", fontSize = 12.sp, color = SlxColors.TextSecondary, modifier = Modifier.padding(bottom = 2.dp))
-                                }
-                            }
                             itemsIndexed(filteredPosts, key = { _, p -> p.str("postId") + p.optInt("_likeTick", 0) }) { idx, p ->
                                 PostCard(
                                     p = p,
@@ -390,6 +410,7 @@ fun CommunityScreen(onAction: (String, JSONObject?) -> Unit) {
                                 )
                             }
                         }
+                      }
                     }
                 }
             }
@@ -473,9 +494,10 @@ private fun PostCard(p: JSONObject, onClick: () -> Unit, onToggleLike: () -> Uni
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).clickable { onClick() }
     ) {
         Box {
-            Image(
-                painterResource(p.optInt("_cover", POST_COVERS[0])), contentDescription = null,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1f), contentScale = ContentScale.Crop
+            SlxCoverImage(
+                rawUrl = p.str("coverUrl"),
+                fallbackRes = p.optInt("_cover", POST_COVERS[0]),
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f)
             )
             if (tags.isNotEmpty()) {
                 SlxTag("#${tags.first()}", bg = SlxColors.BrandBlack.copy(alpha = 0.72f), fg = Color.White, modifier = Modifier.padding(8.dp), fontSize = 9.sp)
@@ -608,9 +630,10 @@ fun PostDetailScreen(post: JSONObject, onBack: () -> Unit, onAction: (String, JS
                 Box(
                     Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(14.dp))
                 ) {
-                    Image(
-                        painterResource(detail.optInt("_cover", POST_COVERS[0])), contentDescription = null,
-                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
+                    SlxCoverImage(
+                        rawUrl = detail.str("coverUrl"),
+                        fallbackRes = detail.optInt("_cover", POST_COVERS[0]),
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -752,7 +775,7 @@ private fun loadThumb(ctx: Context, uri: Uri, bytes: ByteArray): ImageBitmap? = 
 } catch (e: Exception) { null }
 
 @Composable
-private fun PublishScreen(onBack: () -> Unit, onPublished: (JSONObject?) -> Unit) {
+fun PublishScreen(onBack: () -> Unit, onPublished: (JSONObject?) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var title by remember { mutableStateOf("") }
@@ -859,6 +882,7 @@ private fun PublishScreen(onBack: () -> Unit, onPublished: (JSONObject?) -> Unit
                 val r = SlxApi.post("/app/community/posts", req, headers = mapOf("Idempotency-Key" to "android-${UUID.randomUUID()}"))
                 submitting = false
                 if (r.ok) {
+                    tag(ctx, "发布成功，已在「发现」展示")
                     onPublished(r.obj)
                 } else tag(ctx, r.msg.ifEmpty { "发布失败" })
             } catch (e: Exception) {
@@ -901,7 +925,7 @@ private fun PublishScreen(onBack: () -> Unit, onPublished: (JSONObject?) -> Unit
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text("${picked.size}/3 张图片 · 支持从相册选择，自动上传到项目文件服务", fontSize = 10.5.sp, color = SlxColors.TextTertiary)
+            Text("${picked.size}/3 张图片 · 支持从相册选择，最多 3 张", fontSize = 10.5.sp, color = SlxColors.TextTertiary)
             Spacer(Modifier.height(10.dp))
             // 标题
             BasicTextField(
@@ -941,7 +965,7 @@ private fun PublishScreen(onBack: () -> Unit, onPublished: (JSONObject?) -> Unit
             }
             Spacer(Modifier.height(6.dp))
             if (topicOptions.isEmpty()) {
-                Text("暂无可用话题（后端热点未配置）", fontSize = 11.5.sp, color = SlxColors.TextTertiary)
+                Text("暂无可用话题", fontSize = 11.5.sp, color = SlxColors.TextTertiary)
             } else {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     topicOptions.forEach { (tid, name) ->

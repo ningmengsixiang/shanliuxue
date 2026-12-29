@@ -58,6 +58,7 @@ import com.shanliuxue.app.ui.OrdersScreen
 import com.shanliuxue.app.ui.PostDetailScreen
 import com.shanliuxue.app.ui.ProfileScreen
 import com.shanliuxue.app.ui.SchoolListScreen
+import com.shanliuxue.app.ui.PublishScreen
 import com.shanliuxue.app.ui.SlxColors
 import com.shanliuxue.app.ui.SlxTheme
 import com.shanliuxue.app.ui.TeacherStudentsScreen
@@ -155,6 +156,7 @@ fun MainScreen(refreshKey: Int = 0, onLogout: () -> Unit) {
             "logout" -> onLogout()
             "aiTab" -> tab = 1
             "post" -> if (payload != null) stack = stack + SlxRoute("post", payload)
+            "publish" -> stack = stack + SlxRoute("publish", null)
             "university" -> if (payload != null) stack = stack + SlxRoute("university", payload)
             "rankingBoard" -> stack = stack + SlxRoute("rankings", payload)
             "identity" -> stack = stack + SlxRoute("identity", null)
@@ -218,6 +220,7 @@ fun MainScreen(refreshKey: Int = 0, onLogout: () -> Unit) {
                 )
             }
             "post" -> current.payload?.let { PostDetailScreen(post = it, onBack = close, onAction = openAction) }
+            "publish" -> PublishScreen(onBack = close, onPublished = { close() })
             "messages" -> MessagesScreen(onBack = close, onAction = openAction)
             "favorites" -> FavoritesScreen(onBack = close, onAction = openAction)
             "schoolList" -> SchoolListScreen(onBack = close, onAction = openAction)
@@ -259,7 +262,7 @@ fun MainScreen(refreshKey: Int = 0, onLogout: () -> Unit) {
         Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
             if (isTeacher) {
                 when (safeTab) {
-                    0 -> CommunityScreen(onAction = openAction)
+                    0 -> CommunityScreen(onAction = openAction, onPublish = { stack = stack + SlxRoute("publish") })
                     1 -> AiScreen(onAction = openAction)
                     2 -> TeacherStudentsScreen(onAction = openAction)
                     else -> MeScreen(onAction = openAction)
@@ -268,7 +271,7 @@ fun MainScreen(refreshKey: Int = 0, onLogout: () -> Unit) {
                 when (safeTab) {
                     0 -> HomeScreen(user = user, onAction = openAction)
                     1 -> AiScreen(onAction = openAction)
-                    2 -> CommunityScreen(onAction = openAction)
+                    2 -> CommunityScreen(onAction = openAction, onPublish = { stack = stack + SlxRoute("publish") })
                     3 -> TranslateScreen()
                     else -> MeScreen(onAction = openAction)
                 }

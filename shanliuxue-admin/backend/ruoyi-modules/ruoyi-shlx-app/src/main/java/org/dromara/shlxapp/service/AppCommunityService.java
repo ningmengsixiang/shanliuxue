@@ -63,7 +63,7 @@ public class AppCommunityService {
         StringBuilder where = new StringBuilder(" from slx_post p where p.tenant_id = ? and p.status = 'published' ");
         List<Object> args = new ArrayList<>();
         args.add(TENANT);
-        String order = " order by p.is_featured desc, p.like_count desc, p.published_at desc, p.id desc ";
+        String order = " order by p.published_at desc, p.id desc "; // 发现默认按最新发布，新帖立即排首位
         switch (tab) {
             case "follow" -> {
                 if (viewerId == null) {

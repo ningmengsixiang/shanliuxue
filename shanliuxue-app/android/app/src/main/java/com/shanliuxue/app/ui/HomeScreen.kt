@@ -443,7 +443,7 @@ private fun HomeDualCard(
         Image(
             painterResource(bgIcon), contentDescription = null,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.BottomEnd).offset(x = if (dark) 2.dp else 0.dp, y = 2.dp)
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = if (dark) 2.dp else 0.dp, y = if (dark) 2.dp else 8.dp)
                 .size(width = imgW, height = imgH).clip(RoundedCornerShape(bottomEnd = 15.dp))
         )
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 13.dp, vertical = 11.dp)) {
