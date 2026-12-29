@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: DEV-BACKLOG-001
 doc_type: SELFCHECK
-spec_version: 1.12.0
+spec_version: 1.13.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 1.13.0 | 2026-12-29 | Android 按 H5/设计稿全量重做并 Pixel 4 真机逐页验收（EVD-024，24 组截图）；修复帖子正文 body/评论计数/订单状态中文；新增 68 个 H5 素材；剩余缺口：名师详情/预约表单未在 Android 实现、token 自动续期、社区发帖实际提交验证、iOS/HarmonyOS 运行态、MATRIX 3/191
   - 1.12.0 | 2026-12-29 | Android 真机 Pixel 4 安装启动成功；登录页新增可编辑服务地址（默认局域网 172.16.30.94:8086），Web 无网络下用 adb reverse 完成学生核心页面真机穿测；EVD-023；iOS/HarmonyOS 运行态未测，MATRIX 仍 3/191
   - 1.11.0 | 2026-12-29 | 三端原生工程创建（iOS 10 Swift+xcodeproj 构建成功；Android Kotlin+Compose 离线构建成功 APK 6.8M；HarmonyOS Stage 工程 14 ets/2189 行静态校验通过，未编译）；角色穿测脚本 29/29 PASS，管理端 30 Tab E2E FAILS=0；EVD-022；剩余：三端运行态 UI 穿测环境、第三方真实适配器、生产发布配置、MATRIX 3/191
   - 1.10.0 | 2026-12-29 | 上线阻塞项 1/2 完成：H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E PASS + 106 项 Mock 回归）；管理端 Vben 新增 6 个 `/shlx/**` 业务页（看板 + 5 域 30 Tab + UGC 审核）真实联调（6/6 浏览器 E2E PASS）；剩余：三端原生、第三方适配器、生产发布配置、MATRIX 3/191
@@ -703,3 +704,10 @@ changelog:
 - **代码改进**：`Api.kt` 默认地址改为局域网 `http://172.16.30.94:8086` + `setApiBase()` 持久化；`LoginScreen.kt` 新增可编辑服务地址输入框。
 - **真机穿测**：手机无网络，通过 `adb reverse tcp:8086 tcp:8086` 联调；学生 13800000002 登录 → 首页 → 探索 → 墨尔本大学详情 → 圈子 → 消息 → 我的全部正常渲染（截图 4 张见 EVD-023）。
 - **仍待补齐**：真机写交互逐项点击（接口层 EVD-022 已覆盖）；iOS 运行态（无 simulator runtime）；HarmonyOS 编译与运行态（无 DevEco）；生产发布配置/真实第三方适配器；MATRIX 3/191。
+
+
+## Android 按 H5/设计稿重做后的缺口更新（2026-12-29，EVD-024）
+
+- **已完成（本轮）**：Android 端按 H5 现状 + 设计稿 + `SlxColors` 全量重做；登录入口/一键登录弹层/手机号登录/身份 6 卡、学生 5 Tab（首页/AI小闪/圈子/翻译/我的）、老师 4 Tab（圈子/AI小闪/我的学生/我的）、院校库/详情（竖版高清封面/5 Tab）、帖子详情/评论/点赞/收藏/发布弹窗、消息全部已读、我的全部子页、14 类二级页；Pixel 4 真机逐页验收（EVD-024，24 组截图）；修复帖子正文 `body`、评论计数、订单状态中文。
+- **仍存在缺口（Android）**：① 名师「立即咨询」仅演示提示，H5 的名师详情页/关注/排班/真实预约表单未在原生实现；② token 过期无自动刷新（401 回登录入口）；③ 社区发帖仅验证弹窗打开，未实际提交；④ 院校详情艺术生/讨论 Tab 未逐一点击；⑤ 院校详情四宫格弹窗未逐项点击（对应页面由首页/我的入口验证）。
+- **其他端/全局缺口不变**：iOS 无 simulator runtime 未跑 UI；HarmonyOS 无 DevEco/hvigor/SDK 未编译；第三方适配器 Mock；生产发布配置未做；`MATRIX.csv` 仍 通过 3 / 未执行 191，不宣称整体验收通过或可上线。

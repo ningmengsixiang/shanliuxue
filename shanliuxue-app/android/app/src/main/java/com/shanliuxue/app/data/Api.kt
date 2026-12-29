@@ -41,7 +41,9 @@ object SlxSession {
     fun logout(context: Context) {
         token = ""
         phone = ""
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        // 仅清除登录态，保留 apiBase（真机/模拟器联调地址）与已保存的服务地址
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove("token").remove("phone").apply()
     }
 
     val isLoggedIn: Boolean get() = token.isNotEmpty()
@@ -119,11 +121,11 @@ fun JSONObject.strList(key: String): List<String> {
 
 object SlxApi {
     suspend fun get(path: String, auth: Boolean = true): ApiResult = request("GET", path, null, auth)
-    suspend fun post(path: String, body: JSONObject = JSONObject(), auth: Boolean = true): ApiResult = request("POST", path, body, auth)
+    suspend fun post(path: String, body: JSONObject = JSONObject(), auth: Boolean = true, headers: Map<String, String> = emptyMap()): ApiResult = request("POST", path, body, auth, headers)
     suspend fun put(path: String, body: JSONObject = JSONObject(), auth: Boolean = true): ApiResult = request("PUT", path, body, auth)
     suspend fun delete(path: String, auth: Boolean = true): ApiResult = request("DELETE", path, null, auth)
 
-    private suspend fun request(method: String, path: String, body: JSONObject?, auth: Boolean): ApiResult = withContext(Dispatchers.IO) {
+    private suspend fun request(method: String, path: String, body: JSONObject?, auth: Boolean, headers: Map<String, String> = emptyMap()): ApiResult = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null
         try {
             val url = URL(SlxSession.apiBase.trimEnd('/') + path)
@@ -133,6 +135,7 @@ object SlxApi {
                 readTimeout = 15000
                 setRequestProperty("clientid", CLIENT_ID)
                 setRequestProperty("Accept", "application/json")
+                headers.forEach { (k, v) -> setRequestProperty(k, v) }
                 if (auth && SlxSession.token.isNotEmpty()) {
                     setRequestProperty("Authorization", "Bearer ${SlxSession.token}")
                 }
@@ -171,7 +174,9 @@ fun slxIdentity(code: String): String = when (code) {
 fun slxStatus(code: String): String = when (code) {
     "APPROVED" -> "已通过"; "PENDING" -> "审核中"; "REJECTED" -> "已驳回"; "NONE" -> "未认证"
     "PUBLISHED" -> "已发布"; "COMPLETED" -> "已完成"; "PENDING_CONFIRM" -> "待确认"
-    "ACCEPTED" -> "已接受"; "CANCELLED" -> "已取消"; else -> code
+    "ACCEPTED" -> "已接受"; "CANCELLED" -> "已取消"
+    "PENDING_PAYMENT" -> "待支付"; "PAID" -> "已支付"; "DELIVERED" -> "已发货"; "SHIPPED" -> "已发货"; "REFUNDED" -> "已退款"
+    else -> code
 }
 
 fun slxDate(raw: String): String = if (raw.length >= 10) raw.substring(0, 10) else raw

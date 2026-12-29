@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: SELF-VERIFY-001
 doc_type: SELFCHECK
-spec_version: 0.21.0
+spec_version: 0.22.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 0.22.0 | 2026-12-29 | Android 端按 H5/设计稿全量重做并在 Pixel 4 真机逐页验收（EVD-024，24 组截图）：登录入口/一键弹层/验证码/身份 6 卡→学生 5 Tab→AI 对话/圈子/帖子详情/评论/翻译→我的子页→院校库/详情→14 类二级页→老师 4 Tab；修复帖子正文 body/评论计数/订单状态中文；新增 68 个 H5 素材与竖版高清封面；已知限制：名师立即咨询为演示提示、token 无续期；MATRIX 仍 3/191
   - 0.21.0 | 2026-12-29 | Android 真机（Pixel 4）安装并启动成功，登录页新增可编辑服务地址（默认局域网 http://172.16.30.94:8086），通过 adb reverse 连接后端完成学生真机 UI 穿测（登录/首页/探索/院校详情/圈子/消息/我的）；EVD-023；MATRIX 仍 3/191
   - 0.20.0 | 2026-12-29 | 三端原生工程落地：iOS Swift+UIKit（10 源文件 + xcodeproj，xcodebuild BUILD SUCCEEDED）、Android Kotlin+Compose（完整 Gradle 工程，离线 assembleDebug BUILD SUCCESSFUL，APK 6.8M）、HarmonyOS ArkTS+ArkUI Stage（Stage 工程 + 14 个 .ets/2189 行 + 静态校验通过，无 DevEco 未编译）；学生/老师角色真实 /app/** 穿测 29/29 PASS；管理端 30 Tab 浏览器 E2E FAILS=0；EVD-022；MATRIX 仍 3/191，运行态 UI 穿测待环境
   - 0.19.0 | 2026-12-29 | 管理端工作台去重（删除 sys_menu 7 / /home 模板菜单，统一 /shlx/dashboard 与旧 /home 重定向）+ 全模块演示数据（shlx_admin_demo_seed.sql 覆盖 17 张空表）+ 表格字段映射与对象型配置展示修复；30 Tab 浏览器 E2E 全部有数据、0 console error；H5 真实 E2E 回归 PASS（EVD-021）
@@ -554,3 +555,14 @@ python3 ../../docs/99-assets/evidence/EVD-005-app-cert-message-verify.py http://
 - **代码改动**：`data/Api.kt` 默认 API 改为局域网 `http://172.16.30.94:8086` 并新增 `SlxSession.setApiBase(context, base)`（SharedPreferences 持久化）；`ui/LoginScreen.kt` 新增可编辑「服务地址」输入框（发送验证码/登录前生效）。离线 `assembleDebug` → `BUILD SUCCESSFUL`，APK 6.8M。
 - **真机穿测**（学生 `13800000002`，验证码 `123456`）：手机无 Wi-Fi/移动网络（`wlan0` 不存在、ping 宿主机 `Network is unreachable`），用 `adb reverse tcp:8086 tcp:8086`，将设备 `apiBase` 设为 `http://127.0.0.1:8086` 后：登录成功 → 首页（林同学、大学生、已实名已通过、未读 12、积分 120、推荐院校 3、墨尔本/悉尼/香港）→ 探索（4 条结果）→ 墨尔本大学详情（QS #13、浏览 20、简介/地理/本科申请）→ 圈子（2 帖、点赞/评论数）→ 消息（12 条未读）→ 我的（资料/认证/积分/功能开关 6 项/收藏 0）。截图 4 张见 `EVD-023-android-{login,home,detail,me}.png`。
 - **未覆盖**：真机写交互（收藏/选校/点赞/评论/切换身份）未逐项点击，由 EVD-022 接口角色穿测 29/29 覆盖；iOS 无 simulator runtime、HarmonyOS 无 DevEco 未编译；MATRIX 仍 3/191，不宣称整体验收通过或可上线。
+
+
+## Android 按 H5/设计稿重做后的真机自验（2026-12-29，EVD-024）
+
+- **背景**：用户判定旧版 Android 白底表单界面不符合规划/设计稿，要求「必须按照 H5 版本的现状来进行原生开发，对照设计图、设计稿和设计规范严格开发原生端」。
+- **重做范围**：`MainActivity.kt`（路由栈/登录→身份→主界面/学生 5 Tab 与老师 4 Tab）+ `LoginScreen/HomeScreen/AiScreen/CommunityScreens/TranslateScreen/MeScreen/MessagesScreen/ExploreScreens/ExtraScreens/SlxComponents/SlxIcons/Theme/Api`；导入 68 个 H5 素材，`ex_photo_red/glass` 超清化并新增竖版 `ex_photo_red_hero`（900×1480）。
+- **构建安装**：离线 `gradle --offline assembleDebug` → `BUILD SUCCESSFUL`（Debug APK 15M，sha256 前 16 位 `0d6a921bfdd49272`）；Pixel 4（99071FFAZ005A9）`adb install -r` → `Success`；`adb reverse tcp:8086 tcp:8086` 联动本机 8086。
+- **真机穿测（PASS）**：登录入口→一键登录弹层→其他号码登录 `13800000002`/`123456`→身份选「大学生」→首页→AI 小闪发送 `hello` 收到回复（剩余字数 7865→7746）→圈子 6 卡封面唯一→帖子详情正文/评论 4/收藏成功、发送评论 `Test Comment123` 落库→翻译示例句出结果→我的（收藏1/选校1/积分121/签到1天）→选校/订单（中文状态）/实名认证/个人主页/消息全部已读→院校库/墨尔本大学详情（竖版高清封面、研究生/院系 Tab）→14 类二级页真实接口数据→退出→老师 `13900000001` 登录→4 Tab（圈子/AI小闪/我的学生/我的）。
+- **本轮修复**：① 帖子详情 `content` 误用改 `content→body` 回退；② 评论计数随发表自增并同步标题/底栏；③ 订单状态补中文映射；④ 复验消息已读 POST、社区收藏 `/reaction`、详情返回栈、封面去重、翻译页状态栏插画。
+- **未覆盖/已知限制**：名师「立即咨询」仅演示提示（未实现 H5 名师详情与真实预约表单）；token 过期不自动续期（401 回登录入口）；社区发帖弹窗未实际提交；院校详情艺术生/讨论 Tab 未逐一点击；iOS/HarmonyOS 本轮未改动未复测；`MATRIX.csv` 仍 通过 3 / 未执行 191，不宣称整体验收通过或可上线。
+- **证据**：`docs/99-assets/evidence/EVD-024-Android按H5重做真机穿测.md`（24 张截图 + 修复/边界记录）。

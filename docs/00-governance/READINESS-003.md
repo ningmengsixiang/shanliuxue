@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: READINESS-003
 doc_type: READINESS
-spec_version: 0.22.0
+spec_version: 0.23.0
 status: 草稿
 owner: 文档治理
 updated_at: 2026-12-29
 changelog:
+  - 0.23.0 | 2026-12-29 | 后记 §27：用户否决旧版 Android 界面后按 H5/设计稿全量重做，Pixel 4 真机逐页验收通过（EVD-024，24 组截图，含学生 5 Tab/老师 4 Tab/14 类二级页/写交互复验）；修复帖子正文 body/评论计数/订单状态中文；已知限制：名师立即咨询演示提示、token 不续期、社区发帖未实际提交；iOS/HarmonyOS 未复测，MATRIX 仍 3/191
   - 0.22.0 | 2026-12-29 | 后记 §26：Android 真机（Pixel 4）安装启动成功并完成学生核心页面 UI 穿测（登录/首页/探索/院校详情/圈子/消息/我的，EVD-023）；登录页服务地址可编辑（默认局域网 172.16.30.94:8086）；无网络手机经 adb reverse 联调；iOS/HarmonyOS 运行态仍未测，MATRIX 仍 3/191
   - 0.21.0 | 2026-12-29 | 后记 §25：三端原生工程（iOS Swift+UIKit / Android Kotlin+Compose / HarmonyOS ArkTS+ArkUI Stage）创建完成；iOS/Android 构建成功、HarmonyOS 静态校验通过（无 DevEco 未编译）；学生/老师 /app/** 角色穿测 29/29 PASS，管理端 30 Tab E2E FAILS=0；EVD-022；运行态 UI 穿测待环境，MATRIX 仍 3/191
   - 0.20.0 | 2026-12-29 | 后记 §24：上线阻塞项 1/2 完成——H5 49 路由接真实 `/app/**`（EVD-020 9/9 真实 E2E + 106 项 Mock 回归 PASS）；管理端 Vben 6 个 `/shlx/**` 业务页真实联调（6/6 浏览器 E2E PASS，vue-tsc/build PASS，修复 zod4 登录表单崩溃）；MATRIX 仍 3/191，不宣称整体验收通过
@@ -315,3 +316,13 @@ changelog:
 - **真机穿测**：手机无 Wi-Fi/移动网络，经 `adb reverse tcp:8086 tcp:8086` 将设备地址设为 `http://127.0.0.1:8086`；学生 `13800000002`（验证码 `123456`）登录成功，依次验证首页、探索、墨尔本大学详情、圈子、消息、我的页全部正常渲染；截图与细节见 `docs/99-assets/evidence/EVD-023-Android真机安装与核心页面穿测.md`（4 张截图）。
 - **状态变化**：Android 由「仅构建通过、未跑 UI」推进为「真机核心页面 UI 已跑通」；真机写交互（收藏/选校/点赞/评论/切换身份）未逐项点击（EVD-022 接口层 29/29 覆盖）；iOS 无 simulator runtime、HarmonyOS 无 DevEco/hvigor/SDK 未编译；`MATRIX.csv` 仍 通过 3 / 未执行 191，仍不宣称整体验收通过或可上线。
 - 本文件 §1–§25 保留为历史快照，最新以本后记、EVD-022/023 与 MATRIX 为准。
+
+
+## 后记 §27 — Android 按 H5/设计稿重做后的真机验收（2026-12-29，EVD-024）
+
+- **触发**：用户反馈旧版 Android 端「没有按照规划和设计稿来，开发出来的东西没法看」，要求按 H5 现状 + 设计图/设计稿/设计规范严格重做原生端。
+- **结果**：`shanliuxue-app/android` 全量重做（登录入口/一键登录弹层/验证码登录/身份 6 卡、学生 5 Tab 首页/AI小闪/圈子/翻译/我的、老师 4 Tab 圈子/AI小闪/我的学生/我的、院校库/院校详情 5 Tab、帖子详情/评论/点赞/收藏、消息、我的全部子页、14 类二级页）；离线 `gradle --offline assembleDebug` → `BUILD SUCCESSFUL`（APK 15M），Pixel 4 真机安装并通过逐页验收（24 组截图，EVD-024）。
+- **本轮修复**：帖子正文 `content` → `body` 回退；评论计数随新评论自增并同步标题/底栏；订单状态补中文映射（待支付/已支付/已发货/已退款）；复验消息全部已读 POST、社区收藏 `/reaction`、详情页/子页返回栈、圈子封面去重、翻译页状态栏插画。
+- **已知限制**：名师「立即咨询」仅弹演示提示（未实现 H5 名师详情与真实预约表单）；token 到期不自动续期（401 回登录入口）；社区发帖弹窗只验证打开未实际提交；院校详情艺术生/讨论 Tab 未逐一点击；iOS/HarmonyOS 未改动未复测；`MATRIX.csv` 仍 通过 3 / 未执行 191。
+- **状态**：Android **界面与主流程真机验收通过**（EVD-024，取代 EVD-023 的旧界面证据）；整体上线就绪度**未改变**——第三方真实适配器、生产发布配置、iOS/HarmonyOS 运行态与 MATRIX 全量验收仍未完成，不宣称可上线。
+- 本文件 §1–§26 保留为历史快照，最新以本后记、EVD-024 与 MATRIX 为准。
