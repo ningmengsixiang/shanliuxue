@@ -15,6 +15,8 @@
 
 > **2026-12-29 首页与圈子整改（EVD-025）**：Android 首页小闪气泡改为与 H5 一致的 10.5s 打字机+光标+左侧三角尾巴（与 GIF 同步循环）；院校库/学分转化双卡换透明高清图标并去掉白色 tint；H5/Android/iOS/HarmonyOS 四端小闪形象统一为小兔；Android 圈子「商城/关注/发现/济宁」四流全部改为真实接口（`/app/mall/home`、`tab=follow|discover|city`），新增全屏发布动态页（图片直传、分类、真实话题、济宁地点、草稿箱、`Idempotency-Key` 提交）、详情页关注作者/评论/点赞/收藏、商品加入购物车；种子补齐 2 位作者、6 条帖子（4 条济宁同城）与关注关系。已在 Pixel 4 真机逐页验收（9 张截图），真机复验又修复：Tab 切换滚动错位、封面一致性（8 张封面经文件接口上传并绑定种子帖 `images_json`，PostCard/详情用 `SlxCoverImage` 加载 `coverUrl`）、发布页提升为 MainActivity 全屏路由、发现流按最新发布排序。详见 `docs/99-assets/evidence/EVD-025-首页小闪动态图标与圈子联动整改.md`。
 
+> **2026-12-29 补修**：Android 首页小兔 GIF 原用 `ImageView.setImageResource` 只呈静帧；已改为 `ImageDecoder` + `AnimatedImageDrawable`（`REPEAT_INFINITE` + `start()`）真机循环播放，复验见 EVD-025 §4.3 / `EVD-025-10/11` 截图。
+
 ## 已实现功能（三端对齐；Android 已按 H5/设计稿重做）
 
 1. 登录：登录入口页（H5 对齐插画+服务设置）、一键登录底部弹层、手机号验证码 `POST /app/auth/sms-codes` + `POST /app/auth/sms-login`（协议版本勾选）、身份 6 卡选择（`PUT /app/me/identity`），令牌持久化。

@@ -1,5 +1,8 @@
 package com.shanliuxue.app.ui
 
+import android.graphics.ImageDecoder
+import android.graphics.drawable.AnimatedImageDrawable
+import android.os.Build
 import android.widget.ImageView
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -60,15 +63,28 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import org.json.JSONObject
 
-/** 动图小闪（GIF 通过 ImageView 播放，API28+ 自动 AnimatedImageDrawable；低版本退化为静帧） */
+/** 动图小闪：API28+ 用 ImageDecoder 解码为 AnimatedImageDrawable 并显式 start() 循环播放（ImageView.setImageResource 只能拿到静帧） */
 @Composable
 fun SlxGifImage(resId: Int, contentDescription: String, modifier: Modifier = Modifier) {
     AndroidView(
         factory = { ctx ->
             ImageView(ctx).apply {
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                setImageResource(resId)
                 this.contentDescription = contentDescription
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    try {
+                        val d = ImageDecoder.decodeDrawable(ImageDecoder.createSource(ctx.resources, resId))
+                        setImageDrawable(d)
+                        if (d is AnimatedImageDrawable) {
+                            d.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
+                            d.start()
+                        }
+                    } catch (e: Exception) {
+                        setImageResource(resId)
+                    }
+                } else {
+                    setImageResource(resId)
+                }
             }
         },
         modifier = modifier

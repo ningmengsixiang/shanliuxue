@@ -433,7 +433,7 @@ fun CommunityScreen(onAction: (String, JSONObject?) -> Unit, onPublish: () -> Un
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                Text("当前城市：$city（同城流按 city=$city 请求后端）", fontSize = 11.sp, color = SlxColors.TextTertiary)
+                Text("当前城市：$city · 切换后查看同城动态", fontSize = 11.sp, color = SlxColors.TextTertiary)
             }
         }
     }

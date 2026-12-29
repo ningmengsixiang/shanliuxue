@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: SELF-VERIFY-001
 doc_type: SELFCHECK
-spec_version: 0.24.0
+spec_version: 0.25.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 0.25.0 | 2026-12-29 | 修复 Android 首页小兔 GIF 静帧：SlxGifImage 改用 ImageDecoder+AnimatedImageDrawable 显式 start() 无限循环；Pixel 4 真机连续 10 帧小兔区哈希 10 个不同状态（修前 14 帧全同），EVD-025-10/11；城市弹窗文案去开发口吻；不宣称整体验收通过（MATRIX 3/191）
   - 0.24.0 | 2026-12-29 | Pixel 4 真机逐页验收首页/AI/圈子四流/发布/详情（EVD-025 9 张截图）；修复 Tab 滚动错位、封面一致性（8 张封面文件绑定种子帖 + 远程 coverUrl 加载）、发布页全屏路由、用户文案、发现新帖置顶；UI 发布闭环实测后清理测试帖；不宣称整体验收通过（MATRIX 3/191）
   - 0.23.0 | 2026-12-29 | 首页小闪动态/双卡图标整改 + 四端小兔形象 + Android 圈子真实联动（发现/关注/济宁/商城/发布图文/草稿箱/关注/加购）；后端 city_code 推导与种子补齐；EVD-025 构建+接口层验证通过；Pixel 4 未连 ADB、AVD 磁盘不足未做真机截图复验，不宣称验收通过；MATRIX 仍 3/191
   - 0.22.0 | 2026-12-29 | Android 端按 H5/设计稿全量重做并在 Pixel 4 真机逐页验收（EVD-024，24 组截图）：登录入口/一键弹层/验证码/身份 6 卡→学生 5 Tab→AI 对话/圈子/帖子详情/评论/翻译→我的子页→院校库/详情→14 类二级页→老师 4 Tab；修复帖子正文 body/评论计数/订单状态中文；新增 68 个 H5 素材与竖版高清封面；已知限制：名师立即咨询为演示提示、token 无续期；MATRIX 仍 3/191

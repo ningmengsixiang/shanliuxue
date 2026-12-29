@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: QA-REPORT-001
 doc_type: QA
-spec_version: 1.7.0
+spec_version: 1.7.1
 status: 记录中
 owner: 质量保障
 updated_at: 2026-12-29
 changelog:
+  - 1.7.1 | 2026-12-29 | 真机复验补修：Android 首页小兔 GIF 静止（ImageView.setImageResource 只出静帧，14 帧哈希全同）→ ImageDecoder+AnimatedImageDrawable.start() 循环播放；Pixel 4 复测 10 帧 10 个不同兔头/黑洞状态（EVD-025-10/11）；城市切换弹窗文案改为用户口吻
   - 1.7.0 | 2026-12-29 | Pixel 4 真机复验 EVD-025（9 张截图）：首页打字机/光标/尾巴与双卡图标、四端小兔、圈子四 Tab 真实数据、全屏发布页、详情；修复 5 项真机缺陷（Tab 滚动错位、封面跨 Tab 不一致→真实 fileId 封面+SlxCoverImage、发布页露出底部 Tab、开发口吻文案、发现新帖排序）；UI 发布闭环实测（含 #济宁同城+龙贵购物广场）后清理测试帖；Android/iOS 构建通过；MATRIX 仍 3/191
   - 1.6.0 | 2026-12-29 | 首页小闪 10.5s 打字机/光标与尾巴对齐 H5、双卡透明高清图标去 tint；四端小闪改小兔；Android 圈子上线真实发现/关注/济宁/商城四流、全屏发布（图文上传+话题+地点+草稿箱）、关注与加购闭环；后端 city_code 由「济宁·地点」推导城市；种子 6 帖+2 作者+关注关系；Android/iOS 构建成功、H5 dist 重建，接口层 EVD-025；Pixel 4 当前 ADB 断开，真机 UI 复验待补；MATRIX 仍 3/191
   - 1.5.0 | 2026-12-29 | Android 端按 H5/设计稿全量重做并通过 Pixel 4 真机逐页验收（EVD-024，24 组截图）：登录→身份→学生5Tab→帖子/评论/收藏→翻译→我的全部子页→院校库/详情→14类二级页→老师4Tab；修复帖子正文 body 字段/评论计数/订单状态中文映射；EVD-023 旧版界面不再作为设计验收依据；名师立即咨询为演示提示列为已知限制；MATRIX 仍 3/191

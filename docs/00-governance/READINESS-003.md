@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: READINESS-003
 doc_type: READINESS
-spec_version: 0.25.0
+spec_version: 0.26.0
 status: 草稿
 owner: 文档治理
 updated_at: 2026-12-29
 changelog:
+  - 0.26.0 | 2026-12-29 | 后记 §30：真机反馈首页小兔不是动态 GIF → 定位 Android ImageView.setImageResource 仅静帧（14 帧哈希全同），改 ImageDecoder+AnimatedImageDrawable 无限循环；Pixel 4 重装后 10 帧采集 10 个不同状态（兔头探头/缩回、黑洞帧），EVD-025-10/11；城市弹窗去开发口吻；MATRIX 仍 3/191
   - 0.25.0 | 2026-12-29 | 后记 §29：Pixel 4 真机复验首页/AI 小兔/圈子四流/全屏发布/帖子详情（EVD-025，9 张截图）；真机发现并修复 5 项缺陷（Tab 滚动错位、封面跨 Tab 不一致并改为真实 fileId 封面+远程加载、发布页独立路由、开发口吻文案、发现按最新排序）；UI 发布闭环实测后清理；MATRIX 仍 3/191
   - 0.24.0 | 2026-12-29 | 后记 §28：首页小闪打字机/光标与双卡图标整改、四端小兔形象、Android 圈子四流接真实后端 + 全屏发布（图文/话题/地点/草稿箱）+ 同城 city_code 推导与种子数据；EVD-025 记录构建与接口层自验；Pixel 4 当前 ADB 断开、AVD 磁盘余量不足，真机 UI 复验待补；MATRIX 仍 3/191
   - 0.23.0 | 2026-12-29 | 后记 §27：用户否决旧版 Android 界面后按 H5/设计稿全量重做，Pixel 4 真机逐页验收通过（EVD-024，24 组截图，含学生 5 Tab/老师 4 Tab/14 类二级页/写交互复验）；修复帖子正文 body/评论计数/订单状态中文；已知限制：名师立即咨询演示提示、token 不续期、社区发帖未实际提交；iOS/HarmonyOS 未复测，MATRIX 仍 3/191

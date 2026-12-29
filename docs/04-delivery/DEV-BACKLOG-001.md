@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: DEV-BACKLOG-001
 doc_type: SELFCHECK
-spec_version: 1.15.0
+spec_version: 1.16.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 1.16.0 | 2026-12-29 | 修复 Android 首页小兔 GIF 静帧（ImageDecoder+AnimatedImageDrawable 循环）；真机 10 帧 10 状态验证；EVD-025 10/11；城市弹窗文案；剩余不变：iOS/HarmonyOS 运行态、App 图库选图人工复验、MATRIX 3/191
   - 1.15.0 | 2026-12-29 | 真机复验并修复 5 项缺陷（圈子 Tab 滚动/封面一致性/发布页全屏/文案/发现排序）；种子 1751–1758 绑定 8 个真实 fileId 封面；EVD-025 9 张截图；剩余：iOS/HarmonyOS 运行态、App 图库选图人工复验、MATRIX 3/191
   - 1.14.0 | 2026-12-29 | 整改首页小闪动态、双卡图标（透明高清素材）、四端小兔形象；Android 圈子上真实发现/关注/济宁/商城/全屏发布/草稿箱/图片上传/关注/加购；后端同城 city_code 推导 + 种子帖/作者/关注/话题；剩余：Pixel 4 ADB 断开待真机截图复验、iOS/HarmonyOS 运行态未测、MATRIX 仍 3/191
   - 1.13.0 | 2026-12-29 | Android 按 H5/设计稿全量重做并 Pixel 4 真机逐页验收（EVD-024，24 组截图）；修复帖子正文 body/评论计数/订单状态中文；新增 68 个 H5 素材；剩余缺口：名师详情/预约表单未在 Android 实现、token 自动续期、社区发帖实际提交验证、iOS/HarmonyOS 运行态、MATRIX 3/191
