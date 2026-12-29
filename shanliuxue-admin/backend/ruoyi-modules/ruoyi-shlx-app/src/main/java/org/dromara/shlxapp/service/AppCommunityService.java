@@ -222,6 +222,7 @@ public class AppCommunityService {
         long postId = IdWorker.getId();
         LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
         String locationJson = locationName == null ? null : json(Map.of("name", locationName));
+        String cityCode = resolveCityCode(locationName);
         jdbc.update("""
                 insert into slx_post (id, tenant_id, author_id, title, content, images_json, category_code, topic_ids,
                     mention_user_ids, location_json, city_code, status, review_status, like_count, comment_count,
@@ -229,7 +230,7 @@ public class AppCommunityService {
                 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', 'pending', 0, 0, 0, 0, 0, ?, ?, ?, ?, ?, ?)
                 """,
             postId, TENANT, userId, title, content, jsonOrNull(images), category, jsonOrNull(topicIds), jsonOrNull(mentions),
-            locationJson, locationName, now, userId, now, userId, now, universityId);
+            locationJson, cityCode, now, userId, now, userId, now, universityId);
         for (String tid : topicIds) {
             jdbc.update("update slx_topic set post_count = coalesce(post_count, 0) + 1 where tenant_id = ? and id = ?",
                 TENANT, Long.valueOf(tid));
@@ -291,7 +292,7 @@ public class AppCommunityService {
                 throw new ServiceException("地点不超过 100 字", 400);
             }
             locationJson = loc == null ? null : json(Map.of("name", loc));
-            cityCode = loc;
+            cityCode = resolveCityCode(loc);
         }
         LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
         jdbc.update("""
@@ -941,6 +942,21 @@ public class AppCommunityService {
             throw new ServiceException("话题不存在或已下架", 404);
         }
         return id;
+    }
+
+    /** 地点名形如「济宁·龙贵购物广场」时，city_code 落城市名「济宁」，便于同城流按城市命中；无分隔符时保持原值。 */
+    private String resolveCityCode(String locationName) {
+        String name = trimToNull(locationName);
+        if (name == null) {
+            return null;
+        }
+        for (String[] c : CITIES) {
+            String city = c[0];
+            if (name.equals(city) || name.startsWith(city + "·") || name.startsWith(city + " ") || name.startsWith(city + "-")) {
+                return city;
+            }
+        }
+        return name;
     }
 
     private String resolveCategory(Object raw) {

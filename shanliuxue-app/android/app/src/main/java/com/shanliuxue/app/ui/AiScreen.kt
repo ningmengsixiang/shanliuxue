@@ -204,7 +204,7 @@ fun AiScreen(onAction: (String, JSONObject?) -> Unit) {
                 modifier = Modifier.fillMaxWidth().slxCard(corner = 20.dp, elevation = 5.dp).padding(horizontal = 16.dp, vertical = 16.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.so_ai_robot), contentDescription = "AI小闪", modifier = Modifier.width(92.dp).height(78.dp), contentScale = ContentScale.Fit)
+                    Image(painterResource(R.drawable.xiaoshan_yellow), contentDescription = "小闪小兔", modifier = Modifier.size(78.dp).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop)
                     Spacer(Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Hi,我是小闪问问～", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = SlxColors.TextPrimary)
@@ -438,9 +438,7 @@ private fun AiChatView(
                     }
                 } else {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
-                        Box(Modifier.size(30.dp).clip(CircleShape).background(SlxColors.SurfaceDark), contentAlignment = Alignment.Center) {
-                            Text("闪", color = SlxColors.BrandYellow, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
+                        Image(painterResource(R.drawable.xiaoshan_avatar), contentDescription = "小闪", modifier = Modifier.size(30.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                         Spacer(Modifier.width(8.dp))
                         Column(modifier = Modifier.widthIn(max = 300.dp).clip(RoundedCornerShape(16.dp, 16.dp, 16.dp, 4.dp)).background(Color.White).padding(horizontal = 12.dp, vertical = 10.dp)) {
                             Text(msg.content, fontSize = 14.sp, color = SlxColors.TextPrimary, lineHeight = 21.sp)
@@ -450,9 +448,7 @@ private fun AiChatView(
             }
             if (sending) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(30.dp).clip(CircleShape).background(SlxColors.SurfaceDark), contentAlignment = Alignment.Center) {
-                        Text("闪", color = SlxColors.BrandYellow, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    }
+                    Image(painterResource(R.drawable.xiaoshan_avatar), contentDescription = "小闪", modifier = Modifier.size(30.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                     Text("小闪正在思考…", fontSize = 12.sp, color = SlxColors.TextTertiary)
                 }
             }

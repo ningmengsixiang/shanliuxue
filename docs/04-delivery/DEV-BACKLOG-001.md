@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: DEV-BACKLOG-001
 doc_type: SELFCHECK
-spec_version: 1.13.0
+spec_version: 1.14.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 1.14.0 | 2026-12-29 | 整改首页小闪动态、双卡图标（透明高清素材）、四端小兔形象；Android 圈子上真实发现/关注/济宁/商城/全屏发布/草稿箱/图片上传/关注/加购；后端同城 city_code 推导 + 种子帖/作者/关注/话题；剩余：Pixel 4 ADB 断开待真机截图复验、iOS/HarmonyOS 运行态未测、MATRIX 仍 3/191
   - 1.13.0 | 2026-12-29 | Android 按 H5/设计稿全量重做并 Pixel 4 真机逐页验收（EVD-024，24 组截图）；修复帖子正文 body/评论计数/订单状态中文；新增 68 个 H5 素材；剩余缺口：名师详情/预约表单未在 Android 实现、token 自动续期、社区发帖实际提交验证、iOS/HarmonyOS 运行态、MATRIX 3/191
   - 1.12.0 | 2026-12-29 | Android 真机 Pixel 4 安装启动成功；登录页新增可编辑服务地址（默认局域网 172.16.30.94:8086），Web 无网络下用 adb reverse 完成学生核心页面真机穿测；EVD-023；iOS/HarmonyOS 运行态未测，MATRIX 仍 3/191
   - 1.11.0 | 2026-12-29 | 三端原生工程创建（iOS 10 Swift+xcodeproj 构建成功；Android Kotlin+Compose 离线构建成功 APK 6.8M；HarmonyOS Stage 工程 14 ets/2189 行静态校验通过，未编译）；角色穿测脚本 29/29 PASS，管理端 30 Tab E2E FAILS=0；EVD-022；剩余：三端运行态 UI 穿测环境、第三方真实适配器、生产发布配置、MATRIX 3/191

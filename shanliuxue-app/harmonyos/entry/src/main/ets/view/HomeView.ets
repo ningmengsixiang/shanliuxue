@@ -175,18 +175,25 @@ export struct HomeView {
           }
 
           if (!this.loading && !this.isEducator) {
-            Column({ space: 6 }) {
-              Text('你好，' + (this.user.nickname !== undefined ? this.user.nickname : '闪友'))
-                .fontSize(24).fontWeight(FontWeight.Bold).fontColor(SLX_BLACK)
-              Text(identityName(this.user.identity !== undefined ? this.user.identity : '') + ' · 已实名：' + statusName(this.user.studentCertStatus !== undefined ? this.user.studentCertStatus : ''))
-                .fontSize(13).fontColor(SLX_TEXT)
-              Text('今天也离梦校更近一步。').fontSize(13).fontColor(SLX_TEXT_SECONDARY)
+            Row({ space: 12 }) {
+              // 小闪形象统一为小兔子（与 H5 / Android / iOS 同步，不使用机器人头像）
+              Image($r('app.media.xiaoshan_avatar'))
+                .width(56).height(56).borderRadius(28).objectFit(ImageFit.Cover)
+              Column({ space: 6 }) {
+                Text('你好，' + (this.user.nickname !== undefined ? this.user.nickname : '闪友'))
+                  .fontSize(22).fontWeight(FontWeight.Bold).fontColor(SLX_BLACK)
+                Text(identityName(this.user.identity !== undefined ? this.user.identity : '') + ' · 已实名：' + statusName(this.user.studentCertStatus !== undefined ? this.user.studentCertStatus : ''))
+                  .fontSize(13).fontColor(SLX_TEXT)
+                Text('小闪小兔陪你一起准备留学。').fontSize(13).fontColor(SLX_TEXT_SECONDARY)
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
             }
             .width('100%')
             .padding(18)
             .backgroundColor(SLX_YELLOW)
             .borderRadius(20)
-            .alignItems(HorizontalAlign.Start)
+            .alignItems(VerticalAlign.Center)
 
             Row({ space: 10 }) {
               this.StatCard(String(this.unread), '未读消息')

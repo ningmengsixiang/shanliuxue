@@ -95,14 +95,33 @@ final class HomeViewController: UIViewController {
         let name = user.str("nickname", "闪友")
         let hero = UIStackView()
         hero.axis = .vertical
-        hero.spacing = 8
+        hero.spacing = 10
         hero.isLayoutMarginsRelativeArrangement = true
         hero.layoutMargins = UIEdgeInsets(top: 20, left: 18, bottom: 20, right: 18)
         hero.backgroundColor = SLXColor.brandYellow
         hero.layer.cornerRadius = 20
-        hero.addArrangedSubview(slxLabel("你好，\(name)", size: 24, weight: .heavy))
-        hero.addArrangedSubview(slxLabel("\(slxIdentityName(user.str("identity"))) · 已实名：\(slxStatusName(user.str("studentCertStatus")))", size: 13, color: SLXColor.textPrimary))
-        hero.addArrangedSubview(slxLabel("今天也离梦校更近一步。", size: 13, color: SLXColor.textSecondary))
+        // 小闪形象统一为小兔子（与 H5 / Android / HarmonyOS 同步，不使用机器人头像）
+        let heroRow = UIStackView()
+        heroRow.axis = .horizontal
+        heroRow.spacing = 12
+        heroRow.alignment = .center
+        let rabbit = UIImageView(image: slxRabbitAvatar)
+        rabbit.contentMode = .scaleAspectFill
+        rabbit.layer.cornerRadius = 28
+        rabbit.clipsToBounds = true
+        rabbit.backgroundColor = SLXColor.brandYellow
+        rabbit.translatesAutoresizingMaskIntoConstraints = false
+        rabbit.widthAnchor.constraint(equalToConstant: 56).isActive = true
+        rabbit.heightAnchor.constraint(equalToConstant: 56).isActive = true
+        let heroText = UIStackView()
+        heroText.axis = .vertical
+        heroText.spacing = 6
+        heroText.addArrangedSubview(slxLabel("你好，\(name)", size: 22, weight: .heavy))
+        heroText.addArrangedSubview(slxLabel("\(slxIdentityName(user.str("identity"))) · 已实名：\(slxStatusName(user.str("studentCertStatus")))", size: 13, color: SLXColor.textPrimary))
+        heroText.addArrangedSubview(slxLabel("小闪小兔陪你一起准备留学。", size: 13, color: SLXColor.textSecondary))
+        heroRow.addArrangedSubview(rabbit)
+        heroRow.addArrangedSubview(heroText)
+        hero.addArrangedSubview(heroRow)
         stack.addArrangedSubview(hero)
 
         let stats = UIStackView()
@@ -260,3 +279,10 @@ final class HomeViewController: UIViewController {
     @objc private func goCommunity() { tabBarController?.selectedIndex = 2 }
     @objc private func goMessages() { tabBarController?.selectedIndex = 3 }
 }
+
+
+// 小闪小兔头像（四端统一的小兔形象；由 H5 assets/xiaoshan-yellow.png 压缩为 112px JPEG 内嵌）
+private let slxRabbitAvatar: UIImage? = {
+    guard let data = Data(base64Encoded: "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") else { return nil }
+    return UIImage(data: data)
+}()

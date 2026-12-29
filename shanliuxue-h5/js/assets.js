@@ -80,7 +80,7 @@ window.SLX_ASSETS = {
   "school-bristol": "assets/school-bristol.png",
   "school-calgary": "assets/school-calgary.png",
   "school-vanderbilt": "assets/school-vanderbilt.png",
-  "so-ai-robot": "assets/so-ai-robot.png",
+  "so-ai-robot": "assets/xiaoshan-yellow.png",
   "so-consult-1": "assets/so-consult-1.png",
   "so-consult-2": "assets/so-consult-2.png",
   "so-empty-fav": "assets/so-empty-fav.png",

@@ -74,6 +74,8 @@ REPLACE INTO slx_app_user (id, tenant_id, phone_cipher, phone_hash, phone_mask, 
 (9000000000000000201, '000000', X'b15bc746eb152644c215d528d37b816b6cc85687c8f0d561af07cbbac31fd819927a24aec01902', 'd2a858b37cf2d66c825fbce305aff6b17b601a3f45323263484ccff133146827', '139****0001', '陈立', NULL, NULL, NULL, 'educator', 'normal', NULL, NULL, 'none', 0, 0, 0, 0, 0, 1, 'seed', NULL, 'none', NULL, NULL, NOW(3), NOW(3)),
 (9000000000000000202, '000000', X'b438f8da085f07f4e64831c19a16036527449268e4d1cd71ba27fed990c9bd109d20e75a6b5772', 'f54e3a589835fbd06082057b30cc66efe6486fad12b60d4bc79d12e423ac3732', '139****0002', '周岚', NULL, NULL, NULL, 'educator', 'normal', NULL, NULL, 'none', 0, 0, 0, 0, 0, 1, 'seed', NULL, 'none', NULL, NULL, NOW(3), NOW(3)),
 (9000000000000000301, '000000', X'bcc8c72063d20f1d918e9751e9903156749585ad88564ac855b9a5364ef99224d9263e65bf787a', 'f9effe7c729c03b1974615c9ddc705fa297d6f2ffee75e1e0b09644c5196381d', '138****0002', '林同学', NULL, NULL, '准备申请澳洲硕士', 'undergraduate', 'normal', NULL, NULL, 'approved', 120, 0, 0, 0, 0, 1, 'seed', NULL, 'none', NULL, NULL, NOW(3), NOW(3));
+(9000000000000000302, '000000', NULL, NULL, '137****0302', '李学姐', NULL, NULL, '悉尼大学在读，分享申请与生活', 'undergraduate', 'normal', NULL, NULL, 'approved', 88, 0, 0, 0, 0, 1, 'seed', NULL, 'none', NULL, NULL, NOW(3), NOW(3)),
+(9000000000000000303, '000000', NULL, NULL, '136****0303', '王同学', NULL, NULL, '正在准备 2027 英国申请', 'undergraduate', 'normal', NULL, NULL, 'approved', 66, 0, 0, 0, 0, 1, 'seed', NULL, 'none', NULL, NULL, NOW(3), NOW(3));
 
 -- 老师档案（已认证、可预约）
 REPLACE INTO slx_teacher_profile (id, tenant_id, user_id, real_name, city, email, education_experience, work_start_year, title_codes, expert_stages, expert_countries, expert_universities, expert_business, intro, tag_codes, booking_enabled, response_rate, avg_response_seconds, certified_at, create_time, update_time) VALUES
@@ -119,11 +121,24 @@ REPLACE INTO slx_global_case (id, tenant_id, title, cover_file_id, tag_codes, au
 -- 话题（2 条）与帖子（2 条，作者为示例学生林同学）
 REPLACE INTO slx_topic (id, tenant_id, name, description, cover_file_id, browse_count, post_count, is_official, is_recommended, sort, status, create_time, update_time) VALUES
 (9000000000000001701, '000000', '澳洲留学', '澳洲院校申请、专业与生活交流圈（示例话题）', NULL, 120, 1, 1, 1, 1, 'published', NOW(3), NOW(3)),
-(9000000000000001702, '000000', '申请经验', '过来人申请经验与避坑指南（示例话题）', NULL, 80, 1, 1, 1, 2, 'published', NOW(3), NOW(3));
+(9000000000000001702, '000000', '申请经验', '过来人申请经验与避坑指南（示例话题）', NULL, 80, 1, 1, 1, 2, 'published', NOW(3), NOW(3)),
+(9000000000000001703, '000000', '济宁同城', '济宁本地留学活动、线下沙龙与同城交流（示例话题）', NULL, 56, 1, 0, 1, 3, 'published', NOW(3), NOW(3));
 
 REPLACE INTO slx_post (id, tenant_id, author_id, title, content, images_json, category_code, topic_ids, mention_user_ids, location_json, city_code, status, review_status, machine_score, machine_result_json, like_count, comment_count, favorite_count, browse_count, is_featured, published_at, create_time, update_time) VALUES
 (9000000000000001751, '000000', 9000000000000000301, '墨尔本大学教育学硕士申请经验分享', '从语言考试到递交申请的全流程记录，希望对准备澳洲留学的同学有帮助。（示例数据）', NULL, 'PREPARE', '[9000000000000001701]', NULL, NULL, NULL, 'published', 'approved', NULL, NULL, 12, 3, 2, 56, 1, NOW(3), NOW(3), NOW(3)),
 (9000000000000001752, '000000', 9000000000000000301, '悉尼大学和墨尔本大学怎么选', '两所学校在课程设置和城市生活上的对比。（示例数据）', NULL, 'MAJOR', '[9000000000000001702]', NULL, NULL, NULL, 'published', 'approved', NULL, NULL, 6, 1, 1, 30, 0, NOW(3), NOW(3), NOW(3));
+REPLACE INTO slx_post (id, tenant_id, author_id, title, content, images_json, category_code, topic_ids, mention_user_ids, location_json, city_code, status, review_status, machine_score, machine_result_json, like_count, comment_count, favorite_count, browse_count, is_featured, published_at, create_time, update_time) VALUES
+(9000000000000001753, '000000', 9000000000000000302, '英国 G5 选校梯度怎么拉？双非均分 82 的真实案例', '双非背景均分 82，雅思 7.0，最后拿到曼大、爱丁堡和 KCL 的 offer。我的策略是冲刺 2 所、稳妥 3 所、保底 2 所，文书重点解释专业课排名和两段实习的产出，而不是只堆砌经历。', NULL, 'PREPARE', '[9000000000000001702]', NULL, '{"name":"济宁·龙贵购物广场"}', '济宁', 'published', 'approved', NULL, NULL, 26, 0, 5, 88, 1, NOW(3) - INTERVAL 1 HOUR, NOW(3), NOW(3)),
+(9000000000000001754, '000000', 9000000000000000303, '济宁万达线下留学沙龙回顾：澳洲八大申请答疑', '周末在济宁万达广场参加了澳洲八大申请沙龙，老师现场拆解了 2027 Fall 的时间线和费用预算，还和同城准备留学的同学互换了备考资料。下一场想约在任城湿地公园做户外分享。', NULL, 'HOBBY', '[9000000000000001703]', NULL, '{"name":"济宁·济宁万达广场"}', '济宁', 'published', 'approved', NULL, NULL, 14, 0, 2, 46, 0, NOW(3) - INTERVAL 2 HOUR, NOW(3), NOW(3)),
+(9000000000000001755, '000000', 9000000000000000302, '大三下才开始准备留学，这份 2026 时间线请收好', '大三下启动不算晚，关键是别在选校上反复纠结。我把 3 月到 11 月的月度计划整理成了清单：语言考试、暑期实习、文书初稿、推荐信、网申递交，每一步都留了两周缓冲。', NULL, 'PREPARE', '[9000000000000001702]', NULL, '{"name":"济宁·任城湿地公园"}', '济宁', 'published', 'approved', NULL, NULL, 33, 0, 7, 102, 1, NOW(3) - INTERVAL 3 HOUR, NOW(3), NOW(3)),
+(9000000000000001756, '000000', 9000000000000000303, '在济宁准备雅思的三个月：我的备考资料与模考记录', '每天早上去任城湿地公园背单词，晚上做一套剑桥真题。三个月从 6.0 提到 7.0，最有用的是错题复盘和每周一次全真模考，口语一定要开口录音回听。', NULL, 'HOBBY', '[9000000000000001703]', NULL, '{"name":"济宁·永旺佳世客购物广场"}', '济宁', 'published', 'approved', NULL, NULL, 19, 0, 3, 64, 0, NOW(3) - INTERVAL 5 HOUR, NOW(3), NOW(3)),
+(9000000000000001757, '000000', 9000000000000000303, '非伦敦地区一年生活成本账单（2026 实测）', '在曼彻斯特和利兹各待了半年，房租、吃饭、交通和社交逐项记账：一年生活费比伦敦少 8-10 万人民币，选校时把城市成本一起算进去会更从容。', NULL, 'MAJOR', '[9000000000000001701]', NULL, NULL, NULL, 'published', 'approved', NULL, NULL, 41, 0, 9, 130, 1, NOW(3) - INTERVAL 8 HOUR, NOW(3), NOW(3)),
+(9000000000000001758, '000000', 9000000000000000302, '墨尔本大学教育学硕士课程体验与就业方向', '教育学硕士的课程设置偏研究与实践结合，课堂讨论强度大，教授会带着做真实学校案例。就业方向主要是国际学校、教育科技和继续读博，建议早点进课题组积累研究经历。', NULL, 'MAJOR', '[9000000000000001702]', NULL, NULL, NULL, 'published', 'approved', NULL, NULL, 22, 0, 4, 75, 0, NOW(3) - INTERVAL 12 HOUR, NOW(3), NOW(3));
+
+-- 社区关注关系（示例：林同学关注李学姐 + 澳洲留学话题，供「关注」流联调）
+REPLACE INTO slx_app_follow (id, tenant_id, follower_id, target_type, target_id, create_by, create_time, update_by, update_time) VALUES
+(9000000000000003201, '000000', 9000000000000000301, 'USER', 9000000000000000302, 9000000000000000301, NOW(3), 9000000000000000301, NOW(3)),
+(9000000000000003202, '000000', 9000000000000000301, 'TOPIC', 9000000000000001701, 9000000000000000301, NOW(3), 9000000000000000301, NOW(3));
 
 -- 科研讲座（1 条）
 REPLACE INTO slx_lecture (id, tenant_id, title, cover_file_id, duration_seconds, play_count, published_at, intro_rich, video_file_id, university_ids, teacher_ids, status, sort, create_time, update_time) VALUES
@@ -282,9 +297,9 @@ REPLACE INTO slx_other_test_result_band (id, tenant_id, test_id, min_score, max_
 
 -- ---------------------------------------------------------------- 第十切片 S10：App 社区（示例热点）
 REPLACE INTO slx_ugc_hot_spot (id, tenant_id, title, heat_value, topic_id, sort, status, create_time, update_time) VALUES
-(9000000000000002601, '000000', '澳洲留学申请季开启', '98.6万', 9000000000000001701, 1, 'published', NOW(3), NOW(3)),
-(9000000000000002602, '000000', 'QS 2026 排名发布', '76.2万', 9000000000000001702, 2, 'published', NOW(3), NOW(3)),
-(9000000000000002603, '000000', '香港大学硕士申请经验', '52.4万', 9000000000000001701, 3, 'published', NOW(3), NOW(3));
+(9000000000000002601, '000000', '澳洲留学', '98.6万', 9000000000000001701, 1, 'published', NOW(3), NOW(3)),
+(9000000000000002602, '000000', '申请经验', '76.2万', 9000000000000001702, 2, 'published', NOW(3), NOW(3)),
+(9000000000000002603, '000000', '济宁同城', '52.4万', 9000000000000001703, 3, 'published', NOW(3), NOW(3));
 
 -- ---------------------------------------------------------------- 第十一切片 S11：App 汇款（示例默认收款账户）
 REPLACE INTO slx_remittance_account (id, tenant_id, payee_name, bank_name, bank_account_cipher, bank_account_mask, currency, remark_required, confirmed_at, is_default, status, sort, create_time, update_time) VALUES

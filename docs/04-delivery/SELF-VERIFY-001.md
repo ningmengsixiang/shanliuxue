@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: SELF-VERIFY-001
 doc_type: SELFCHECK
-spec_version: 0.22.0
+spec_version: 0.23.0
 status: 草稿
 owner: lead (AI)
 updated_at: 2026-12-29
 changelog:
+  - 0.23.0 | 2026-12-29 | 首页小闪动态/双卡图标整改 + 四端小兔形象 + Android 圈子真实联动（发现/关注/济宁/商城/发布图文/草稿箱/关注/加购）；后端 city_code 推导与种子补齐；EVD-025 构建+接口层验证通过；Pixel 4 未连 ADB、AVD 磁盘不足未做真机截图复验，不宣称验收通过；MATRIX 仍 3/191
   - 0.22.0 | 2026-12-29 | Android 端按 H5/设计稿全量重做并在 Pixel 4 真机逐页验收（EVD-024，24 组截图）：登录入口/一键弹层/验证码/身份 6 卡→学生 5 Tab→AI 对话/圈子/帖子详情/评论/翻译→我的子页→院校库/详情→14 类二级页→老师 4 Tab；修复帖子正文 body/评论计数/订单状态中文；新增 68 个 H5 素材与竖版高清封面；已知限制：名师立即咨询为演示提示、token 无续期；MATRIX 仍 3/191
   - 0.21.0 | 2026-12-29 | Android 真机（Pixel 4）安装并启动成功，登录页新增可编辑服务地址（默认局域网 http://172.16.30.94:8086），通过 adb reverse 连接后端完成学生真机 UI 穿测（登录/首页/探索/院校详情/圈子/消息/我的）；EVD-023；MATRIX 仍 3/191
   - 0.20.0 | 2026-12-29 | 三端原生工程落地：iOS Swift+UIKit（10 源文件 + xcodeproj，xcodebuild BUILD SUCCEEDED）、Android Kotlin+Compose（完整 Gradle 工程，离线 assembleDebug BUILD SUCCESSFUL，APK 6.8M）、HarmonyOS ArkTS+ArkUI Stage（Stage 工程 + 14 个 .ets/2189 行 + 静态校验通过，无 DevEco 未编译）；学生/老师角色真实 /app/** 穿测 29/29 PASS；管理端 30 Tab 浏览器 E2E FAILS=0；EVD-022；MATRIX 仍 3/191，运行态 UI 穿测待环境

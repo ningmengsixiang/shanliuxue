@@ -153,6 +153,7 @@ fun MainScreen(refreshKey: Int = 0, onLogout: () -> Unit) {
     val openAction: (String, JSONObject?) -> Unit = { kind, payload ->
         when (kind) {
             "logout" -> onLogout()
+            "aiTab" -> tab = 1
             "post" -> if (payload != null) stack = stack + SlxRoute("post", payload)
             "university" -> if (payload != null) stack = stack + SlxRoute("university", payload)
             "rankingBoard" -> stack = stack + SlxRoute("rankings", payload)

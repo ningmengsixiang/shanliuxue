@@ -1,6 +1,12 @@
 package com.shanliuxue.app.ui
 
 import android.widget.ImageView
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -33,11 +40,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -137,7 +145,7 @@ fun HomeScreen(user: JSONObject, onAction: (String, JSONObject?) -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().background(SlxColors.BgPage).verticalScroll(rememberScrollState())
     ) {
-        HomeHero(user = user)
+        HomeHero(user = user, onAi = { onAction("aiTab", null) })
 
         Column(
             modifier = Modifier.fillMaxWidth().offset(y = (-16).dp)
@@ -314,38 +322,97 @@ fun HomeScreen(user: JSONObject, onAction: (String, JSONObject?) -> Unit) {
 }
 
 @Composable
-private fun HomeHero(user: JSONObject) {
+private fun HomeHero(user: JSONObject, onAi: () -> Unit) {
     val nick = user.str("nickname").ifEmpty { "林同学" }
-    Box(
-        modifier = Modifier.fillMaxWidth().height(182.dp).background(SlxColors.YellowHero)
-    ) {
+    // 与 H5 .h2-hero / .h2-bubble / .h2-typed 对齐：GIF 75 帧 × 140ms = 10.5s，逐字打字机与光标同一 10.5s 循环
+    val fullPill = "10w+留学生都在用"
+    val transition = rememberInfiniteTransition(label = "homeHeroLoop")
+    val t by transition.animateFloat(
+        initialValue = 0f, targetValue = 10.5f,
+        animationSpec = infiniteRepeatable(tween(10500, easing = LinearEasing), RepeatMode.Restart),
+        label = "homeHeroT"
+    )
+    val caretOn = t >= 0.42f && t < 1.68f && (((t - 0.42f) / 0.2625f).toInt() % 2 == 0)
+    Box(modifier = Modifier.fillMaxWidth().height(182.dp).background(SlxColors.YellowHero)) {
         SlxGifImage(
-            R.drawable.xiaoshan_peek, "小闪",
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 2.dp).width(168.dp).height(95.dp)
+            R.drawable.xiaoshan_peek,
+            "小闪",
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 6.dp)
+                .size(width = 168.dp, height = 95.dp)
+                .clickable { onAi() }
         )
-        Row(
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 54.dp, end = 12.dp)
-                .widthIn(max = 252.dp)
-                .clip(RoundedCornerShape(16.dp)).background(Color.White)
-                .border(2.dp, SlxColors.BrandBlack, RoundedCornerShape(16.dp))
-                .padding(horizontal = 11.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // 白色气泡左侧三角尾巴（H5: left -8 / bottom 14 / 14px 旋转 45°）
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 118.dp, top = 108.dp)
+                .size(14.dp)
+                .rotate(45f)
+                .background(Color.White)
+                .border(2.dp, SlxColors.BrandBlack, RoundedCornerShape(2.dp))
+        )
+        // 气泡（H5: left 126 / right 15 / top 54 / height 82）
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 126.dp, end = 15.dp, top = 54.dp)
+                .fillMaxWidth()
+                .height(82.dp)
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color.White)
+                .border(2.dp, SlxColors.BrandBlack, RoundedCornerShape(18.dp))
+                .padding(start = 12.dp, end = 10.dp, top = 8.dp)
         ) {
             Column {
-                Text("Hello, $nick 欢迎您使用", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SlxColors.BrandBlack, maxLines = 1)
-                Spacer(Modifier.height(5.dp))
+                Text(
+                    "Hello, $nick 欢迎您使用",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SlxColors.BrandBlack,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("闪留学", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SlxColors.BrandBlack)
+                    Text("闪留学", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = SlxColors.BrandBlack)
                     Spacer(Modifier.width(8.dp))
                     Row(
-                        modifier = Modifier.height(22.dp).clip(RoundedCornerShape(SlxRadius.Pill)).background(SlxColors.BrandYellow)
-                            .padding(start = 2.dp, end = 7.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(28.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SlxColors.BrandYellow)
+                            .padding(end = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Image(painterResource(R.drawable.home_avatars), contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.height(18.dp).width(34.dp).clip(RoundedCornerShape(SlxRadius.Pill)))
-                        Spacer(Modifier.width(4.dp))
-                        Text("10w+留学生都在用", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SlxColors.BrandBlack, maxLines = 1)
+                        Image(
+                            painterResource(R.drawable.home_avatars),
+                            contentDescription = null,
+                            modifier = Modifier.height(28.dp).width(54.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                        Spacer(Modifier.width(2.dp))
+                        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                            fullPill.forEachIndexed { i, ch ->
+                                val visible = t >= 0.483f + i * 0.072f
+                                Text(
+                                    ch.toString(),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (visible) SlxColors.BrandBlack else Color.Transparent,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                            Box(
+                                Modifier
+                                    .width(1.5.dp)
+                                    .height(11.dp)
+                                    .background(if (caretOn) SlxColors.BrandBlack else Color.Transparent)
+                            )
+                        }
                     }
                 }
             }
@@ -368,14 +435,16 @@ private fun HomeDualCard(
     val sub = if (dark) Color(0xFFE0E0E0) else Color(0xFF333333)
     Box(
         modifier = modifier.height(132.dp).slxHardShadow(shape = shape, bg = bg, borderWidth = 2.dp, shadowY = 3.dp)
-            .clickable(onClick = onClick)
+            .clip(shape).clickable(onClick = onClick)
     ) {
+        // H5: .h2-big-white img width 62 right 0 bottom -2；.h2-big-dark img width 60 right -2 bottom -2，透明底无 tint
+        val imgW = if (dark) 60.dp else 62.dp
+        val imgH = imgW * if (dark) (120f / 118f) else (130f / 128f)
         Image(
             painterResource(bgIcon), contentDescription = null,
-            colorFilter = if (dark) ColorFilter.tint(Color.White.copy(alpha = 0.10f)) else null,
-            alpha = if (dark) 1f else 0.9f,
             contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp).size(if (dark) 54.dp else 48.dp)
+            modifier = Modifier.align(Alignment.BottomEnd).offset(x = if (dark) 2.dp else 0.dp, y = 2.dp)
+                .size(width = imgW, height = imgH).clip(RoundedCornerShape(bottomEnd = 15.dp))
         )
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 13.dp, vertical = 11.dp)) {
             Spacer(Modifier.height(if (dark) 14.dp else 0.dp))

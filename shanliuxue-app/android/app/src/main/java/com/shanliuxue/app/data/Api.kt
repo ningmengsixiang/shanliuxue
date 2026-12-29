@@ -125,6 +125,41 @@ object SlxApi {
     suspend fun put(path: String, body: JSONObject = JSONObject(), auth: Boolean = true): ApiResult = request("PUT", path, body, auth)
     suspend fun delete(path: String, auth: Boolean = true): ApiResult = request("DELETE", path, null, auth)
 
+    /** 文件直传：对 upload-url 返回的地址 PUT 原始字节（用于社区发帖图片上传）。 */
+    suspend fun putRaw(url: String, bytes: ByteArray, contentType: String): ApiResult = withContext(Dispatchers.IO) {
+        var conn: HttpURLConnection? = null
+        try {
+            val target = if (url.startsWith("http://") || url.startsWith("https://")) url
+            else SlxSession.apiBase.trimEnd('/') + (if (url.startsWith("/")) url else "/$url")
+            conn = (URL(target).openConnection() as HttpURLConnection).apply {
+                requestMethod = "PUT"
+                connectTimeout = 20000
+                readTimeout = 30000
+                doOutput = true
+                setRequestProperty("clientid", CLIENT_ID)
+                setRequestProperty("Content-Type", contentType)
+                if (SlxSession.token.isNotEmpty()) setRequestProperty("Authorization", "Bearer ${SlxSession.token}")
+                outputStream.use { it.write(bytes) }
+            }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else (conn.errorStream ?: conn.inputStream)
+            val text = stream?.let { BufferedReader(it.reader(Charsets.UTF_8)).use { r -> r.readText() } } ?: ""
+            if (code in 200..299) {
+                if (text.trim().startsWith("{")) {
+                    val json = JSONObject(text)
+                    ApiResult(json.optInt("code", 200), json.optString("msg", "ok"), json.opt("data"))
+                } else ApiResult(200, "ok", null)
+            } else {
+                val msg = try { JSONObject(text).optString("msg", "上传失败 HTTP $code") } catch (e: Exception) { "上传失败 HTTP $code" }
+                ApiResult(0, msg, null)
+            }
+        } catch (e: Exception) {
+            ApiResult(0, "上传失败：${e.message ?: "网络异常"}", null)
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
     private suspend fun request(method: String, path: String, body: JSONObject?, auth: Boolean, headers: Map<String, String> = emptyMap()): ApiResult = withContext(Dispatchers.IO) {
         var conn: HttpURLConnection? = null
         try {

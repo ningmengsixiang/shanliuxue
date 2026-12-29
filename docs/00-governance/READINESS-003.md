@@ -2,11 +2,12 @@
 project_id: shanliuxue
 doc_id: READINESS-003
 doc_type: READINESS
-spec_version: 0.23.0
+spec_version: 0.24.0
 status: 草稿
 owner: 文档治理
 updated_at: 2026-12-29
 changelog:
+  - 0.24.0 | 2026-12-29 | 后记 §28：首页小闪打字机/光标与双卡图标整改、四端小兔形象、Android 圈子四流接真实后端 + 全屏发布（图文/话题/地点/草稿箱）+ 同城 city_code 推导与种子数据；EVD-025 记录构建与接口层自验；Pixel 4 当前 ADB 断开、AVD 磁盘余量不足，真机 UI 复验待补；MATRIX 仍 3/191
   - 0.23.0 | 2026-12-29 | 后记 §27：用户否决旧版 Android 界面后按 H5/设计稿全量重做，Pixel 4 真机逐页验收通过（EVD-024，24 组截图，含学生 5 Tab/老师 4 Tab/14 类二级页/写交互复验）；修复帖子正文 body/评论计数/订单状态中文；已知限制：名师立即咨询演示提示、token 不续期、社区发帖未实际提交；iOS/HarmonyOS 未复测，MATRIX 仍 3/191
   - 0.22.0 | 2026-12-29 | 后记 §26：Android 真机（Pixel 4）安装启动成功并完成学生核心页面 UI 穿测（登录/首页/探索/院校详情/圈子/消息/我的，EVD-023）；登录页服务地址可编辑（默认局域网 172.16.30.94:8086）；无网络手机经 adb reverse 联调；iOS/HarmonyOS 运行态仍未测，MATRIX 仍 3/191
   - 0.21.0 | 2026-12-29 | 后记 §25：三端原生工程（iOS Swift+UIKit / Android Kotlin+Compose / HarmonyOS ArkTS+ArkUI Stage）创建完成；iOS/Android 构建成功、HarmonyOS 静态校验通过（无 DevEco 未编译）；学生/老师 /app/** 角色穿测 29/29 PASS，管理端 30 Tab E2E FAILS=0；EVD-022；运行态 UI 穿测待环境，MATRIX 仍 3/191
