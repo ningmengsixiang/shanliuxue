@@ -10,9 +10,16 @@ interface IdentityOption {
   name: string;
 }
 
+interface ServiceDef {
+  label: string;
+  kind: string;
+}
+
 @Component
 export struct MeView {
   onLogout: () => void = () => {};
+  onOpenFeature: (kind: string) => void = () => {};
+  onSwitchIdentity: () => void = () => {};
   @State loading: boolean = true;
   @State error: string = '';
   @State refreshKey: number = 0;
@@ -22,6 +29,12 @@ export struct MeView {
   @State schoolList: SchoolListItem[] = [];
   @State orders: OrderItem[] = [];
   @State showIdentity: boolean = false;
+  private services: ServiceDef[] = [
+    { label: '编辑资料', kind: 'profile' }, { label: '学生实名', kind: 'cert' }, { label: '我的积分', kind: 'points' },
+    { label: '咨询记录', kind: 'appointments' }, { label: '名师咨询', kind: 'teachers' }, { label: '我的订单', kind: 'orders' },
+    { label: '留学汇款', kind: 'remit' }, { label: '服务方案', kind: 'solutions' }, { label: '留学商城', kind: 'mall' },
+    { label: '学分转化', kind: 'credit' }, { label: '其他测评', kind: 'otherTest' }, { label: '发布动态', kind: 'publish' }
+  ];
   private identities: IdentityOption[] = [
     { code: 'HIGH_SCHOOL', name: '高中生' },
     { code: 'UNDERGRADUATE', name: '大学生' },
@@ -135,6 +148,7 @@ export struct MeView {
     this.showIdentity = false;
     const r = await SlxApi.switchIdentity(code);
     if (r.code === 200) {
+      this.onSwitchIdentity();
       this.load();
     } else {
       this.error = r.msg.length > 0 ? r.msg : '切换身份失败';
@@ -230,6 +244,16 @@ export struct MeView {
               Text('已开通功能').fontSize(15).fontWeight(FontWeight.Medium).fontColor(SLX_TEXT).width('100%')
               Text(this.featureText()).fontSize(12).fontColor(SLX_TEXT_SECONDARY).lineHeight(20).width('100%')
             }.width('100%').padding(14).backgroundColor(SLX_WHITE).borderRadius(16).border({ width: 1, color: SLX_BORDER }).alignItems(HorizontalAlign.Start)
+
+            Text('我的服务').fontSize(17).fontWeight(FontWeight.Bold).fontColor(SLX_TEXT).width('100%')
+            Flex({ wrap: FlexWrap.Wrap }) {
+              ForEach(this.services, (svc: ServiceDef) => {
+                Button(svc.label)
+                  .fontSize(12).fontColor(SLX_TEXT).backgroundColor(SLX_WHITE).border({ width: 1, color: SLX_BORDER })
+                  .width('31%').height(40).borderRadius(12).margin({ right: '2.3%', bottom: 8 })
+                  .onClick(() => { this.onOpenFeature(svc.kind); })
+              }, (svc: ServiceDef) => svc.kind)
+            }.width('100%')
 
             Text('我的收藏（' + this.favorites.length + '）').fontSize(17).fontWeight(FontWeight.Bold).fontColor(SLX_TEXT).width('100%')
             if (this.favorites.length === 0) {

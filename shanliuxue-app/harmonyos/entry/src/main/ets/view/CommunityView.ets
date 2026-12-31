@@ -1,11 +1,12 @@
 import { SlxApi } from '../core/Api';
 import { CommentItem, Post } from '../core/Models';
 import { dateShort, joinStrings, statusName } from '../core/Format';
-import { SLX_BORDER, SLX_ORANGE, SLX_PAGE, SLX_RED, SLX_TEXT, SLX_TEXT_SECONDARY, SLX_WHITE } from './Theme';
+import { SLX_BORDER, SLX_ORANGE, SLX_PAGE, SLX_RED, SLX_TEXT, SLX_TEXT_SECONDARY, SLX_WHITE, SLX_YELLOW } from './Theme';
 
 @Component
 export struct CommunityView {
   onOpenPost: (id: string, title: string) => void = () => {};
+  onOpenPublish: () => void = () => {};
   @State loading: boolean = true;
   @State error: string = '';
   @State posts: Post[] = [];
@@ -44,8 +45,11 @@ export struct CommunityView {
       Row() {
         Text('圈子').fontSize(22).fontWeight(FontWeight.Bold).fontColor(SLX_TEXT)
         Blank()
+        Button('发布')
+          .fontSize(12).fontColor(SLX_TEXT).backgroundColor(SLX_YELLOW).border({ width: 1, color: SLX_BORDER }).height(32)
+          .onClick(() => { this.onOpenPublish(); })
         Button('刷新')
-          .fontSize(12).fontColor(SLX_TEXT).backgroundColor(SLX_WHITE).border({ width: 1, color: SLX_BORDER }).height(32)
+          .fontSize(12).fontColor(SLX_TEXT).backgroundColor(SLX_WHITE).border({ width: 1, color: SLX_BORDER }).height(32).margin({ left: 6 })
           .onClick(() => {
             this.load();
           })

@@ -10,6 +10,7 @@ final class CommunityViewController: UIViewController, UITableViewDataSource, UI
         super.viewDidLoad()
         title = "圈子"
         navigationItem.backButtonTitle = "返回"
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "发布", style: .plain, target: self, action: #selector(openPublish))
         view.backgroundColor = SLXColor.bgPage
         stateLabel.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stateLabel)
@@ -33,6 +34,11 @@ final class CommunityViewController: UIViewController, UITableViewDataSource, UI
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         load()
+    }
+
+    @objc private func openPublish() {
+        let nav = UINavigationController(rootViewController: PublishViewController())
+        present(nav, animated: true)
     }
 
     @objc private func load() {

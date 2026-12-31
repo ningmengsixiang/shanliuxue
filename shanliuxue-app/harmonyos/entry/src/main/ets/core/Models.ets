@@ -232,3 +232,26 @@ export interface StudentItem {
   expectedConsultAt?: string;
   source?: string;
 }
+
+
+// ---- 全量业务模块（对齐 H5 / Android 二级页面） ----
+export interface BoardItem { boardId: string; name?: string; institutionName?: string; year?: number; universityCount?: number; }
+export interface CaseItem { caseId: string; title?: string; authorName?: string; likeCount?: number; tags?: string[]; }
+export interface LectureItem { lectureId: string; title?: string; durationSeconds?: number; viewCount?: number; }
+export interface CreditProjectItem { projectId: string; name?: string; universityName?: string; country?: string; }
+export interface ServicePlanItem { planId: string; name?: string; priceRange?: string; audience?: string; services?: string[]; }
+export interface OtherTestItem { testId: string; name?: string; description?: string; enabled?: boolean; }
+export interface GoodsItem { goodsId: string; name?: string; pointsPrice?: number; exchangedCount?: number; }
+export interface MallHomeData { popularGoods?: GoodsItem[]; }
+export interface PointsData { balance?: number; available?: number; frozen?: number; consecutiveCheckinDays?: number; todayCheckedIn?: boolean; }
+export interface BankAccount { accountName?: string; bankName?: string; accountNoMasked?: string; currency?: string; note?: string; }
+export interface RemittanceData { enabled?: boolean; account?: BankAccount; instructions?: string; }
+export interface AiHomeData { quotaRemaining?: number; quotaTotal?: number; quickPrompts?: string[]; }
+export interface AiSessionItem { sessionId: string; title?: string; }
+export interface AiMessageItem { role?: string; content?: string; }
+export interface AiSendData { quotaRemaining?: number; messages?: AiMessageItem[]; }
+export interface TranslationItem { translationId?: string; sourceText?: string; translatedText?: string; }
+export interface TopicHotItem { title?: string; topicId?: string; heat?: string; }
+export interface HotData { hotSpots?: TopicHotItem[]; }
+export interface AppointmentItem { appointmentId?: string; teacherName?: string; status?: string; expectedConsultAt?: string; rejectReason?: string; }
+export interface RateEntryData { participantCount?: number; tickerItems?: string[]; }

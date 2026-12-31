@@ -1,0 +1,12 @@
+initial url= /shlx/dashboard
+captcha= 
+after-login url= /shlx/dashboard
+sidebar= ["闪留学工作台","内容运营","用户与预约","社区审核","交易与财务","平台配置","数据看板","系统管理"]
+ROUTE /shlx/dashboard -> /shlx/dashboard needle=true tabs(0)=[] errors=[]
+ROUTE /shlx/content -> /shlx/content needle=true tabs(17)=["院校库","专业库","录取案例","招生项目","学分项目","排名榜单","录取率测试","服务方案","科研讲座","机构管理","内容源","院校联盟","话题管理","搜索热词","闪留学热点","热测院校","学分说明页"] errors=[]
+ROUTE /shlx/users -> /shlx/users needle=true tabs(8)=["用户列表","预约管理","线索池","学生实名审核","教师入驻审核","教师资料变更","Offer墙审核","注销申请"] errors=[]
+ROUTE /shlx/community -> /shlx/community needle=true tabs(7)=["帖子","评论","院校讨论","敏感词","举报","申诉","城市分发配置"] errors=[]
+ROUTE /shlx/trade -> /shlx/trade needle=true tabs(10)=["订单","商品","售后","汇款记录","收款账户","优惠券模板","积分规则","对账汇总","积分流水","积分调整"] errors=[]
+ROUTE /shlx/platform -> /shlx/platform needle=true tabs(16)=["协议管理","消息模板","推送任务","录取率规则","其他测评","AI 配置","翻译配置","功能开关","搜索配置","关于我们","首页配置","邀请活动","客服配置","消息记录","AI 用量","AI 会话"] errors=[]
+ROUTE /shlx/system -> /shlx/system needle=true tabs(9)=["后台账号","角色权限","数据字典","操作日志","登录日志","敏感访问日志","导出任务","审批中心","系统参数"] errors=[]
+ROUTE /shlx/analytics -> /shlx/analytics needle=true tabs(9)=["总览","用户看板","内容看板","预约看板","交易看板","社区看板","汇款看板","老师看板","指标口径"] errors=[]

@@ -1,7 +1,7 @@
 import { http } from '@kit.NetworkKit';
 import { preferences } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
-import { ApiResult, BootstrapData, CollectionItem, CommentItem, LoginData, Major, MessageItem, OrderItem, PageData, Post, SchoolListItem, StudentItem, SummaryData, Teacher, TeacherOverview, University, UserInfo, AgreementItem } from './Models';
+import { ApiResult, BootstrapData, CollectionItem, CommentItem, LoginData, Major, MessageItem, OrderItem, PageData, Post, SchoolListItem, StudentItem, SummaryData, Teacher, TeacherOverview, University, UserInfo, AgreementItem, BoardItem, CaseItem, LectureItem, CreditProjectItem, ServicePlanItem, OtherTestItem, MallHomeData, PointsData, RemittanceData, AiHomeData, AiSessionItem, AiSendData, TranslationItem, HotData, AppointmentItem, RateEntryData } from './Models';
 import { SlxSession } from './Session';
 
 export const CLIENT_ID: string = 'e5cd7e4891bf95d1d19206ce24a7b32e';
@@ -175,4 +175,39 @@ export class SlxApi {
     const body: Record<string, Object> = { 'identity': identity, 'confirm': true };
     return SlxApi.put<UserInfo>('/app/me/identity', body);
   }
+
+  // ---- 全量业务模块接口（对齐 H5 / Android） ----
+  static getRankingBoards(): Promise<ApiResult<PageData<BoardItem>>> { return SlxApi.get<PageData<BoardItem>>('/app/ranking-boards?limit=50'); }
+  static getCases(): Promise<ApiResult<PageData<CaseItem>>> { return SlxApi.get<PageData<CaseItem>>('/app/cases?limit=100'); }
+  static getLectures(): Promise<ApiResult<PageData<LectureItem>>> { return SlxApi.get<PageData<LectureItem>>('/app/lectures?limit=100'); }
+  static getCreditProjects(): Promise<ApiResult<PageData<CreditProjectItem>>> { return SlxApi.get<PageData<CreditProjectItem>>('/app/credit-transfer/projects?limit=50'); }
+  static getServicePlans(): Promise<ApiResult<PageData<ServicePlanItem>>> { return SlxApi.get<PageData<ServicePlanItem>>('/app/service-plans?limit=50'); }
+  static getOtherTests(): Promise<ApiResult<PageData<OtherTestItem>>> { return SlxApi.get<PageData<OtherTestItem>>('/app/other-tests?limit=50'); }
+  static getMallHome(): Promise<ApiResult<MallHomeData>> { return SlxApi.get<MallHomeData>('/app/mall/home'); }
+  static addCartItem(goodsId: string): Promise<ApiResult<Object>> { const body: Record<string, Object> = { 'goodsId': goodsId, 'quantity': 1 }; return SlxApi.post<Object>('/app/cart/items', body); }
+  static getPoints(): Promise<ApiResult<PointsData>> { return SlxApi.get<PointsData>('/app/me/points'); }
+  static checkin(): Promise<ApiResult<Object>> { return SlxApi.post<Object>('/app/me/checkins', {}); }
+  static getRemittance(): Promise<ApiResult<RemittanceData>> { return SlxApi.get<RemittanceData>('/app/remittance/overview'); }
+  static getAiHome(): Promise<ApiResult<AiHomeData>> { return SlxApi.get<AiHomeData>('/app/ai/home'); }
+  static getAiSessions(): Promise<ApiResult<PageData<AiSessionItem>>> { return SlxApi.get<PageData<AiSessionItem>>('/app/ai/sessions?limit=20'); }
+  static createAiSession(title: string): Promise<ApiResult<AiSessionItem>> { const body: Record<string, string> = { 'title': title }; return SlxApi.post<AiSessionItem>('/app/ai/sessions', body); }
+  static sendAiMessage(sessionId: string, content: string): Promise<ApiResult<AiSendData>> { const body: Record<string, string> = { 'content': content, 'capability': 'TEXT' }; return SlxApi.post<AiSendData>('/app/ai/sessions/' + sessionId + '/messages', body); }
+  static getTranslationConfig(): Promise<ApiResult<Object>> { return SlxApi.get<Object>('/app/translations/config'); }
+  static getTranslationHistory(): Promise<ApiResult<PageData<TranslationItem>>> { return SlxApi.get<PageData<TranslationItem>>('/app/translations/history?limit=20'); }
+  static translate(text: string, sourceLang: string, targetLang: string): Promise<ApiResult<TranslationItem>> { const body: Record<string, string> = { 'text': text, 'sourceLang': sourceLang, 'targetLang': targetLang, 'scene': 'GENERAL' }; return SlxApi.post<TranslationItem>('/app/translations', body); }
+  static getHot(): Promise<ApiResult<HotData>> { return SlxApi.get<HotData>('/app/community/hot', false); }
+  static createPost(title: string, bodyText: string, topicId: string): Promise<ApiResult<Object>> { const body: Record<string, Object> = { 'title': title, 'body': bodyText, 'category': 'EXPERIENCE', 'longForm': false }; if (topicId.length > 0) { body['topicIds'] = [topicId]; } return SlxApi.post<Object>('/app/community/posts', body); }
+  static getAppointments(): Promise<ApiResult<PageData<AppointmentItem>>> { return SlxApi.get<PageData<AppointmentItem>>('/app/appointments?limit=50'); }
+  static getRateEntry(): Promise<ApiResult<RateEntryData>> { return SlxApi.get<RateEntryData>('/app/rate-tests/entry'); }
+  static getTeacherDetail(id: string): Promise<ApiResult<Teacher>> { return SlxApi.get<Teacher>('/app/teachers/' + id); }
+  static followTeacher(id: string): Promise<ApiResult<Object>> { return SlxApi.put<Object>('/app/teachers/' + id + '/follow', {}); }
+  static createAppointment(teacherId: string, grade: string, major: string, budget: string, expected: string): Promise<ApiResult<Object>> {
+    const body: Record<string, Object> = {
+      'teacherId': teacherId, 'identity': 'STUDENT', 'grade': grade, 'languageScore': '雅思 6.5', 'academicScore': '均分 85',
+      'schoolScore': '双一流', 'targetCountries': ['AU'], 'degree': '硕士', 'major': major, 'budget': budget, 'expectedConsultAt': expected
+    };
+    return SlxApi.post<Object>('/app/appointments', body);
+  }
+  static teacherStudentAction(id: string, action: string): Promise<ApiResult<Object>> { const body: Record<string, string> = {}; if (action === 'reject') { body['reason'] = '老师排期已满，建议预约其他时段'; } return SlxApi.post<Object>('/app/teacher/students/' + id + '/' + action, body); }
+  static readAllMessages(): Promise<ApiResult<Object>> { return SlxApi.post<Object>('/app/messages/read-all', {}); }
 }

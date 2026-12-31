@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import OpsPage from './OpsPage.vue';
+import DomainPage from './DomainPage.vue';
 
-defineOptions({ name: 'ShlxOpsContent' });
+defineOptions({ name: 'ShlxDomaincontent' });
 </script>
 
 <template>
-  <OpsPage domain="content" />
+  <DomainPage domain="content" />
 </template>

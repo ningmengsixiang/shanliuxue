@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import OpsPage from './OpsPage.vue';
+import DomainPage from './DomainPage.vue';
 
-defineOptions({ name: 'ShlxOpsUsers' });
+defineOptions({ name: 'ShlxDomainusers' });
 </script>
 
 <template>
-  <OpsPage domain="users" />
+  <DomainPage domain="users" />
 </template>

@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import OpsPage from './OpsPage.vue';
+import DomainPage from './DomainPage.vue';
 
-defineOptions({ name: 'ShlxOpsTrade' });
+defineOptions({ name: 'ShlxDomaintrade' });
 </script>
 
 <template>
-  <OpsPage domain="trade" />
+  <DomainPage domain="trade" />
 </template>

@@ -142,7 +142,16 @@ REPLACE INTO slx_app_follow (id, tenant_id, follower_id, target_type, target_id,
 
 -- 科研讲座（1 条）
 REPLACE INTO slx_lecture (id, tenant_id, title, cover_file_id, duration_seconds, play_count, published_at, intro_rich, video_file_id, university_ids, teacher_ids, status, sort, create_time, update_time) VALUES
-(9000000000000001801, '000000', '澳洲八大申请全解析', NULL, 3600, 128, NOW(3), '院校特点、专业选择与申请时间线（示例数据）', NULL, '[9000000000000000101,9000000000000000102]', '[9000000000000000201]', 'published', 1, NOW(3), NOW(3));
+(9000000000000001801, '000000', '澳洲八大申请全解析', NULL, 3600, 128, NOW(3), '院校特点、专业选择与申请时间线（示例数据）', NULL, '[9000000000000000101,9000000000000000102]', '[9000000000000000201]', 'published', 1, NOW(3), NOW(3)),
+(9000000000000001802, '000000', '英国 G5 硕士申请规划公开课', NULL, 2700, 96, DATE_SUB(NOW(3), INTERVAL 1 DAY), 'G5 院校录取偏好、文书结构与面试准备（示例数据）', NULL, '[9000000000000000103]', '[9000000000000000202]', 'published', 2, NOW(3), NOW(3)),
+(9000000000000001803, '000000', '香港新加坡联申时间线', NULL, 2400, 74, DATE_SUB(NOW(3), INTERVAL 2 DAY), '港新联申选校梯度与截止日期梳理（示例数据）', NULL, '[9000000000000000103]', '[9000000000000000201]', 'published', 3, NOW(3), NOW(3)),
+(9000000000000001804, '000000', '科研背景提升与论文入门', NULL, 3300, 52, DATE_SUB(NOW(3), INTERVAL 3 DAY), '本科生如何从零参与科研项目（示例数据）', NULL, '[9000000000000000101]', '[9000000000000000202]', 'published', 4, NOW(3), NOW(3));
+
+-- 服务方案（3 条，供 H5/App 服务方案与首页解决方案板块联调）
+REPLACE INTO slx_service_plan (id, tenant_id, name, country_code, apply_stage, target_audience, included_services, price_min, price_max, price_unit, intro_rich, status, sort, create_time, update_time) VALUES
+(9000000000000002101, '000000', '澳洲硕士全程申请方案', 'AU', 'MASTER', '大三/大四及毕业生', '["选校规划","文书精修","网申递交","签证指导"]', 19800.00, 39800.00, '人民币', '覆盖澳洲八大及主流院校的硕士申请全流程服务（示例数据）。', 'published', 1, NOW(3), NOW(3)),
+(9000000000000002102, '000000', '英国 G5 冲刺计划', 'GB', 'MASTER', '目标英国前十院校的本科生', '["背景评估","科研/实习规划","文书精修","面试模拟"]', 29800.00, 59800.00, '人民币', '面向英国 G5 及罗素集团院校的冲刺型申请服务（示例数据）。', 'published', 2, NOW(3), NOW(3)),
+(9000000000000002103, '000000', '香港新加坡联申方案', 'HK', 'MASTER', '计划港新联申的学生', '["联申选校","文书精修","网申递交","面试辅导"]', 16800.00, 32800.00, '人民币', '港新多校联申，提升录取确定性与性价比（示例数据）。', 'published', 3, NOW(3), NOW(3));
 
 -- 排名榜（1 个榜单 + 4 条名次）
 REPLACE INTO slx_ranking_board (id, tenant_id, name, publisher, publisher_logo_file_id, year, category, scope, intro_rich, source, source_id, status, sort, create_time, update_time) VALUES

@@ -2,8 +2,13 @@ import UIKit
 
 final class HomeViewController: UIViewController {
     private let scrollView = UIScrollView()
-    private let stack = UIStackView()
     private let refreshControl = UIRefreshControl()
+    private let rootStack = UIStackView()
+    private let contentStack = UIStackView()
+    private let sheet = UIView()
+    private let heroView = UIView()
+    private let bubbleTitle = slxLabel("你好，闪友", size: 15, weight: .heavy, lines: 1)
+    private let bubbleSub = slxLabel("我是小闪，你的留学 AI 伙伴", size: 11, color: SLXColor.textSecondary, lines: 2)
     private var loading = false
 
     override func viewDidLoad() {
@@ -11,8 +16,10 @@ final class HomeViewController: UIViewController {
         title = "首页"
         navigationItem.backButtonTitle = "返回"
         view.backgroundColor = SLXColor.bgPage
-        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "刷新", style: .plain, target: self, action: #selector(reload))
-
+        navigationItem.rightBarButtonItems = [
+            UIBarButtonItem(title: "刷新", style: .plain, target: self, action: #selector(reload)),
+            UIBarButtonItem(title: "消息", style: .plain, target: self, action: #selector(goMessages))
+        ]
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.refreshControl = refreshControl
         refreshControl.addTarget(self, action: #selector(reload), for: .valueChanged)
@@ -23,155 +30,364 @@ final class HomeViewController: UIViewController {
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
-        stack.axis = .vertical
-        stack.spacing = 14
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.addSubview(stack)
+        rootStack.axis = .vertical
+        rootStack.spacing = 0
+        rootStack.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(rootStack)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
-            stack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 16),
-            stack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -16),
-            stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24)
+            rootStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
+            rootStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor),
+            rootStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor),
+            rootStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor)
         ])
+        rootStack.addArrangedSubview(slxLabel("正在加载首页…", size: 14, color: SLXColor.textSecondary))
         load()
     }
 
     @objc private func reload() { load() }
+    @objc private func goMessages() { navigationController?.pushViewController(MessagesViewController(), animated: true) }
 
     private func load() {
         guard !loading else { return }
         loading = true
-        if stack.arrangedSubviews.isEmpty {
-            stack.addArrangedSubview(slxLabel("正在加载首页…", size: 14, color: SLXColor.textSecondary))
-        }
         Task { @MainActor in
             defer {
                 self.loading = false
                 self.refreshControl.endRefreshing()
             }
-            async let bootR = SLXAPI.shared.get("/app/bootstrap")
-            async let homeR = SLXAPI.shared.get("/app/home")
-            let boot = await bootR
-            _ = await homeR
+            let boot = await SLXAPI.shared.get("/app/bootstrap")
             guard boot.isOK else {
                 self.renderError(boot.msg.isEmpty ? "首页加载失败" : boot.msg)
                 return
             }
             let user = boot.object.dict("user")
-            let identity = user.str("identity")
-            if identity == "EDUCATOR" {
+            if user.str("identity") == "EDUCATOR" {
                 async let ovR = SLXAPI.shared.get("/app/teacher/overview")
                 async let stuR = SLXAPI.shared.get("/app/teacher/students?limit=20")
-                let overview = await ovR
-                let students = await stuR
-                self.renderTeacher(user: user, overview: overview, students: students)
+                self.renderTeacher(user: user, overview: await ovR, students: await stuR)
             } else {
                 async let uniR = SLXAPI.shared.get("/app/universities?limit=3")
-                async let teacherR = SLXAPI.shared.get("/app/teachers?limit=3")
-                async let postR = SLXAPI.shared.get("/app/community/posts?limit=4")
-                let uni = await uniR
-                let teachers = await teacherR
-                let posts = await postR
-                self.renderStudent(user: user, boot: boot, unis: uni.items, teachers: teachers.items, posts: posts.items)
+                async let boardR = SLXAPI.shared.get("/app/ranking-boards?limit=3")
+                async let caseR = SLXAPI.shared.get("/app/cases?limit=3")
+                async let lectureR = SLXAPI.shared.get("/app/lectures?limit=4")
+                self.renderStudent(user: user, boot: boot, unis: await uniR.items, boards: await boardR.items, cases: await caseR.items, lectures: await lectureR.items)
             }
         }
     }
 
-    private func clearStack() {
-        stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    private func clearRoot() {
+        rootStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        contentStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        sheet.subviews.forEach { $0.removeFromSuperview() }
     }
 
     private func renderError(_ msg: String) {
-        clearStack()
-        stack.addArrangedSubview(slxLabel("加载失败", size: 18, weight: .bold))
-        stack.addArrangedSubview(slxLabel(msg, size: 13, color: SLXColor.textSecondary))
+        clearRoot()
+        let box = UIStackView(arrangedSubviews: [slxLabel("加载失败", size: 18, weight: .bold), slxLabel(msg, size: 13, color: SLXColor.textSecondary)])
+        box.axis = .vertical
+        box.spacing = 8
+        box.isLayoutArrangedMargins(top: 30, left: 16, bottom: 20, right: 16)
         let retry = slxButton("重新加载", style: "secondary")
         retry.addTarget(self, action: #selector(reload), for: .touchUpInside)
-        stack.addArrangedSubview(retry)
+        box.addArrangedSubview(retry)
+        rootStack.addArrangedSubview(box)
     }
 
-    private func renderStudent(user: [String: Any], boot: SLXResponse, unis: [[String: Any]], teachers: [[String: Any]], posts: [[String: Any]]) {
-        clearStack()
+    // MARK: - Student home (design draft 2-1-1 aligned)
+
+    private func renderStudent(user: [String: Any], boot: SLXResponse, unis: [[String: Any]], boards: [[String: Any]], cases: [[String: Any]], lectures: [[String: Any]]) {
+        clearRoot()
         let name = user.str("nickname", "闪友")
-        let hero = UIStackView()
-        hero.axis = .vertical
-        hero.spacing = 10
-        hero.isLayoutMarginsRelativeArrangement = true
-        hero.layoutMargins = UIEdgeInsets(top: 20, left: 18, bottom: 20, right: 18)
-        hero.backgroundColor = SLXColor.brandYellow
-        hero.layer.cornerRadius = 20
-        // 小闪形象统一为小兔子（与 H5 / Android / HarmonyOS 同步，不使用机器人头像）
-        let heroRow = UIStackView()
-        heroRow.axis = .horizontal
-        heroRow.spacing = 12
-        heroRow.alignment = .center
-        let rabbit = UIImageView(image: slxRabbitAvatar)
-        rabbit.contentMode = .scaleAspectFill
-        rabbit.layer.cornerRadius = 28
-        rabbit.clipsToBounds = true
-        rabbit.backgroundColor = SLXColor.brandYellow
-        rabbit.translatesAutoresizingMaskIntoConstraints = false
-        rabbit.widthAnchor.constraint(equalToConstant: 56).isActive = true
-        rabbit.heightAnchor.constraint(equalToConstant: 56).isActive = true
-        let heroText = UIStackView()
-        heroText.axis = .vertical
-        heroText.spacing = 6
-        heroText.addArrangedSubview(slxLabel("你好，\(name)", size: 22, weight: .heavy))
-        heroText.addArrangedSubview(slxLabel("\(slxIdentityName(user.str("identity"))) · 已实名：\(slxStatusName(user.str("studentCertStatus")))", size: 13, color: SLXColor.textPrimary))
-        heroText.addArrangedSubview(slxLabel("小闪小兔陪你一起准备留学。", size: 13, color: SLXColor.textSecondary))
-        heroRow.addArrangedSubview(rabbit)
-        heroRow.addArrangedSubview(heroText)
-        hero.addArrangedSubview(heroRow)
-        stack.addArrangedSubview(hero)
+        bubbleTitle.text = "你好，\(name) 👋"
+        bubbleSub.text = "我是小闪，你的留学 AI 伙伴，选校/文书/申请都可以问我。"
 
-        let stats = UIStackView()
-        stats.axis = .horizontal
-        stats.spacing = 10
-        stats.distribution = .fillEqually
-        let unread = boot.object.dict("unread").int("total")
-        let points = user.int("pointsBalance")
-        stats.addArrangedSubview(statCard("\(unread)", "未读消息"))
-        stats.addArrangedSubview(statCard("\(points)", "可用积分"))
-        stats.addArrangedSubview(statCard("\(unis.isEmpty ? 0 : 4)", "合作院校"))
-        stack.addArrangedSubview(stats)
+        heroView.subviews.forEach { $0.removeFromSuperview() }
+        heroView.backgroundColor = SLXColor.brandYellow
+        heroView.translatesAutoresizingMaskIntoConstraints = false
+        heroView.heightAnchor.constraint(equalToConstant: 174).isActive = true
+        let gif = UIImageView(image: slxAnimatedImage(named: "xiaoshan_peek") ?? UIImage(named: "xiaoshan_avatar"))
+        gif.contentMode = .scaleAspectFit
+        gif.translatesAutoresizingMaskIntoConstraints = false
+        heroView.addSubview(gif)
+        NSLayoutConstraint.activate([
+            gif.leadingAnchor.constraint(equalTo: heroView.leadingAnchor, constant: 4),
+            gif.bottomAnchor.constraint(equalTo: heroView.bottomAnchor, constant: -2),
+            gif.widthAnchor.constraint(equalToConstant: 160),
+            gif.heightAnchor.constraint(equalToConstant: 104)
+        ])
+        let bubble = UIView()
+        bubble.backgroundColor = .white
+        bubble.layer.cornerRadius = 16
+        bubble.layer.shadowColor = UIColor.black.cgColor
+        bubble.layer.shadowOpacity = 0.06
+        bubble.layer.shadowRadius = 8
+        bubble.layer.shadowOffset = CGSize(width: 0, height: 2)
+        bubble.translatesAutoresizingMaskIntoConstraints = false
+        heroView.addSubview(bubble)
+        let bubbleStack = UIStackView(arrangedSubviews: [bubbleTitle, bubbleSub])
+        bubbleStack.axis = .vertical
+        bubbleStack.spacing = 4
+        bubbleStack.translatesAutoresizingMaskIntoConstraints = false
+        bubble.addSubview(bubbleStack)
+        NSLayoutConstraint.activate([
+            bubble.leadingAnchor.constraint(equalTo: heroView.leadingAnchor, constant: 124),
+            bubble.trailingAnchor.constraint(equalTo: heroView.trailingAnchor, constant: -10),
+            bubble.topAnchor.constraint(equalTo: heroView.topAnchor, constant: 58),
+            bubble.heightAnchor.constraint(equalToConstant: 80),
+            bubbleStack.topAnchor.constraint(equalTo: bubble.topAnchor, constant: 10),
+            bubbleStack.leadingAnchor.constraint(equalTo: bubble.leadingAnchor, constant: 12),
+            bubbleStack.trailingAnchor.constraint(equalTo: bubble.trailingAnchor, constant: -10)
+        ])
+        bubble.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(goAI)))
+        rootStack.addArrangedSubview(heroView)
 
-        let quick = UIStackView()
-        quick.axis = .horizontal
-        quick.spacing = 10
-        quick.distribution = .fillEqually
-        let b1 = slxButton("找院校", style: "secondary")
-        let b2 = slxButton("看圈子", style: "secondary")
-        let b3 = slxButton("消息中心", style: "secondary")
-        b1.addTarget(self, action: #selector(goExplore), for: .touchUpInside)
-        b2.addTarget(self, action: #selector(goCommunity), for: .touchUpInside)
-        b3.addTarget(self, action: #selector(goMessages), for: .touchUpInside)
-        quick.addArrangedSubview(b1); quick.addArrangedSubview(b2); quick.addArrangedSubview(b3)
-        stack.addArrangedSubview(quick)
+        sheet.backgroundColor = SLXColor.bgPage
+        sheet.layer.cornerRadius = 20
+        sheet.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        sheet.translatesAutoresizingMaskIntoConstraints = false
+        contentStack.axis = .vertical
+        contentStack.spacing = 14
+        contentStack.translatesAutoresizingMaskIntoConstraints = false
+        sheet.addSubview(contentStack)
+        NSLayoutConstraint.activate([
+            contentStack.topAnchor.constraint(equalTo: sheet.topAnchor, constant: 20),
+            contentStack.leadingAnchor.constraint(equalTo: sheet.leadingAnchor, constant: 16),
+            contentStack.trailingAnchor.constraint(equalTo: sheet.trailingAnchor, constant: -16),
+            contentStack.bottomAnchor.constraint(equalTo: sheet.bottomAnchor, constant: -24)
+        ])
+        let overlap = UIView()
+        overlap.translatesAutoresizingMaskIntoConstraints = false
+        overlap.addSubview(sheet)
+        NSLayoutConstraint.activate([
+            sheet.topAnchor.constraint(equalTo: overlap.topAnchor),
+            sheet.leadingAnchor.constraint(equalTo: overlap.leadingAnchor),
+            sheet.trailingAnchor.constraint(equalTo: overlap.trailingAnchor),
+            sheet.bottomAnchor.constraint(equalTo: overlap.bottomAnchor)
+        ])
+        rootStack.setCustomSpacing(-20, after: heroView)
+        rootStack.addArrangedSubview(overlap)
 
-        stack.addArrangedSubview(sectionTitle("推荐院校", action: #selector(goExplore)))
-        for u in unis {
-            let card = makeUniversityCard(u)
-            stack.addArrangedSubview(card)
+        let cardsRow = UIStackView()
+        cardsRow.axis = .horizontal
+        cardsRow.spacing = 10
+        cardsRow.distribution = .fillEqually
+        cardsRow.addArrangedSubview(bigCard(title: "院校库", subtitle: "Precision college\nrecommendation", dark: false, action: #selector(goExplore)))
+        cardsRow.addArrangedSubview(bigCard(title: "学分转化", subtitle: "AI intelligent\ncredit evaluation", dark: true, action: #selector(goCredit)))
+        contentStack.addArrangedSubview(cardsRow)
+
+        let grid = UIStackView()
+        grid.axis = .horizontal
+        grid.spacing = 6
+        grid.distribution = .fillEqually
+        let gridItems: [(String, String, Selector)] = [
+            ("doc.text.magnifyingglass", "录取率测试", #selector(goRate)),
+            ("globe.asia.australia.fill", "全球案例", #selector(goCases)),
+            ("mic.fill", "科研讲座", #selector(goLectures)),
+            ("person.2.fill", "名师咨询", #selector(goTeachers)),
+            ("bag.fill", "留学商城", #selector(goMall))
+        ]
+        for item in gridItems { grid.addArrangedSubview(gridButton(item.0, item.1, item.2)) }
+        contentStack.addArrangedSubview(grid)
+
+        let banner = UIStackView()
+        banner.axis = .vertical
+        banner.spacing = 4
+        banner.isLayoutMarginsRelativeArrangement = true
+        banner.layoutMargins = UIEdgeInsets(top: 14, left: 16, bottom: 14, right: 16)
+        banner.backgroundColor = SLXColor.surfaceDark
+        banner.layer.cornerRadius = 16
+        banner.addArrangedSubview(slxLabel("2026 申请季 · 科研与申请公开课", size: 15, weight: .bold, color: SLXColor.brandYellow))
+        banner.addArrangedSubview(slxLabel("名校导师带你拆解选校、文书与背景提升", size: 12, color: .white.withAlphaComponent(0.8)))
+        banner.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(goLectures)))
+        contentStack.addArrangedSubview(banner)
+
+        contentStack.addArrangedSubview(sectionTitle("热门排名", action: #selector(goRankings)))
+        if boards.isEmpty { contentStack.addArrangedSubview(emptyHint("暂无排名数据，下拉刷新试试")) }
+        for b in boards { contentStack.addArrangedSubview(rankingCard(b)) }
+
+        contentStack.addArrangedSubview(sectionTitle("热门院校", action: #selector(goExplore)))
+        for u in unis { contentStack.addArrangedSubview(universityCard(u)) }
+
+        contentStack.addArrangedSubview(sectionTitle("推荐案例", action: #selector(goCases)))
+        if cases.isEmpty { contentStack.addArrangedSubview(emptyHint("暂无申请案例")) }
+        for c in cases.prefix(2) {
+            let card = infoCard(title: c.str("title", "申请案例"), subtitle: "\(c.str("authorName", "闪友")) · 赞 \(c.int("likeCount"))", body: c.strings("tags").joined(separator: " / "))
+            card.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(goCases)))
+            contentStack.addArrangedSubview(card)
         }
-        stack.addArrangedSubview(sectionTitle("名师推荐", action: #selector(goExplore)))
-        for t in teachers {
-            stack.addArrangedSubview(infoCard(
-                title: t.str("name", "名师") + (t.bool("verified") ? " · 认证" : ""),
-                subtitle: "\(t.str("city", "—")) · \(t.strings("tags").joined(separator: " / "))",
-                body: "擅长：\(t.strings("expertiseBusiness").joined(separator: "、"))"
-            ))
-        }
-        stack.addArrangedSubview(sectionTitle("社区精选", action: #selector(goCommunity)))
-        for p in posts {
-            stack.addArrangedSubview(infoCard(title: p.str("title", "帖子"), subtitle: "\(p.str("authorName", "闪友")) · 赞 \(p.int("likeCount")) · 评 \(p.int("commentCount"))", body: ""))
+
+        contentStack.addArrangedSubview(sectionTitle("科研讲座", action: #selector(goLectures)))
+        if lectures.isEmpty { contentStack.addArrangedSubview(emptyHint("暂无科研讲座")) }
+        for l in lectures.prefix(3) {
+            let card = infoCard(title: l.str("title", "科研讲座"), subtitle: "时长 \(l.int("durationSeconds") / 60) 分钟 · 播放 \(l.int("viewCount"))", body: "")
+            card.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(goLectures)))
+            contentStack.addArrangedSubview(card)
         }
     }
+
+    private func bigCard(title: String, subtitle: String, dark: Bool, action: Selector) -> UIView {
+        let card = UIView()
+        card.backgroundColor = dark ? SLXColor.surfaceDark : .white
+        card.layer.cornerRadius = 16
+        card.layer.shadowColor = UIColor.black.cgColor
+        card.layer.shadowOpacity = 0.05
+        card.layer.shadowRadius = 8
+        card.layer.shadowOffset = CGSize(width: 0, height: 3)
+        card.heightAnchor.constraint(equalToConstant: 96).isActive = true
+        let stack = UIStackView(arrangedSubviews: [
+            slxLabel(title, size: 16, weight: .heavy, color: dark ? SLXColor.brandYellow : SLXColor.textPrimary),
+            slxLabel(subtitle, size: 10, color: dark ? .white.withAlphaComponent(0.72) : SLXColor.textTertiary)
+        ])
+        stack.axis = .vertical
+        stack.spacing = 6
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(stack)
+        let icon = UIImageView(image: UIImage(systemName: dark ? "arrow.left.arrow.right.circle.fill" : "building.columns.fill"))
+        icon.tintColor = dark ? SLXColor.brandYellow : SLXColor.brandBlack
+        icon.contentMode = .scaleAspectFit
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(icon)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: icon.leadingAnchor, constant: -4),
+            icon.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -12),
+            icon.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12),
+            icon.widthAnchor.constraint(equalToConstant: 38),
+            icon.heightAnchor.constraint(equalToConstant: 38)
+        ])
+        card.addGestureRecognizer(UITapGestureRecognizer(target: self, action: action))
+        return card
+    }
+
+    private func gridButton(_ symbol: String, _ label: String, _ action: Selector) -> UIView {
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 6
+        stack.alignment = .center
+        let icon = UIImageView(image: UIImage(systemName: symbol))
+        icon.tintColor = SLXColor.brandBlack
+        icon.contentMode = .scaleAspectFit
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.widthAnchor.constraint(equalToConstant: 28).isActive = true
+        icon.heightAnchor.constraint(equalToConstant: 28).isActive = true
+        let text = slxLabel(label, size: 11, weight: .medium, color: SLXColor.textPrimary, lines: 1)
+        text.textAlignment = .center
+        text.adjustsFontSizeToFitWidth = true
+        text.minimumScaleFactor = 0.8
+        stack.addArrangedSubview(icon)
+        stack.addArrangedSubview(text)
+        stack.isUserInteractionEnabled = true
+        stack.addGestureRecognizer(UITapGestureRecognizer(target: self, action: action))
+        return stack
+    }
+
+    private func rankingCard(_ b: [String: Any]) -> UIView {
+        let card = UIView()
+        card.backgroundColor = .white
+        card.layer.cornerRadius = 14
+        card.layer.borderWidth = 1
+        card.layer.borderColor = SLXColor.borderDefault.cgColor
+        let publisher = b.str("institutionName", "QS")
+        let badge = slxLabel(publisher, size: 14, weight: .heavy, color: .white, lines: 1)
+        badge.backgroundColor = publisher == "THE" ? SLXColor.semanticBlue : (publisher == "USN" ? SLXColor.semanticGreen : SLXColor.semanticOrange)
+        badge.textAlignment = .center
+        badge.layer.cornerRadius = 10
+        badge.layer.masksToBounds = true
+        badge.translatesAutoresizingMaskIntoConstraints = false
+        badge.widthAnchor.constraint(equalToConstant: 46).isActive = true
+        badge.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        let text = UIStackView(arrangedSubviews: [slxLabel(b.str("name", "排名榜"), size: 15, weight: .bold, lines: 1), slxLabel("\(b.int("year")) 年 · 收录 \(b.int("universityCount")) 所院校", size: 12, color: SLXColor.textSecondary)])
+        text.axis = .vertical
+        text.spacing = 4
+        let row = UIStackView(arrangedSubviews: [badge, text])
+        row.axis = .horizontal
+        row.spacing = 10
+        row.alignment = .center
+        row.isUserInteractionEnabled = true
+        row.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(row)
+        NSLayoutConstraint.activate([
+            row.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
+            row.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 12),
+            row.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -12),
+            row.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12)
+        ])
+        objc_setAssociatedObject(row, &HomeViewController.boardKey, b.str("boardId"), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        row.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openBoard(_:))))
+        return card
+    }
+    private static var boardKey: UInt8 = 0
+    private static var uniKey: UInt8 = 0
+
+    @objc private func openBoard(_ g: UITapGestureRecognizer) {
+        guard let view = g.view, let boardId = objc_getAssociatedObject(view, &HomeViewController.boardKey) as? String, !boardId.isEmpty else { return }
+        navigationController?.pushViewController(SLXDetailViewController(title: "排名详情", path: "/app/ranking-boards/\(boardId)", fields: { d in
+            var out: [SLXDetailField] = []
+            if let intro = d["intro"] as? [String: Any] { out.append(SLXDetailField(label: "榜单介绍", value: intro.str("introRich"))) }
+            let rows = d.list("items")
+            if !rows.isEmpty {
+                out.append(SLXDetailField(label: "院校名次", value: rows.enumerated().map { idx, r in "\(r.int("rankNo", idx + 1)). \(r.str("universityName", "院校"))" }.joined(separator: "\n")))
+            }
+            return out
+        }), animated: true)
+    }
+
+    private func universityCard(_ u: [String: Any]) -> UIView {
+        let card = infoCard(title: u.str("nameZh", "院校"), subtitle: "\(slxCountryName(u.str("country"))) · QS #\(u.int("worldRank"))", body: u.str("nameEn"))
+        card.isUserInteractionEnabled = true
+        objc_setAssociatedObject(card, &HomeViewController.uniKey, u.str("universityId"), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        card.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openUniversity(_:))))
+        return card
+    }
+
+    @objc private func openUniversity(_ g: UITapGestureRecognizer) {
+        guard let view = g.view, let uid = objc_getAssociatedObject(view, &HomeViewController.uniKey) as? String, !uid.isEmpty else { return }
+        navigationController?.pushViewController(UniversityDetailViewController(universityID: uid, fallbackName: "院校详情"), animated: true)
+    }
+
+    private func sectionTitle(_ title: String, action: Selector) -> UIView {
+        let row = UIStackView()
+        row.axis = .horizontal
+        row.alignment = .center
+        row.distribution = .equalSpacing
+        row.addArrangedSubview(slxLabel(title, size: 18, weight: .heavy))
+        let more = UIButton(type: .system)
+        more.setTitle("更多 ›", for: .normal)
+        more.setTitleColor(SLXColor.textSecondary, for: .normal)
+        more.titleLabel?.font = .systemFont(ofSize: 12)
+        more.addTarget(self, action: action, for: .touchUpInside)
+        row.addArrangedSubview(more)
+        return row
+    }
+
+    private func infoCard(title: String, subtitle: String, body: String) -> UIView {
+        let card = UIStackView()
+        card.axis = .vertical
+        card.spacing = 5
+        card.isLayoutMarginsRelativeArrangement = true
+        card.layoutMargins = UIEdgeInsets(top: 13, left: 14, bottom: 13, right: 14)
+        card.slxCard(corner: 14)
+        card.addArrangedSubview(slxLabel(title, size: 15, weight: .bold, lines: 2))
+        if !subtitle.isEmpty { card.addArrangedSubview(slxLabel(subtitle, size: 12, color: SLXColor.textSecondary)) }
+        if !body.isEmpty { card.addArrangedSubview(slxLabel(body, size: 12, color: SLXColor.textTertiary)) }
+        return card
+    }
+
+    private func emptyHint(_ text: String) -> UIView { slxLabel(text, size: 13, color: SLXColor.textTertiary) }
+
+    // MARK: - Teacher home
 
     private func renderTeacher(user: [String: Any], overview: SLXResponse, students: SLXResponse) {
-        clearStack()
+        clearRoot()
+        let box = UIStackView()
+        box.axis = .vertical
+        box.spacing = 12
+        box.isLayoutMarginsRelativeArrangement = true
+        box.layoutMargins = UIEdgeInsets(top: 16, left: 16, bottom: 24, right: 16)
         let hero = UIStackView()
         hero.axis = .vertical
-        hero.spacing = 8
+        hero.spacing = 6
         hero.isLayoutMarginsRelativeArrangement = true
         hero.layoutMargins = UIEdgeInsets(top: 20, left: 18, bottom: 20, right: 18)
         hero.backgroundColor = SLXColor.surfaceDark
@@ -179,8 +395,7 @@ final class HomeViewController: UIViewController {
         hero.addArrangedSubview(slxLabel("老师工作台", size: 13, weight: .semibold, color: SLXColor.brandYellow))
         hero.addArrangedSubview(slxLabel("\(user.str("nickname", "老师"))，欢迎回来", size: 24, weight: .heavy, color: .white))
         hero.addArrangedSubview(slxLabel("认证状态：\(slxStatusName(overview.object.str("teacherCertStatus", user.str("teacherCertStatus"))))", size: 13, color: .white.withAlphaComponent(0.75)))
-        stack.addArrangedSubview(hero)
-
+        box.addArrangedSubview(hero)
         let stats = UIStackView()
         stats.axis = .horizontal
         stats.spacing = 10
@@ -188,22 +403,13 @@ final class HomeViewController: UIViewController {
         stats.addArrangedSubview(statCard("\(overview.object.int("pendingStudentCount"))", "待处理学生"))
         stats.addArrangedSubview(statCard("\(overview.object.int("offerCount"))", "Offer 案例"))
         stats.addArrangedSubview(statCard(overview.object.bool("profileCompleted") ? "已完善" : "待完善", "资料状态"))
-        stack.addArrangedSubview(stats)
-
-        stack.addArrangedSubview(slxLabel("我的学生", size: 18, weight: .bold))
-        let items = students.items
-        if items.isEmpty {
-            stack.addArrangedSubview(slxLabel("暂无学生记录，新的预约会出现在这里。", size: 13, color: SLXColor.textSecondary))
-        } else {
-            for s in items {
-                stack.addArrangedSubview(infoCard(
-                    title: s.str("studentName", "学生") + " · " + slxStatusName(s.str("status")),
-                    subtitle: "预约号：\(s.str("appointmentId")) · 提交：\(slxDateShort(s.str("submittedAt")))",
-                    body: "期望咨询：\(slxDateShort(s.str("expectedConsultAt")))"
-                ))
-            }
+        box.addArrangedSubview(stats)
+        box.addArrangedSubview(slxLabel("我的学生", size: 18, weight: .bold))
+        if students.items.isEmpty { box.addArrangedSubview(emptyHint("暂无学生记录，新的预约会出现在这里。")) }
+        for s in students.items {
+            box.addArrangedSubview(infoCard(title: s.str("studentName", "学生") + " · " + slxStatusName(s.str("status")), subtitle: "预约号：\(s.str("appointmentId")) · 提交：\(slxDateShort(s.str("submittedAt")))", body: "期望咨询：\(slxDateShort(s.str("expectedConsultAt")))"))
         }
-        stack.addArrangedSubview(slxLabel("当前老师端支持查看认证状态、Offer 案例与预约学生。", size: 12, color: SLXColor.textTertiary))
+        rootStack.addArrangedSubview(box)
     }
 
     private func statCard(_ value: String, _ label: String) -> UIView {
@@ -214,75 +420,27 @@ final class HomeViewController: UIViewController {
         v.isLayoutMarginsRelativeArrangement = true
         v.layoutMargins = UIEdgeInsets(top: 14, left: 6, bottom: 14, right: 6)
         v.slxCard(corner: 14)
-        v.addArrangedSubview(slxLabel(value, size: 20, weight: .heavy, color: SLXColor.textPrimary))
+        v.addArrangedSubview(slxLabel(value, size: 20, weight: .heavy))
         v.addArrangedSubview(slxLabel(label, size: 11, color: SLXColor.textSecondary))
         return v
     }
 
-    private func sectionTitle(_ title: String, action: Selector) -> UIView {
-        let row = UIStackView()
-        row.axis = .horizontal
-        row.alignment = .center
-        row.distribution = .equalSpacing
-        row.addArrangedSubview(slxLabel(title, size: 18, weight: .bold))
-        let more = UIButton(type: .system)
-        more.setTitle("查看全部 ›", for: .normal)
-        more.setTitleColor(SLXColor.textSecondary, for: .normal)
-        more.titleLabel?.font = .systemFont(ofSize: 12)
-        more.addTarget(self, action: action, for: .touchUpInside)
-        row.addArrangedSubview(more)
-        return row
-    }
+    // MARK: - Actions
 
-    private func makeUniversityCard(_ u: [String: Any]) -> UIView {
-        let card = UIStackView()
-        card.axis = .vertical
-        card.spacing = 6
-        card.isLayoutMarginsRelativeArrangement = true
-        card.layoutMargins = UIEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
-        card.slxCard(corner: 14)
-        let top = UIStackView()
-        top.axis = .horizontal
-        top.spacing = 8
-        top.alignment = .center
-        top.addArrangedSubview(slxLabel(u.str("nameZh", "院校"), size: 16, weight: .bold))
-        top.addArrangedSubview(slxLabel("QS #\(u.int("worldRank"))", size: 12, weight: .semibold, color: SLXColor.semanticOrange))
-        card.addArrangedSubview(top)
-        card.addArrangedSubview(slxLabel("\(slxCountryName(u.str("country"))) · \(u.str("nameEn"))", size: 12, color: SLXColor.textSecondary))
-        let btn = UIButton(type: .system)
-        btn.setTitle("查看院校详情 ›", for: .normal)
-        btn.setTitleColor(SLXColor.textPrimary, for: .normal)
-        btn.titleLabel?.font = .systemFont(ofSize: 12, weight: .semibold)
-        btn.contentHorizontalAlignment = .left
-        btn.addAction(UIAction { [weak self] _ in
-            let vc = UniversityDetailViewController(universityID: u.str("universityId"), fallbackName: u.str("nameZh"))
-            self?.navigationController?.pushViewController(vc, animated: true)
-        }, for: .touchUpInside)
-        card.addArrangedSubview(btn)
-        return card
-    }
-
-    private func infoCard(title: String, subtitle: String, body: String) -> UIView {
-        let card = UIStackView()
-        card.axis = .vertical
-        card.spacing = 5
-        card.isLayoutMarginsRelativeArrangement = true
-        card.layoutMargins = UIEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
-        card.slxCard(corner: 14)
-        card.addArrangedSubview(slxLabel(title, size: 15, weight: .semibold))
-        if !subtitle.isEmpty { card.addArrangedSubview(slxLabel(subtitle, size: 12, color: SLXColor.textSecondary)) }
-        if !body.isEmpty { card.addArrangedSubview(slxLabel(body, size: 13, color: SLXColor.textPrimary)) }
-        return card
-    }
-
-    @objc private func goExplore() { tabBarController?.selectedIndex = 1 }
-    @objc private func goCommunity() { tabBarController?.selectedIndex = 2 }
-    @objc private func goMessages() { tabBarController?.selectedIndex = 3 }
+    @objc private func goExplore() { SLXRouter.open("college", from: self) }
+    @objc private func goAI() { SLXRouter.selectTab("tab_ai", from: self) }
+    @objc private func goRankings() { SLXRouter.open("rankings", from: self) }
+    @objc private func goCredit() { SLXRouter.open("credit", from: self) }
+    @objc private func goRate() { SLXRouter.open("rate", from: self) }
+    @objc private func goCases() { SLXRouter.open("cases", from: self) }
+    @objc private func goLectures() { SLXRouter.open("lectures", from: self) }
+    @objc private func goTeachers() { SLXRouter.open("teachers", from: self) }
+    @objc private func goMall() { SLXRouter.open("mall", from: self) }
 }
 
-
-// 小闪小兔头像（四端统一的小兔形象；由 H5 assets/xiaoshan-yellow.png 压缩为 112px JPEG 内嵌）
-private let slxRabbitAvatar: UIImage? = {
-    guard let data = Data(base64Encoded: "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") else { return nil }
-    return UIImage(data: data)
-}()
+private extension UIStackView {
+    func isLayoutArrangedMargins(top: CGFloat, left: CGFloat, bottom: CGFloat, right: CGFloat) {
+        isLayoutMarginsRelativeArrangement = true
+        layoutMargins = UIEdgeInsets(top: top, left: left, bottom: bottom, right: right)
+    }
+}

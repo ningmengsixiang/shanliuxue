@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-/** 闪留学运营业务页（静态路由：登录即可见，不依赖后端菜单种子） */
+/** 闪留学运营管理端静态路由（accessMode=frontend 时由本文件生成侧边栏菜单：单一入口、无模板菜单重复） */
 const routes: RouteRecordRaw[] = [
   {
     path: '/shlx/dashboard',
@@ -37,6 +37,18 @@ const routes: RouteRecordRaw[] = [
     name: 'ShlxPlatform',
     component: () => import('#/views/shlx/platform.vue'),
     meta: { title: '平台配置', icon: 'lucide:settings', order: 3 },
+  },
+  {
+    path: '/shlx/analytics',
+    name: 'ShlxAnalytics',
+    component: () => import('#/views/shlx/analytics.vue'),
+    meta: { title: '数据看板', icon: 'lucide:chart-column', order: 4 },
+  },
+  {
+    path: '/shlx/system',
+    name: 'ShlxSystem',
+    component: () => import('#/views/shlx/system.vue'),
+    meta: { title: '系统管理', icon: 'lucide:shield', order: 5 },
   },
 ];
 

@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-import OpsPage from './OpsPage.vue';
+import DomainPage from './DomainPage.vue';
 
-defineOptions({ name: 'ShlxOpsCommunity' });
+defineOptions({ name: 'ShlxDomaincommunity' });
 </script>
 
 <template>
-  <OpsPage domain="community" />
+  <DomainPage domain="community" />
 </template>

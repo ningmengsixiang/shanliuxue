@@ -1,0 +1,610 @@
+[
+  {
+    "page": "/shlx/content",
+    "tab": "院校库",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "专业库",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "录取案例",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "招生项目",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "学分项目",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "排名榜单",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "录取率测试",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "服务方案",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "科研讲座",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "机构管理",
+    "rows": 2,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "内容源",
+    "rows": 2,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "院校联盟",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "话题管理",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "搜索热词",
+    "rows": 9,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "闪留学热点",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "热测院校",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/content",
+    "tab": "学分说明页",
+    "rows": 0,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/users",
+    "tab": "用户列表",
+    "rows": 6,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/users",
+    "tab": "预约管理",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/users",
+    "tab": "线索池",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/users",
+    "tab": "学生实名审核",
+    "rows": 2,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/users",
+    "tab": "教师入驻审核",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/users",
+    "tab": "教师资料变更",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/users",
+    "tab": "Offer墙审核",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/users",
+    "tab": "注销申请",
+    "rows": 2,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/community",
+    "tab": "帖子",
+    "rows": 9,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/community",
+    "tab": "评论",
+    "rows": 6,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/community",
+    "tab": "院校讨论",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/community",
+    "tab": "敏感词",
+    "rows": 7,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/community",
+    "tab": "举报",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/community",
+    "tab": "申诉",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/community",
+    "tab": "城市分发配置",
+    "rows": 2,
+    "empty": true,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "订单",
+    "rows": 6,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "商品",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "售后",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "汇款记录",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "收款账户",
+    "rows": 2,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "优惠券模板",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "积分规则",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "对账汇总",
+    "rows": 2,
+    "empty": true,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "积分流水",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/trade",
+    "tab": "积分调整",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "协议管理",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "消息模板",
+    "rows": 6,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "推送任务",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "录取率规则",
+    "rows": 2,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "其他测评",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "AI 配置",
+    "rows": 0,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "翻译配置",
+    "rows": 0,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "功能开关",
+    "rows": 7,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "搜索配置",
+    "rows": 0,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "关于我们",
+    "rows": 0,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "首页配置",
+    "rows": 2,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "邀请活动",
+    "rows": 0,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "客服配置",
+    "rows": 0,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "消息记录",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "AI 用量",
+    "rows": 5,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/platform",
+    "tab": "AI 会话",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "后台账号",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "角色权限",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "数据字典",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "操作日志",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "登录日志",
+    "rows": 11,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "敏感访问日志",
+    "rows": 6,
+    "empty": true,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "导出任务",
+    "rows": 5,
+    "empty": true,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "审批中心",
+    "rows": 6,
+    "empty": true,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/system",
+    "tab": "系统参数",
+    "rows": 13,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "总览",
+    "rows": 0,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "用户看板",
+    "rows": 3,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "内容看板",
+    "rows": 9,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "预约看板",
+    "rows": 6,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "交易看板",
+    "rows": 6,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "社区看板",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "汇款看板",
+    "rows": 4,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "老师看板",
+    "rows": 2,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  },
+  {
+    "page": "/shlx/analytics",
+    "tab": "指标口径",
+    "rows": 9,
+    "empty": false,
+    "fail": false,
+    "bad": []
+  }
+]

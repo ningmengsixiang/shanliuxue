@@ -105,6 +105,41 @@ final class MeViewController: UIViewController {
         actions.addArrangedSubview(logoutBtn)
         stack.addArrangedSubview(actions)
 
+        stack.addArrangedSubview(sectionHeader("我的服务"))
+        let menu: [(String, String)] = [
+            ("编辑资料", "profile"), ("学生实名", "cert"), ("消息中心", "messages"), ("咨询记录", "appointments"),
+            ("我的积分", "points"), ("我的关注", "follows"), ("我的优惠券", "coupons"), ("留学汇款", "remit"),
+            ("服务方案", "solutions"), ("大学联盟", "leagues"), ("其他测评", "otherTest"), ("发布动态", "publishPage")
+        ]
+        var idx = 0
+        while idx < menu.count {
+            let row = UIStackView()
+            row.axis = .horizontal
+            row.spacing = 10
+            row.distribution = .fillEqually
+            for j in idx..<min(idx + 2, menu.count) {
+                let item = menu[j]
+                let b = slxButton(item.0, style: "secondary")
+                b.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
+                b.addAction(UIAction { [weak self] _ in
+                    guard let self = self else { return }
+                    SLXRouter.open(item.1, from: self)
+                }, for: .touchUpInside)
+                row.addArrangedSubview(b)
+            }
+            if row.arrangedSubviews.count == 1 { row.addArrangedSubview(UIView()) }
+            stack.addArrangedSubview(row)
+            idx += 2
+        }
+        if currentIdentity == "EDUCATOR" || currentIdentity == "TEACHER" {
+            let teachBtn = slxButton("进入老师学生管理", style: "primary")
+            teachBtn.addAction(UIAction { [weak self] _ in
+                guard let self = self else { return }
+                SLXRouter.selectTab("tab_students", from: self)
+            }, for: .touchUpInside)
+            stack.addArrangedSubview(teachBtn)
+        }
+
         let features = summary.dict("features")
         let featureNames = [("rate_test", "录取率测试"), ("teacher_booking", "名师预约"), ("ai_qa", "AI 问答"), ("community", "社区圈子"), ("other_test", "其他测评"), ("credit_conversion", "学分转换")]
         let featureText = featureNames.map { "\($0.1) \(features.bool($0.0) ? "✓" : "—")" }.joined(separator: "　")
@@ -186,7 +221,7 @@ final class MeViewController: UIViewController {
         Task { @MainActor in
             let resp = await SLXAPI.shared.put("/app/me/identity", ["identity": code, "confirm": true])
             if resp.isOK {
-                self.load()
+                SLXRoot.showMain()
             } else {
                 let alert = UIAlertController(title: "提示", message: resp.msg.isEmpty ? "切换身份失败" : resp.msg, preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: "好的", style: .default))

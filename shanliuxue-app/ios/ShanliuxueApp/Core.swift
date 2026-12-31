@@ -1,4 +1,5 @@
 import UIKit
+import ImageIO
 
 // MARK: - Design tokens (aligned with ShanliuxueDesignSystem v2.0.0)
 
@@ -222,4 +223,26 @@ func slxStatusName(_ status: String) -> String {
 func slxDateShort(_ raw: String) -> String {
     guard raw.count >= 10 else { return raw }
     return String(raw.prefix(10))
+}
+
+
+// MARK: - Animated GIF helper (小闪小兔 dynamic asset)
+
+func slxAnimatedImage(named name: String, ext: String = "gif") -> UIImage? {
+    guard let url = Bundle.main.url(forResource: name, withExtension: ext),
+          let data = try? Data(contentsOf: url),
+          let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+    let count = CGImageSourceGetCount(source)
+    guard count > 1 else { return UIImage(data: data) }
+    var frames: [UIImage] = []
+    var duration: Double = 0
+    for i in 0..<count {
+        guard let cg = CGImageSourceCreateImageAtIndex(source, i, nil) else { continue }
+        let delay = (CGImageSourceCopyPropertiesAtIndex(source, i, nil) as? [CFString: Any])
+            .flatMap { ($0[kCGImagePropertyGIFDictionary] as? [CFString: Any])?[kCGImagePropertyGIFUnclampedDelayTime] as? NSNumber }
+            .map { max(0.02, $0.doubleValue) } ?? 0.14
+        duration += delay
+        frames.append(UIImage(cgImage: cg))
+    }
+    return frames.isEmpty ? UIImage(data: data) : UIImage.animatedImage(with: frames, duration: duration)
 }

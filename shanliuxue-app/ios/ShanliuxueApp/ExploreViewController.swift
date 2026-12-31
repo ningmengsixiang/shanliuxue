@@ -127,12 +127,8 @@ final class ExploreViewController: UIViewController, UITableViewDataSource, UITa
             alert.addAction(UIAlertAction(title: "知道了", style: .default))
             present(alert, animated: true)
         default:
-            let tags = item.strings("tags").joined(separator: " / ")
-            let countries = item.strings("expertiseCountries").map { slxCountryName($0) }.joined(separator: "、")
-            let biz = item.strings("expertiseBusiness").joined(separator: "、")
-            let alert = UIAlertController(title: item.str("name", "名师") + (item.bool("verified") ? " · 已认证" : ""), message: "城市：\(item.str("city", "—"))\n标签：\(tags)\n擅长国家：\(countries)\n擅长业务：\(biz)\n粉丝：\(item.int("followerCount"))", preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "知道了", style: .default))
-            present(alert, animated: true)
+            let vc = TeacherDetailViewController(teacher: item)
+            navigationController?.pushViewController(vc, animated: true)
         }
     }
 }
