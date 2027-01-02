@@ -74,7 +74,7 @@ export struct FeatureView {
       const r = await SlxApi.getTeachers(100);
       if (r.code === 200 && r.data !== undefined && r.data.items !== undefined) {
         r.data.items.forEach((t) => {
-          list.push({ title: (t.name !== undefined ? t.name : '名师') + (t.verified === true ? ' · 认证' : ''), subtitle: (t.city !== undefined ? t.city : '—') + ' · 粉丝 ' + (t.followerCount !== undefined ? String(t.followerCount) : '0'), body: '擅长：' + (t.expertiseBusiness !== undefined ? t.expertiseBusiness.join('、') : '—'), action: '关注', actionId: t.teacherId });
+          list.push({ title: (t.name !== undefined ? t.name : '名师') + (t.verified === true ? ' · 认证' : ''), subtitle: (t.city !== undefined ? t.city : '—') + ' · 粉丝 ' + (t.followerCount !== undefined ? String(t.followerCount) : '0'), body: '擅长：' + (t.expertiseBusiness !== undefined ? t.expertiseBusiness.join('、') : '—'), action: '立即咨询', actionId: t.teacherId });
         });
       } else { this.error = r.msg.length > 0 ? r.msg : '加载失败'; }
     } else if (this.kind === 'credit') {
@@ -109,7 +109,12 @@ export struct FeatureView {
       const r = await SlxApi.getRateEntry();
       if (r.code === 200 && r.data !== undefined) {
         this.summary = '已有 ' + (r.data.participantCount !== undefined ? String(r.data.participantCount) : '1') + ' 位同学参与录取率测试';
-        if (r.data.tickerItems !== undefined) {
+        if (r.data.hotUniversities !== undefined && r.data.hotUniversities.length > 0) {
+          r.data.hotUniversities.forEach((u) => {
+            const name = u.universityName !== undefined ? u.universityName : (u.nameZh !== undefined ? u.nameZh : '目标院校');
+            list.push({ title: name, subtitle: '按你的成绩与语言，预测录取档位', body: '', action: '开始测试', actionId: u.universityId });
+          });
+        } else if (r.data.tickerItems !== undefined) {
           r.data.tickerItems.forEach((t: string, i: number) => {
             list.push({ title: t, subtitle: '', body: '', action: '', actionId: 'ticker' + i });
           });
@@ -159,14 +164,38 @@ export struct FeatureView {
     this.loading = false;
   }
 
+  nextConsultTime(): string {
+    const d = new Date(Date.now() + 86400000);
+    const p = (n: number): string => (n < 10 ? '0' : '') + String(n);
+    return String(d.getFullYear()) + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T10:00:00';
+  }
+
+  async submitBooking(teacherId: string): Promise<void> {
+    const r = await SlxApi.createAppointment(teacherId, '高三', '计算机科学', '20-30 万/年', this.nextConsultTime());
+    this.onToast(r.code === 200 ? '预约已提交，老师将在 24 小时内响应' : (r.msg.length > 0 ? r.msg : '预约失败'));
+  }
+
+  async submitRate(universityId: string): Promise<void> {
+    const r = await SlxApi.submitRateTest(universityId, 'BACHELOR', 'gaokao', 600, 'IELTS', 6.5, 'B30');
+    if (r.code === 200 && r.data !== undefined) {
+      const d = r.data as Record<string, Object>;
+      const tier = d['matchTier'] !== undefined ? String(d['matchTier']) : 'CORE';
+      const tierName = tier === 'SAFETY' ? '保底' : (tier === 'SPRINT' ? '冲刺' : '核心');
+      this.onToast('测试完成：' + tierName + '档 · 学术 ' + String(d['academicLevel'] !== undefined ? d['academicLevel'] : '—') + ' · 语言 ' + String(d['languageLevel'] !== undefined ? d['languageLevel'] : '—'));
+    } else {
+      this.onToast(r.msg.length > 0 ? r.msg : '测试失败');
+    }
+  }
+
   async runAction(item: DisplayItem): Promise<void> {
     if (item.actionId === 'checkin') {
       const r = await SlxApi.checkin();
       this.onToast(r.code === 200 ? '签到成功' : (r.msg.length > 0 ? r.msg : '签到失败'));
       this.load();
     } else if (this.kind === 'teachers') {
-      const r = await SlxApi.followTeacher(item.actionId);
-      this.onToast(r.code === 200 ? '已更新关注状态' : (r.msg.length > 0 ? r.msg : '操作失败'));
+      await this.submitBooking(item.actionId);
+    } else if (this.kind === 'rate') {
+      await this.submitRate(item.actionId);
     } else if (this.kind === 'mall') {
       const r = await SlxApi.addCartItem(item.actionId);
       this.onToast(r.code === 200 ? '已加入购物车' : (r.msg.length > 0 ? r.msg : '加入购物车失败'));

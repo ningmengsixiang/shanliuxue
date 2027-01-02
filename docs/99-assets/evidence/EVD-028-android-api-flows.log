@@ -1,0 +1,7 @@
+date 2027-01-02T20:22:29.323249
+teacher_id 9000000000000000202 name 周岚
+teacher_detail_code 200 keys ['avatarUrl', 'bio', 'city', 'communityPosts', 'education', 'expertiseBusiness', 'expertiseCountries', 'expertiseStages', 'followerCount', 'following', 'followingCount', 'name'] offers 1
+appointment_submit_code 200 appointment_id 880044 status PENDING
+rate_university 9000000000000000101 墨尔本大学
+rate_submit_code 200 matchTier CORE academicLevel B5 languageLevel L6 suggestion_count 2
+RESULT PASS

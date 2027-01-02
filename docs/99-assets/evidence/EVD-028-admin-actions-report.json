@@ -1,0 +1,137 @@
+[
+  {
+    "name": "工作台 /shlx/dashboard 加载",
+    "ok": true,
+    "detail": "cards=24 title=闪留学工作台 - 闪留学运营管理端"
+  },
+  {
+    "name": "工作台刷新",
+    "ok": true,
+    "detail": "bad="
+  },
+  {
+    "name": "数据看板 Tab 数量",
+    "ok": true,
+    "detail": "tabs=总览|用户看板|内容看板|预约看板|交易看板|社区看板|汇款看板|老师看板|指标口径"
+  },
+  {
+    "name": "数据看板全部 Tab 点击",
+    "ok": true,
+    "detail": "ok=9/9"
+  },
+  {
+    "name": "内容运营/搜索热词配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "内容运营/闪留学热点配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "内容运营/热测院校配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "内容运营/学分说明页配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "交易/积分规则配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "平台/AI 配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "平台/翻译配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "平台/功能开关保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "平台/搜索配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "平台/关于我们保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "平台/邀请活动保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "平台/客服配置保存",
+    "ok": true,
+    "detail": "msg=保存成功 bad="
+  },
+  {
+    "name": "内容/话题切换推荐或置顶",
+    "ok": true,
+    "detail": "clicked=取消推荐 msg= bad="
+  },
+  {
+    "name": "社区/帖子加精",
+    "ok": true,
+    "detail": "clicked=加精 msg= bad="
+  },
+  {
+    "name": "用户/预约管理催办",
+    "ok": true,
+    "detail": "clicked=true confirm=true msg=已发送催办提醒 bad="
+  },
+  {
+    "name": "交易/订单备注弹窗",
+    "ok": true,
+    "detail": "{\"open\":true,\"title\":\"订单备注\",\"fields\":1}"
+  },
+  {
+    "name": "平台/首页配置查看版本",
+    "ok": true,
+    "detail": "{\"open\":true,\"len\":2796,\"hasSnapshot\":true,\"title\":\"版本 v1 快照\"}"
+  },
+  {
+    "name": "平台/录取率规则模拟弹窗",
+    "ok": true,
+    "detail": "{\"open\":true,\"title\":\"规则模拟\",\"fields\":2}"
+  },
+  {
+    "name": "交易/对账汇总查询",
+    "ok": true,
+    "detail": "btn=查询对账汇总 msg= bad="
+  },
+  {
+    "name": "社区/城市分发配置编辑",
+    "ok": true,
+    "detail": "{\"open\":true,\"len\":101}"
+  },
+  {
+    "name": "交易/汇款统计",
+    "ok": true,
+    "detail": "{\"open\":true,\"len\":43,\"text\":\"汇款统计区间（可选） 开始时间 dateFrom 结束时间 dateTo 取 消提 交\"}"
+  },
+  {
+    "name": "社区/敏感词新增（真实写入）",
+    "ok": true,
+    "detail": "fields=4 msg=新增成功 found=true bad="
+  },
+  {
+    "name": "社区/敏感词删除（真实写入）",
+    "ok": true,
+    "detail": "msg=删除成功 stillFound=false bad="
+  }
+]

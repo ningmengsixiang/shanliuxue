@@ -254,4 +254,5 @@ export interface TranslationItem { translationId?: string; sourceText?: string; 
 export interface TopicHotItem { title?: string; topicId?: string; heat?: string; }
 export interface HotData { hotSpots?: TopicHotItem[]; }
 export interface AppointmentItem { appointmentId?: string; teacherName?: string; status?: string; expectedConsultAt?: string; rejectReason?: string; }
-export interface RateEntryData { participantCount?: number; tickerItems?: string[]; }
+export interface RateHotUniversity { universityId: string; universityName?: string; nameZh?: string; sort?: number; }
+export interface RateEntryData { participantCount?: number; tickerItems?: string[]; hotUniversities?: RateHotUniversity[]; }

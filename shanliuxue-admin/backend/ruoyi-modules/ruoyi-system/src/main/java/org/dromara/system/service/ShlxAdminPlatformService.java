@@ -193,7 +193,13 @@ public class ShlxAdminPlatformService {
         return out;
     }
     // ============================================================ App 搜索/开关/邀请/关于
-    public Map<String, Object> searchGet() { return getConfig("shlx.app.search_config", Map.of("hotSearchWords", List.of(), "hotSpots", List.of(), "rateHotUniversities", List.of())); }
+    public Map<String, Object> searchGet() {
+        Map<String, Object> merged = new LinkedHashMap<>(getConfig("shlx.app.search_config", Map.of()));
+        merged.putIfAbsent("hotSearchWords", List.of());
+        merged.putIfAbsent("hotSpots", List.of());
+        merged.putIfAbsent("rateHotUniversities", List.of());
+        return merged;
+    }
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> searchUpdate(Map<String, Object> body) {
         if (body == null || !(body.get("hotSearchWords") instanceof List<?>) || !(body.get("hotSpots") instanceof List<?>) || !(body.get("rateHotUniversities") instanceof List<?>)) throw new ServiceException("hotSearchWords、hotSpots、rateHotUniversities 必填", 40001);

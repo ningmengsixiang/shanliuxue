@@ -19,18 +19,16 @@ export async function shlxRawGet(url: string, params?: Record<string, any>): Pro
 }
 
 export async function shlxPost(url: string, data?: Record<string, any>): Promise<any> {
-  const res = await requestClient.post<any>(url, data ?? {});
-  return res && (res.data ?? res);
+  // 保留完整信封（code/msg/data），避免 data 内业务字段 code 与响应码冲突
+  return requestClient.post<any>(url, data ?? {});
 }
 
 export async function shlxPut(url: string, data?: Record<string, any>): Promise<any> {
-  const res = await requestClient.put<any>(url, data ?? {});
-  return res && (res.data ?? res);
+  return requestClient.put<any>(url, data ?? {});
 }
 
 export async function shlxDelete(url: string): Promise<any> {
-  const res = await requestClient.delete<any>(url);
-  return res && (res.data ?? res);
+  return requestClient.delete<any>(url);
 }
 
 export function normalizeList(res: any): { rows: any[]; total: number } {

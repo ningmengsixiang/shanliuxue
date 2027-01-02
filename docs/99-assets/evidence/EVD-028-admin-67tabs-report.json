@@ -1,0 +1,1347 @@
+[
+  {
+    "domain": "community",
+    "results": [
+      {
+        "idx": 0,
+        "tab": "帖子",
+        "key": "posts",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "帖子详情",
+            "len": 1150,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 1,
+        "tab": "评论",
+        "key": "comments",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 2,
+        "tab": "院校讨论",
+        "key": "discussions",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 3,
+        "tab": "敏感词",
+        "key": "sensitive-words",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "敏感词详情",
+            "len": 161,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑敏感词 #9000000000000006206",
+            "fields": 6
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增敏感词",
+            "fields": 6
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 4,
+        "tab": "举报",
+        "key": "reports",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "举报详情",
+            "len": 463,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 5,
+        "tab": "申诉",
+        "key": "appeals",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 6,
+        "tab": "城市分发配置",
+        "key": "city-config",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      }
+    ]
+  },
+  {
+    "domain": "content",
+    "results": [
+      {
+        "idx": 0,
+        "tab": "院校库",
+        "key": "universities",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "院校库详情",
+            "len": 2445,
+            "tabs": [
+              "院系",
+              "本科招生面板",
+              "硕士招生面板",
+              "三源排名"
+            ]
+          },
+          "drawerSub": 2445,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑院校库 #9000000000000000104",
+            "fields": 9
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增院校草稿",
+            "fields": 9
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 1,
+        "tab": "专业库",
+        "key": "majors",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "专业库详情",
+            "len": 784,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑专业库 #9000000000000001604",
+            "fields": 9
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增专业",
+            "fields": 9
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 2,
+        "tab": "录取案例",
+        "key": "cases",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "录取案例详情",
+            "len": 482,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑录取案例 #9000000000000001652",
+            "fields": 5
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增案例",
+            "fields": 6
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 3,
+        "tab": "招生项目",
+        "key": "enrollment-projects",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "招生项目详情",
+            "len": 524,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑招生项目 #9000000000000002002",
+            "fields": 16
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增招生项目",
+            "fields": 16
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 4,
+        "tab": "学分项目",
+        "key": "credit-projects",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "学分项目详情",
+            "len": 320,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑学分项目 #9000000000000002443",
+            "fields": 8
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增学分项目",
+            "fields": 8
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 5,
+        "tab": "排名榜单",
+        "key": "ranking-boards",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "排名榜单详情",
+            "len": 460,
+            "tabs": [
+              "榜单条目"
+            ]
+          },
+          "drawerSub": 460,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑排名榜单 #9000000000000001902",
+            "fields": 11
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增排名榜单",
+            "fields": 11
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 6,
+        "tab": "录取率测试",
+        "key": "rate-tests",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "测试记录详情",
+            "len": 645,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 7,
+        "tab": "服务方案",
+        "key": "service-plans",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "服务方案详情",
+            "len": 336,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑",
+            "fields": 12
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增服务方案",
+            "fields": 12
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 8,
+        "tab": "科研讲座",
+        "key": "lectures",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "科研讲座详情",
+            "len": 371,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑",
+            "fields": 12
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增科研讲座",
+            "fields": 12
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 9,
+        "tab": "机构管理",
+        "key": "institutions",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "机构管理详情",
+            "len": 220,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑机构管理 #9000000000000002101",
+            "fields": 5
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增机构",
+            "fields": 5
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 10,
+        "tab": "内容源",
+        "key": "content-sources",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "内容源详情",
+            "len": 293,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑内容源 #9000000000000002411",
+            "fields": 10
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增内容源",
+            "fields": 10
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 11,
+        "tab": "院校联盟",
+        "key": "leagues",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "院校联盟详情",
+            "len": 443,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑院校联盟 #9000000000000001403",
+            "fields": 9
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增院校联盟",
+            "fields": 9
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 12,
+        "tab": "话题管理",
+        "key": "topics",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "话题管理详情",
+            "len": 247,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑",
+            "fields": 4
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增话题",
+            "fields": 4
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 13,
+        "tab": "搜索热词",
+        "key": "hot-searches",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑 - 搜索热词",
+            "fields": 8
+          },
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 14,
+        "tab": "闪留学热点",
+        "key": "ugc-hot-spots",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑 - 闪留学热点",
+            "fields": 6
+          },
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 15,
+        "tab": "热测院校",
+        "key": "rate-hot-universities",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑 - 热测院校",
+            "fields": 4
+          },
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 16,
+        "tab": "学分说明页",
+        "key": "credit-intro-pages",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      }
+    ]
+  },
+  {
+    "domain": "platform",
+    "results": [
+      {
+        "idx": 0,
+        "tab": "协议管理",
+        "key": "agreements",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增协议",
+            "fields": 5
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 1,
+        "tab": "消息模板",
+        "key": "message-templates",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "消息模板详情",
+            "len": 334,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑消息模板 #9000000000000007905",
+            "fields": 8
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增消息模板",
+            "fields": 8
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 2,
+        "tab": "推送任务",
+        "key": "push-tasks",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "推送任务详情",
+            "len": 347,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增推送任务",
+            "fields": 9
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 3,
+        "tab": "录取率规则",
+        "key": "rate-rules",
+        "checks": {
+          "query": false,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "录取率规则详情",
+            "len": 1273,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增规则版本",
+            "fields": 3
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 4,
+        "tab": "其他测评",
+        "key": "other-tests",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "其他测评详情",
+            "len": 355,
+            "tabs": [
+              "题目",
+              "结果区间"
+            ]
+          },
+          "drawerSub": 355,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑其他测评 #9000000000000002502",
+            "fields": 3
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增测评",
+            "fields": 4
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 5,
+        "tab": "AI 配置",
+        "key": "ai-config",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 6,
+        "tab": "翻译配置",
+        "key": "translation-config",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 7,
+        "tab": "功能开关",
+        "key": "switches",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑 - 功能开关",
+            "fields": 3
+          },
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 8,
+        "tab": "搜索配置",
+        "key": "search-config",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 9,
+        "tab": "关于我们",
+        "key": "about",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 10,
+        "tab": "首页配置",
+        "key": "home-config",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 11,
+        "tab": "邀请活动",
+        "key": "invite",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 12,
+        "tab": "客服配置",
+        "key": "customer-service",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 13,
+        "tab": "消息记录",
+        "key": "message-records",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 14,
+        "tab": "AI 用量",
+        "key": "ai-usage",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 15,
+        "tab": "AI 会话",
+        "key": "ai-sessions",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "AI 会话详情",
+            "len": 954,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      }
+    ]
+  },
+  {
+    "domain": "system",
+    "results": [
+      {
+        "idx": 0,
+        "tab": "后台账号",
+        "key": "sys-users",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "后台账号详情",
+            "len": 360,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑后台账号 #2135698067423240194",
+            "fields": 8
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增后台账号",
+            "fields": 9
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 1,
+        "tab": "角色权限",
+        "key": "sys-roles",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "角色权限详情",
+            "len": 2693,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑角色权限 #1",
+            "fields": 10
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增角色",
+            "fields": 10
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 2,
+        "tab": "数据字典",
+        "key": "sys-dicts",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "数据字典详情",
+            "len": 1202,
+            "tabs": [
+              "字典项"
+            ]
+          },
+          "drawerSub": 1202,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑数据字典 #9127",
+            "fields": 4
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增字典类型",
+            "fields": 5
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 3,
+        "tab": "操作日志",
+        "key": "audit-logs",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 4,
+        "tab": "登录日志",
+        "key": "login-logs",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 5,
+        "tab": "敏感访问日志",
+        "key": "sensitive-logs",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 6,
+        "tab": "导出任务",
+        "key": "export-tasks",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增导出申请",
+            "fields": 4
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 7,
+        "tab": "审批中心",
+        "key": "approvals",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 8,
+        "tab": "系统参数",
+        "key": "sys-params",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑系统参数 #appointment_response_hours",
+            "fields": 1
+          },
+          "createBtn": false
+        },
+        "fails": []
+      }
+    ]
+  },
+  {
+    "domain": "trade",
+    "results": [
+      {
+        "idx": 0,
+        "tab": "订单",
+        "key": "orders",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "订单详情详情",
+            "len": 1289,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 1,
+        "tab": "商品",
+        "key": "goods",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "商品详情",
+            "len": 381,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑商品 #9000000000000004004",
+            "fields": 13
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增商品（草稿）",
+            "fields": 13
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 2,
+        "tab": "售后",
+        "key": "after-sales",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "售后详情",
+            "len": 323,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑售后 #9000000000000007601",
+            "fields": 4
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增售后工单",
+            "fields": 4
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 3,
+        "tab": "汇款记录",
+        "key": "remittances",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "汇款详情（含审核日志）详情",
+            "len": 493,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 4,
+        "tab": "收款账户",
+        "key": "remittance-accounts",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "收款账户详情",
+            "len": 419,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑收款账户 #9000000000000002701",
+            "fields": 9
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增收款账户",
+            "fields": 9
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 5,
+        "tab": "优惠券模板",
+        "key": "coupon-templates",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "优惠券模板详情",
+            "len": 445,
+            "tabs": []
+          },
+          "editBtn": true,
+          "editModal": {
+            "open": true,
+            "title": "编辑优惠券模板 #9000000000000005004",
+            "fields": 18
+          },
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增优惠券模板",
+            "fields": 18
+          }
+        },
+        "fails": []
+      },
+      {
+        "idx": 6,
+        "tab": "积分规则",
+        "key": "points-rules",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false,
+          "reload": true
+        },
+        "fails": []
+      },
+      {
+        "idx": 7,
+        "tab": "对账汇总",
+        "key": "reconciliation",
+        "checks": {
+          "query": false,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 8,
+        "tab": "积分流水",
+        "key": "points-ledger",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 9,
+        "tab": "积分调整",
+        "key": "points-adjustments",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": true,
+          "createModal": {
+            "open": true,
+            "title": "新增积分调整申请",
+            "fields": 3
+          }
+        },
+        "fails": []
+      }
+    ]
+  },
+  {
+    "domain": "users",
+    "results": [
+      {
+        "idx": 0,
+        "tab": "用户列表",
+        "key": "users",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "用户列表详情",
+            "len": 1124,
+            "tabs": [
+              "状态变更日志"
+            ]
+          },
+          "drawerSub": 1124,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 1,
+        "tab": "预约管理",
+        "key": "appointments",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "预约管理详情",
+            "len": 1802,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 2,
+        "tab": "线索池",
+        "key": "leads",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "线索池详情",
+            "len": 356,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 3,
+        "tab": "学生实名审核",
+        "key": "certifications-students",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "学生实名审核详情",
+            "len": 422,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 4,
+        "tab": "教师入驻审核",
+        "key": "certifications-teachers",
+        "checks": {
+          "query": true,
+          "detailBtn": true,
+          "drawer": {
+            "open": true,
+            "title": "教师入驻审核详情",
+            "len": 1223,
+            "tabs": []
+          },
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 5,
+        "tab": "教师资料变更",
+        "key": "teacher-changes",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 6,
+        "tab": "Offer墙审核",
+        "key": "offers",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      },
+      {
+        "idx": 7,
+        "tab": "注销申请",
+        "key": "cancellations",
+        "checks": {
+          "query": true,
+          "detailBtn": false,
+          "editBtn": false,
+          "createBtn": false
+        },
+        "fails": []
+      }
+    ]
+  }
+]

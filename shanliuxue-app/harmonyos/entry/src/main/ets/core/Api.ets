@@ -203,10 +203,16 @@ export class SlxApi {
   static followTeacher(id: string): Promise<ApiResult<Object>> { return SlxApi.put<Object>('/app/teachers/' + id + '/follow', {}); }
   static createAppointment(teacherId: string, grade: string, major: string, budget: string, expected: string): Promise<ApiResult<Object>> {
     const body: Record<string, Object> = {
-      'teacherId': teacherId, 'identity': 'STUDENT', 'grade': grade, 'languageScore': '雅思 6.5', 'academicScore': '均分 85',
-      'schoolScore': '双一流', 'targetCountries': ['AU'], 'degree': '硕士', 'major': major, 'budget': budget, 'expectedConsultAt': expected
+      'teacherId': teacherId, 'identity': 'STUDENT', 'grade': grade, 'languageScore': 'IELTS 6.5', 'academicScore': '85',
+      'schoolScore': '85', 'targetCountries': ['UK'], 'degree': 'MASTER', 'targetUniversityIds': [], 'major': major, 'budget': budget, 'expectedConsultAt': expected
     };
     return SlxApi.post<Object>('/app/appointments', body);
+  }
+  static submitRateTest(universityId: string, stage: string, academicType: string, academicValue: number, languageType: string, languageValue: number, budgetRange: string): Promise<ApiResult<Object>> {
+    const academic: Record<string, Object> = { 'type': academicType, 'value': academicValue };
+    const language: Record<string, Object> = { 'type': languageType, 'value': languageType === 'NONE' ? '' : languageValue };
+    const body: Record<string, Object> = { 'universityId': universityId, 'applicationStage': stage, 'academic': academic, 'language': language, 'budgetRange': budgetRange };
+    return SlxApi.post<Object>('/app/rate-tests', body);
   }
   static teacherStudentAction(id: string, action: string): Promise<ApiResult<Object>> { const body: Record<string, string> = {}; if (action === 'reject') { body['reason'] = '老师排期已满，建议预约其他时段'; } return SlxApi.post<Object>('/app/teacher/students/' + id + '/' + action, body); }
   static readAllMessages(): Promise<ApiResult<Object>> { return SlxApi.post<Object>('/app/messages/read-all', {}); }

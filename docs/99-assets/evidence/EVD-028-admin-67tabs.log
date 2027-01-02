@@ -1,0 +1,146 @@
+ok   | /shlx/community | 帖子 [posts] detail=open edit=- create=-
+
+ok   | /shlx/community | 评论 [comments] detail=- edit=- create=-
+
+ok   | /shlx/community | 院校讨论 [discussions] detail=- edit=- create=-
+
+ok   | /shlx/community | 敏感词 [sensitive-words] detail=open edit=open create=open
+
+ok   | /shlx/community | 举报 [reports] detail=open edit=- create=-
+
+ok   | /shlx/community | 申诉 [appeals] detail=- edit=- create=-
+
+ok   | /shlx/community | 城市分发配置 [city-config] detail=- edit=- create=-
+
+SUMMARY /shlx/community total=7 ok=7 fail=0
+
+ok   | /shlx/content | 院校库 [universities] detail=open edit=open create=open
+
+ok   | /shlx/content | 专业库 [majors] detail=open edit=open create=open
+
+ok   | /shlx/content | 录取案例 [cases] detail=open edit=open create=open
+
+ok   | /shlx/content | 招生项目 [enrollment-projects] detail=open edit=open create=open
+
+ok   | /shlx/content | 学分项目 [credit-projects] detail=open edit=open create=open
+
+ok   | /shlx/content | 排名榜单 [ranking-boards] detail=open edit=open create=open
+
+ok   | /shlx/content | 录取率测试 [rate-tests] detail=open edit=- create=-
+
+ok   | /shlx/content | 服务方案 [service-plans] detail=open edit=open create=open
+
+ok   | /shlx/content | 科研讲座 [lectures] detail=open edit=open create=open
+
+ok   | /shlx/content | 机构管理 [institutions] detail=open edit=open create=open
+
+ok   | /shlx/content | 内容源 [content-sources] detail=open edit=open create=open
+
+ok   | /shlx/content | 院校联盟 [leagues] detail=open edit=open create=open
+
+ok   | /shlx/content | 话题管理 [topics] detail=open edit=open create=open
+
+ok   | /shlx/content | 搜索热词 [hot-searches] detail=- edit=open create=-
+
+ok   | /shlx/content | 闪留学热点 [ugc-hot-spots] detail=- edit=open create=-
+
+ok   | /shlx/content | 热测院校 [rate-hot-universities] detail=- edit=open create=-
+
+ok   | /shlx/content | 学分说明页 [credit-intro-pages] detail=- edit=- create=-
+
+SUMMARY /shlx/content total=17 ok=17 fail=0
+
+ok   | /shlx/platform | 协议管理 [agreements] detail=- edit=- create=open
+
+ok   | /shlx/platform | 消息模板 [message-templates] detail=open edit=open create=open
+
+ok   | /shlx/platform | 推送任务 [push-tasks] detail=open edit=- create=open
+
+ok   | /shlx/platform | 录取率规则 [rate-rules] detail=open edit=- create=open
+
+ok   | /shlx/platform | 其他测评 [other-tests] detail=open edit=open create=open
+
+ok   | /shlx/platform | AI 配置 [ai-config] detail=- edit=- create=-
+
+ok   | /shlx/platform | 翻译配置 [translation-config] detail=- edit=- create=-
+
+ok   | /shlx/platform | 功能开关 [switches] detail=- edit=open create=-
+
+ok   | /shlx/platform | 搜索配置 [search-config] detail=- edit=- create=-
+
+ok   | /shlx/platform | 关于我们 [about] detail=- edit=- create=-
+
+ok   | /shlx/platform | 首页配置 [home-config] detail=- edit=- create=-
+
+ok   | /shlx/platform | 邀请活动 [invite] detail=- edit=- create=-
+
+ok   | /shlx/platform | 客服配置 [customer-service] detail=- edit=- create=-
+
+ok   | /shlx/platform | 消息记录 [message-records] detail=- edit=- create=-
+
+ok   | /shlx/platform | AI 用量 [ai-usage] detail=- edit=- create=-
+
+ok   | /shlx/platform | AI 会话 [ai-sessions] detail=open edit=- create=-
+
+SUMMARY /shlx/platform total=16 ok=16 fail=0
+
+ok   | /shlx/system | 后台账号 [sys-users] detail=open edit=open create=open
+
+ok   | /shlx/system | 角色权限 [sys-roles] detail=open edit=open create=open
+
+ok   | /shlx/system | 数据字典 [sys-dicts] detail=open edit=open create=open
+
+ok   | /shlx/system | 操作日志 [audit-logs] detail=- edit=- create=-
+
+ok   | /shlx/system | 登录日志 [login-logs] detail=- edit=- create=-
+
+ok   | /shlx/system | 敏感访问日志 [sensitive-logs] detail=- edit=- create=-
+
+ok   | /shlx/system | 导出任务 [export-tasks] detail=- edit=- create=open
+
+ok   | /shlx/system | 审批中心 [approvals] detail=- edit=- create=-
+
+ok   | /shlx/system | 系统参数 [sys-params] detail=- edit=open create=-
+
+SUMMARY /shlx/system total=9 ok=9 fail=0
+
+ok   | /shlx/trade | 订单 [orders] detail=open edit=- create=-
+
+ok   | /shlx/trade | 商品 [goods] detail=open edit=open create=open
+
+ok   | /shlx/trade | 售后 [after-sales] detail=open edit=open create=open
+
+ok   | /shlx/trade | 汇款记录 [remittances] detail=open edit=- create=-
+
+ok   | /shlx/trade | 收款账户 [remittance-accounts] detail=open edit=open create=open
+
+ok   | /shlx/trade | 优惠券模板 [coupon-templates] detail=open edit=open create=open
+
+ok   | /shlx/trade | 积分规则 [points-rules] detail=- edit=- create=-
+
+ok   | /shlx/trade | 对账汇总 [reconciliation] detail=- edit=- create=-
+
+ok   | /shlx/trade | 积分流水 [points-ledger] detail=- edit=- create=-
+
+ok   | /shlx/trade | 积分调整 [points-adjustments] detail=- edit=- create=open
+
+SUMMARY /shlx/trade total=10 ok=10 fail=0
+
+ok   | /shlx/users | 用户列表 [users] detail=open edit=- create=-
+
+ok   | /shlx/users | 预约管理 [appointments] detail=open edit=- create=-
+
+ok   | /shlx/users | 线索池 [leads] detail=open edit=- create=-
+
+ok   | /shlx/users | 学生实名审核 [certifications-students] detail=open edit=- create=-
+
+ok   | /shlx/users | 教师入驻审核 [certifications-teachers] detail=open edit=- create=-
+
+ok   | /shlx/users | 教师资料变更 [teacher-changes] detail=- edit=- create=-
+
+ok   | /shlx/users | Offer墙审核 [offers] detail=- edit=- create=-
+
+ok   | /shlx/users | 注销申请 [cancellations] detail=- edit=- create=-
+
+SUMMARY /shlx/users total=8 ok=8 fail=0
+

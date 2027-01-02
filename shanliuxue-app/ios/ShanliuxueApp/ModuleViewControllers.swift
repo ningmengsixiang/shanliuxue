@@ -209,13 +209,14 @@ final class AppointmentFormViewController: UIViewController {
         fields["grade"] = form.addField("grade", "在读年级 *", "如：大三")
         fields["languageScore"] = form.addField("languageScore", "语言成绩 *", "如：雅思 6.5")
         fields["academicScore"] = form.addField("academicScore", "学术成绩 *", "如：均分 85")
-        fields["schoolScore"] = form.addField("schoolScore", "院校背景 *", "如：双一流")
+        fields["schoolScore"] = form.addField("schoolScore", "在校成绩（数字）*", "如：85")
+        fields["schoolScore"]?.text = "85"
         fields["targetCountries"] = form.addField("targetCountries", "目标国家代码 *", "如：AU,US")
-        fields["degree"] = form.addField("degree", "申请学位 *", "如：硕士")
         fields["major"] = form.addField("major", "目标专业 *", "如：计算机科学")
         fields["budget"] = form.addField("budget", "预算 *", "如：20-30万/年")
         fields["expectedConsultAt"] = form.addField("expectedConsultAt", "期望咨询时间 *", "如：2027-01-05T10:00:00+08:00")
         fields["targetCountries"]?.text = "AU"
+        fields["degree"] = form.addField("degree", "申请学位（本科/硕士/博士）*", "如：硕士")
         fields["degree"]?.text = "硕士"
         form.addSubmit()
     }
@@ -228,12 +229,14 @@ final class AppointmentFormViewController: UIViewController {
             return
         }
         let countries = v("targetCountries").split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces).uppercased() }.filter { !$0.isEmpty }
+        let rawDegree = v("degree")
+        let degree = rawDegree.contains("本科") ? "BACHELOR" : (rawDegree.contains("博士") ? "PHD" : (rawDegree.contains("硕士") ? "MASTER" : rawDegree.uppercased()))
         var body: [String: Any] = [
             "teacherId": teacher.str("teacherId"),
             "identity": v("identity").contains("家长") ? "PARENT" : "STUDENT",
             "grade": v("grade"), "languageScore": v("languageScore"), "academicScore": v("academicScore"),
-            "schoolScore": v("schoolScore"), "targetCountries": countries, "degree": v("degree"),
-            "major": v("major"), "budget": v("budget"), "expectedConsultAt": v("expectedConsultAt")
+            "schoolScore": v("schoolScore"), "targetCountries": countries, "degree": degree,
+            "targetUniversityIds": [String](), "major": v("major"), "budget": v("budget"), "expectedConsultAt": v("expectedConsultAt")
         ]
         if !v("currentSchool").isEmpty { body["currentSchool"] = v("currentSchool") }
         Task { @MainActor in
@@ -443,7 +446,10 @@ final class RateTestFormViewController: UIViewController {
             let r = await SLXAPI.shared.post("/app/rate-tests", body)
             if r.isOK {
                 let d = r.object
-                let result = "目标院校：\(self.university.str("nameZh", "院校"))\n匹配档位：\(d.str("matchLevel", d.str("tier", "—")))\n录取概率：\(d.str("admissionRate", d.str("rate", d.str("probability", "—"))))\n建议：\(d.str("suggestion", d.str("summary", "可结合顾问建议优化选校梯度")))"
+                let tierRaw = d.str("matchTier", "CORE")
+                let tierName = tierRaw == "SAFETY" ? "保底" : (tierRaw == "SPRINT" ? "冲刺" : "核心")
+                let tips = d.strings("suggestions").joined(separator: "；")
+                let result = "目标院校：\(self.university.str("nameZh", "院校"))\n匹配档位：\(tierName)\n学术档位：\(d.str("academicLevel", "—")) · 语言档位：\(d.str("languageLevel", "—"))\n评估：\(d.str("evaluation", "—"))\n建议：\(tips.isEmpty ? "可结合顾问建议优化选校梯度" : tips)"
                 slxToast(self, result, "评估报告")
             } else {
                 slxToast(self, r.msg.isEmpty ? "测评提交失败" : r.msg)

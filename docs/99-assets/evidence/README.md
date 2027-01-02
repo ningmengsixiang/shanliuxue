@@ -44,3 +44,5 @@ artifacts: ["...png", "...log"]
 - `EVD-024`（Android 端按 H5/设计稿全量重做后 Pixel 4 真机逐页验收，24 组截图；取代 EVD-023 作为 Android 界面设计验收依据；含本轮修复与已知限制）
 
 > 2026-12-30 新增：`EVD-026`（首页小兔与 hero 框体比例对齐设计稿：H5 与 Android 首屏几何 174/-20、GIF 182×104 左 -17 顶 50，完整露出洞口；H5 双卡深卡标题左对齐、热门排名 QS/THE/USN 文本牌居中不裁切、案例卡首字徽标去“—”；Android 双卡建筑底图少裁 6dp、5 宫格按钮 weight 自适应 38dp 图标、排名牌 48dp/USN；截图 `EVD-026-01..06`，Pixel 4 真机 + H5 390×844 复核）。
+
+> 2027-01-02 新增：`EVD-028`（对照 `闪留学 设计搞/` 补齐 Android 名师主页/预约表单/录取率测试真实提交与结果页，修正 iOS/HarmonyOS 预约/录取率契约；管理端修复写接口响应信封拆包与搜索配置默认键合并两处缺陷；Chrome CDP 全功能穿测：67 资源 Tab 通用交互 0 失败 + 数据看板 9 Tab + 工作台 + 27 项真实写操作/配置保存/敏感词增删全部 PASS；证据 `EVD-028-admin-67tabs-report.json`、`EVD-028-admin-actions-report.json`、`EVD-028-admin-*.png/log`、`EVD-028-android-api-flows.log`）。

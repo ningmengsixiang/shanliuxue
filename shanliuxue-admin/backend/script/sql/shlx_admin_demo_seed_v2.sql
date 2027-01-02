@@ -71,7 +71,7 @@ INSERT INTO sys_config (config_id,tenant_id,config_name,config_key,config_value,
 (115,'000000','AI 配置','shlx.ai.config','{"enabled":true,"dailyQuota":200,"model":"doubao-pro-32k","temperature":0.7,"systemPrompt":"你是闪留学 AI 顾问小闪，为学生提供选校、申请与文书规划建议。"}','Y',NOW(),NOW()),
 (116,'000000','翻译配置','shlx.translation.config','{"enabled":true,"provider":"doubao","dailyQuota":100,"targetLanguages":["en","ja","ko"]}','Y',NOW(),NOW()),
 (114,'000000','评估规则基础配置','shlx.rate_rule.base_config','{"baseScore":65,"weights":{"academic":0.45,"language":0.35,"schoolLevel":0.2}}','Y',NOW(),NOW()),
-(117,'000000','App 搜索配置','shlx.app.search_config','{"hotSearchWords":[{"keyword":"墨尔本大学","sort":1,"status":"enabled"},{"keyword":"香港大学","sort":2,"status":"enabled"},{"keyword":"教育学硕士","sort":3,"status":"enabled"}]}','Y',NOW(),NOW()),
+(117,'000000','App 搜索配置','shlx.app.search_config','{"hotSearchWords":[{"keyword":"墨尔本大学","sort":1,"status":"enabled"},{"keyword":"香港大学","sort":2,"status":"enabled"},{"keyword":"教育学硕士","sort":3,"status":"enabled"}],"hotSpots":[],"rateHotUniversities":[]}','Y',NOW(),NOW()),
 (118,'000000','邀请配置','shlx.app.invite_config','{"enabled":true,"startAt":"2026-12-01T00:00:00+08:00","endAt":"2027-03-31T23:59:59+08:00","couponAmount":50,"cashbackText":"邀请好友注册并完成首次录取率测试，双方各得 50 元优惠券"}','Y',NOW(),NOW()),
 (119,'000000','关于我们配置','shlx.app.about_config','{"appName":"闪留学","version":"2.0.0","intro":"闪留学是面向准留学生的一站式选校、测评与申请陪伴平台。","servicePhone":"400-800-2026","workHours":"周一至周五 9:00-18:00","downloadUrl":"https://shanliuxue.example.com/download"}','Y',NOW(),NOW());
 

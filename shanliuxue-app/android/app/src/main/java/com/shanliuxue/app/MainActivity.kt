@@ -57,6 +57,8 @@ import com.shanliuxue.app.ui.MessagesScreen
 import com.shanliuxue.app.ui.OrdersScreen
 import com.shanliuxue.app.ui.PostDetailScreen
 import com.shanliuxue.app.ui.ProfileScreen
+import com.shanliuxue.app.ui.TeacherDetailScreen
+import com.shanliuxue.app.ui.RateTestScreen
 import com.shanliuxue.app.ui.SchoolListScreen
 import com.shanliuxue.app.ui.PublishScreen
 import com.shanliuxue.app.ui.SlxColors
@@ -159,6 +161,8 @@ fun MainScreen(refreshKey: Int = 0, onLogout: () -> Unit) {
             "publish" -> stack = stack + SlxRoute("publish", null)
             "university" -> if (payload != null) stack = stack + SlxRoute("university", payload)
             "rankingBoard" -> stack = stack + SlxRoute("rankings", payload)
+            "teacher" -> if (payload != null) stack = stack + SlxRoute("teacher", payload)
+            "rateTest" -> if (payload != null) stack = stack + SlxRoute("rateTest", payload)
             "identity" -> stack = stack + SlxRoute("identity", null)
             "college", "messages", "favorites", "schoolList", "orders", "cert", "profile" ->
                 stack = stack + SlxRoute(kind, payload)
@@ -227,6 +231,11 @@ fun MainScreen(refreshKey: Int = 0, onLogout: () -> Unit) {
             "orders" -> OrdersScreen(onBack = close)
             "cert" -> CertScreen(user = current.payload ?: user, onBack = close)
             "profile" -> ProfileScreen(user = current.payload ?: user, onBack = close, onAction = openAction)
+            "teacher" -> {
+                val p = current.payload ?: JSONObject()
+                TeacherDetailScreen(teacherId = p.str("teacherId", p.str("id")), fallback = p, onBack = close)
+            }
+            "rateTest" -> current.payload?.let { RateTestScreen(university = it, onBack = close) }
             "identity" -> IdentityScreen(
                 onBack = close,
                 onDone = {

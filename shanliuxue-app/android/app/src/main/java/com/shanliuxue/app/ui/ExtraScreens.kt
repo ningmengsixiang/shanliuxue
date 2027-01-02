@@ -99,7 +99,7 @@ fun ExtraListScreen(title: String, kind: String, onBack: () -> Unit, onAction: (
         Box(Modifier.fillMaxWidth().height(1.dp).background(SlxColors.BorderSoft))
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MutedText("正在加载…", 13) }
-            kind == "rate" -> RateEntryContent(data, items) { u -> onAction("university", u) }
+            kind == "rate" -> RateEntryContent(data, items) { u -> onAction("rateTest", u) }
             kind == "remit" -> InfoPageContent(
                 title = "留学汇款",
                 desc = "闪留学联合正规持牌机构提供留学学费、住宿费与生活费跨境汇款服务，支持多币种实时汇率查询、材料在线审核与到账进度跟踪。",
@@ -190,7 +190,7 @@ fun ExtraListScreen(title: String, kind: String, onBack: () -> Unit, onAction: (
             }
             kind == "teachers" -> if (items.isEmpty()) SlxEmptyView(title = "暂无入驻名师") else Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items.forEach { t ->
-                    Column(modifier = Modifier.fillMaxWidth().slxCard(corner = 16.dp, elevation = 2.dp).padding(14.dp)) {
+                    Column(modifier = Modifier.fillMaxWidth().slxCard(corner = 16.dp, elevation = 2.dp).clickable { onAction("teacher", t) }.padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Image(painterResource(R.drawable.ex_teacher_avatar), contentDescription = "老师头像", contentScale = ContentScale.Crop, modifier = Modifier.size(52.dp).clip(CircleShape))
                             Spacer(Modifier.width(12.dp))
@@ -209,7 +209,7 @@ fun ExtraListScreen(title: String, kind: String, onBack: () -> Unit, onAction: (
                             }
                             Box(
                                 modifier = Modifier.clip(RoundedCornerShape(SlxRadius.Pill)).background(SlxColors.BrandYellow)
-                                    .clickable { dialog = "已为你预约 ${t.str("name", "顾问老师")} 老师，顾问会尽快通过消息联系你（演示）。" }
+                                    .clickable { onAction("teacher", t) }
                                     .padding(horizontal = 14.dp, vertical = 8.dp)
                             ) { Text("立即咨询", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = SlxColors.BrandBlack) }
                         }
